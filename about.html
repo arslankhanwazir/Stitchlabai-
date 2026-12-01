@@ -15,7 +15,7 @@
 <meta name="description" content="About Arslan Khan and StitchLab AI: private AI assistants and n8n automations built for teams, based in Peshawar and working remotely.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://stitchlabai.space/about.html">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stitchlabai.space/about.html">
 <meta property="og:title" content="Private AI Knowledge Assistant for Agencies | StitchLab AI">
@@ -24,50 +24,7 @@
 <meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ProfessionalService",
-      "@id": "https://stitchlabai.space/#business",
-      "name": "StitchLab AI",
-      "alternateName": "Stitch Lab",
-      "url": "https://stitchlabai.space/",
-      "description": "Private AI knowledge assistants built on a company's own documents, with source citations.",
-      "founder": { "@id": "https://stitchlabai.space/#arslan-khan" },
-      "areaServed": "Worldwide",
-      "address": { "@type": "PostalAddress", "addressLocality": "Peshawar", "addressRegion": "Khyber Pakhtunkhwa", "addressCountry": "PK" },
-      "priceRange": "$1,500 - $2,500",
-      "provider": { "@id": "https://stitchlabai.space/#organization" }
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://stitchlabai.space/#organization",
-      "name": "StitchLab AI",
-      "alternateName": "Stitch Lab",
-      "url": "https://stitchlabai.space/",
-      "founder": { "@id": "https://stitchlabai.space/#arslan-khan" },
-      "sameAs": [
-        "https://linkedin.com/in/arslankhanwazir",
-        "https://contra.com/arslan_khan_4tkkmb7r"
-      ]
-    },
-    {
-      "@type": "Person",
-      "@id": "https://stitchlabai.space/#arslan-khan",
-      "name": "Arslan Khan",
-      "jobTitle": "AI automation architect",
-      "url": "https://linkedin.com/in/arslankhanwazir",
-      "worksFor": { "@id": "https://stitchlabai.space/#organization" },
-      "sameAs": [
-        "https://linkedin.com/in/arslankhanwazir",
-        "https://contra.com/arslan_khan_4tkkmb7r"
-      ]
-    }
-  ]
-}
-</script>
+
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -284,15 +241,43 @@
 
   @media (prefers-reduced-motion: reduce){ .caret, .live i, .status.on::before{animation:none;} .src{transition:none;} }
 </style>
+<!-- Microsoft Clarity -->
+<script>
+(function(){
+  var CLARITY_ID = "zguda9ffwj";
+  if(!CLARITY_ID || CLARITY_ID.indexOf("NEEDS_FROM_ARSLAN") !== -1) return;
+  function load(){
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", CLARITY_ID);
+  }
+  if("requestIdleCallback" in window) requestIdleCallback(load);
+  else setTimeout(load, 1);
+})();
+</script>
 </head>
 <body>
-<header class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:22px 0;">
-  <a href="/" style="font-weight:700;text-decoration:none;color:inherit;">StitchLab AI</a>
-  <nav style="display:flex;gap:18px;flex-wrap:wrap;">
-    <a href="/#how">How it works</a><a href="/#work">Work</a><a href="/pricing.html">Pricing</a><a href="/faq.html">FAQ</a><a href="/about.html">About</a><a href="/#contact">Contact</a>
-  </nav>
-</header>
-<main>
+
+<nav class="top">
+  <div class="wrap">
+    <a href="/" class="brand"><img src="/assets/brand/stitchlab-ai-logo.png" alt="StitchLab AI" width="1254" height="1254"></a>
+    <div class="links" id="navLinks">
+      <a href="/#how">How it works</a>
+      <a href="/#try">Try it</a>
+      <a href="/#work">Work</a>
+      <a href="/pricing.html">Pricing</a>
+      <a href="/faq.html">FAQ</a>
+      <a href="/about.html">About</a>
+      <a href="/#contact">Contact</a>
+    </div>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><span></span><span></span><span></span></button>
+    <button class="btn btn-sm" onclick="openCal(event)">Book a call</button>
+  </div>
+</nav>
+
+<main class="wrap" style="padding-top:40px;padding-bottom:60px;">
 <section>
   <div class="wrap">
     <p class="eyebrow">About</p>
@@ -312,9 +297,85 @@
   </div>
 </section>
 </main>
-<footer class="wrap" style="padding:30px 0;font-size:13px;">
-  © 2026 StitchLab AI — Arslan Khan · Peshawar, PK · Remote worldwide ·
-  <a href="/pricing.html">Pricing</a> · <a href="/faq.html">FAQ</a> · <a href="/about.html">About</a> · <a href="/pages/privacy.html">Privacy</a> · <a href="/pages/terms.html">Terms</a>
+
+<footer>
+  <div class="wrap">
+    © 2026 StitchLab AI — Arslan Khan · Peshawar, PK · Remote worldwide
+    <p><a href="/pricing.html">Pricing</a> · <a href="/faq.html">FAQ</a> · <a href="/vs-customgpt.html">StitchLab vs CustomGPT</a> · <a href="/about.html">About</a> · <a href="/pages/privacy.html">Privacy</a> · <a href="/pages/terms.html">Terms</a></p>
+  </div>
 </footer>
+
+<script>
+  var CAL_URL = 'https://calendly.com/arslankhanwazir/new-meeting?background_color=e8edf4&text_color=222c3e&primary_color=2f6fe0';
+  var calendlyLoading = null;
+  var calendlyWatching = false;
+  var bookingCompleted = false;
+
+  function track(name, label){
+    if(typeof gtag !== 'function') return;
+    if(label) gtag('event', name, { link_text: label });
+    else gtag('event', name);
+  }
+
+  function watchCalendly(){
+    if(calendlyWatching) return;
+    calendlyWatching = true;
+    window.addEventListener('message', function(event){
+      if(event.origin !== 'https://calendly.com') return;
+      var data = event.data;
+      if(typeof data === 'string'){
+        try { data = JSON.parse(data); } catch(err){ return; }
+      }
+      if(!data || data.event !== 'calendly.event_scheduled') return;
+      if(bookingCompleted) return;
+      bookingCompleted = true;
+      track('booking_completed', 'calendly');
+    });
+  }
+
+  function loadCalendly(){
+    if(window.Calendly && Calendly.initPopupWidget) return Promise.resolve();
+    if(calendlyLoading) return calendlyLoading;
+    calendlyLoading = new Promise(function(resolve, reject){
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://assets.calendly.com/assets/external/widget.css';
+      document.head.appendChild(css);
+      var script = document.createElement('script');
+      script.src = 'https://assets.calendly.com/assets/external/widget.js';
+      script.async = true;
+      script.onload = function(){ resolve(); };
+      script.onerror = function(){ calendlyLoading = null; reject(); };
+      document.body.appendChild(script);
+    });
+    return calendlyLoading;
+  }
+
+  function openCal(e){
+    if(e && e.preventDefault) e.preventDefault();
+    track('booking_click', 'calendly');
+    loadCalendly().then(function(){
+      watchCalendly();
+      if(window.Calendly && Calendly.initPopupWidget) Calendly.initPopupWidget({ url: CAL_URL });
+      else window.open(CAL_URL, '_blank', 'noopener');
+    }).catch(function(){
+      window.open(CAL_URL, '_blank', 'noopener');
+    });
+  }
+
+  (function(){
+    var menuBtn = document.getElementById('menuBtn');
+    var navLinks = document.getElementById('navLinks');
+    if(!menuBtn || !navLinks) return;
+    function setMenu(open){
+      navLinks.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    }
+    menuBtn.addEventListener('click', function(){ setMenu(!navLinks.classList.contains('open')); });
+    navLinks.addEventListener('click', function(e){ if(e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
+  })();
+</script>
 </body>
 </html>
