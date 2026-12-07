@@ -27,7 +27,9 @@ This audit does **not** promise rankings, traffic, indexing, snippets or AI cita
 - Existing responsive image variants (WebP/AVIF) and a lazy video setup are already in place. Keep them.
 - The homepage assistant typing sequence is scripted visual storytelling, while the “Try it” sample Q&A is a browser-side demo using fictional sample documents. Label the hero element as a **Workflow preview** so it is not mistaken for a live model-backed answer.
 - A 3D carousel runs on larger screens; mobile switches to horizontal snap scrolling. Reduced-motion users receive a static layout. Preserve these fallbacks.
-- Several large media files are present in the asset directory. The current homepage video has `preload="none"`; do not delete or optimise assets purely based on repository size. Measure actual network transfer and LCP on the production page first.
+- The asset reference audit searched every current HTML page and JavaScript file. It found no references to `assets/hero-bg.mp4`, `assets/contact-bg.mp4` or `assets/contact-poster.jpg`; these three orphaned files (about 32 MB combined) were removed from this review branch only. The working `assets/carbg-demo.mp4` remains referenced with `preload="none"`.
+- The root `touchtrace-app.png` and `assets/touchtrace-app.jpg` were byte-identical Git blobs. The duplicate `assets/touchtrace-app.jpg` was removed from this branch; the referenced root image and responsive AVIF/WebP derivatives remain.
+- Smaller unreferenced assets such as `assets/live-demo-widget.png` and `assets/fiverr-gig-banner.png` were left in place because their intended external/future use is not established.
 - `assets/stitchlab-agent.js` is not referenced by the current homepage. It contains a third-party webhook URL and local-storage session logic. Keep it inactive until the endpoint's ownership, authentication, abuse controls, privacy behaviour and intended product role have been reviewed.
 
 ### Positioning and offer boundaries
