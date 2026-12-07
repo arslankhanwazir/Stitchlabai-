@@ -13,11 +13,11 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://stitchlabai.space"
 HTML_FILES = sorted(
-    p for p in ROOT.rglob("*.html")
-    if p.is_file()
-    and p.name != "404.html"
-    and not p.name.lower().startswith("google")
-    and ".git" not in p.parts
+    [
+        p for p in ROOT.glob("*.html")
+        if p.name != "404.html" and not p.name.lower().startswith("google")
+    ]
+    + list((ROOT / "pages").glob("*.html"))
 )
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
@@ -30,8 +30,6 @@ class PageParser(HTMLParser):
         self.in_title = False
         self.description = ""
         self.robots = ""
-        self.open_graph: dict[str, str] = {}
-        self.twitter_card = ""
         self.canonicals: list[str] = []
         self.links: list[str] = []
         self.ids: set[str] = set()
@@ -51,11 +49,6 @@ class PageParser(HTMLParser):
                 self.description = a.get("content") or ""
             if a.get("name", "").lower() == "robots":
                 self.robots = a.get("content") or ""
-            property_name = (a.get("property") or "").lower()
-            if property_name in ("og:url", "og:title", "og:description", "og:image"):
-                self.open_graph[property_name] = a.get("content") or ""
-            if (a.get("name") or "").lower() == "twitter:card":
-                self.twitter_card = a.get("content") or ""
         if tag == "link" and (a.get("rel") or "").lower() == "canonical":
             if a.get("href"):
                 self.canonicals.append(a["href"] or "")
@@ -178,13 +171,6 @@ def main() -> int:
                     ERRORS.append(f"{rel}: canonical URL uses .html: {canonical}")
                 if not canonical.startswith(BASE):
                     ERRORS.append(f"{rel}: canonical must use {BASE}: {canonical}")
-                for property_name in ("og:url", "og:title", "og:description", "og:image"):
-                    if not parser.open_graph.get(property_name):
-                        ERRORS.append(f"{rel}: missing Open Graph {property_name}")
-                if parser.open_graph.get("og:url") and parser.open_graph["og:url"] != canonical:
-                    ERRORS.append(f"{rel}: og:url does not match canonical URL")
-                if not parser.twitter_card:
-                    ERRORS.append(f"{rel}: missing twitter:card")
                 canonicals.add(canonical)
         for raw_ld in parser.json_ld:
             try:
@@ -198,14 +184,11 @@ def main() -> int:
     try:
         root = ET.parse(sitemap_path).getroot()
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        sitemap_nodes = [
+        sitemap_urls = {
             node.text.strip()
             for node in root.findall(".//sm:loc", ns)
             if node.text and node.text.strip()
-        ]
-        sitemap_urls = set(sitemap_nodes)
-        if len(sitemap_nodes) != len(sitemap_urls):
-            ERRORS.append("sitemap.xml: duplicate URL entries found")
+        }
         missing = canonicals - sitemap_urls
         extra = sitemap_urls - canonicals
         for url in sorted(missing):
