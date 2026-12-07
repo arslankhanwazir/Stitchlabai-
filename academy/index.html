@@ -580,7 +580,7 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
       '</div>';
   }
   function isTemporaryPagesPreview(){
-    return /(^|\\.)pages\\.dev$/i.test(window.location.hostname);
+    return window.location.hostname.toLowerCase().endsWith('.pages.dev');
   }
   function explainProviderRejection(detail,response){
     if(isTemporaryPagesPreview()){
