@@ -269,6 +269,23 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
 .case-study-accordion .tag{background:rgba(255,255,255,.1);color:#e4edfa}
 @media(prefers-reduced-motion:reduce){.hero:after,.blueprint:before,.signal{animation:none!important}.stage,.project{transition:none!important}.stage:hover,.project:hover{transform:none}}
 
+/* Inline application confirmation — same card, polished blue/violet success state */
+.form-shell.is-submitted{display:flex;align-items:center;justify-content:center;min-height:520px}
+.application-success{width:100%;max-width:490px;margin:0 auto;padding:22px 8px;text-align:center}
+.application-success__mark{display:grid;place-items:center;width:86px;height:86px;margin:0 auto 24px;border-radius:28px;background:linear-gradient(140deg,#3b6ff5 0%,#6c66f2 56%,#8672f5 100%);box-shadow:0 18px 42px rgba(91,96,235,.28),inset 0 1px 0 rgba(255,255,255,.35);animation:academy-success-pop .55s cubic-bezier(.2,.8,.2,1) both}
+.application-success__mark svg{width:43px;height:43px;display:block}
+.application-success__eyebrow{margin:0 0 10px;color:#6b63ed;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.application-success h3{margin:0 auto 12px;color:#101b2d;font-size:clamp(27px,3.6vw,34px);letter-spacing:-.045em}
+.application-success__intro{max-width:410px;margin:0 auto;color:#5f6f88;font-size:14px;line-height:1.75}
+.application-success__next{margin:24px 0 0;padding:18px 19px;border:1px solid #e0e5fb;border-radius:17px;background:linear-gradient(125deg,rgba(59,111,245,.055),rgba(134,114,245,.085));text-align:left}
+.application-success__next strong{display:block;color:#283a65;font-size:13px}
+.application-success__next p{margin:6px 0 0;color:#65738d;font-size:12px;line-height:1.7}
+.application-success__foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 0;color:#8995a8;font-size:11px}
+.application-success__foot svg{width:15px;height:15px;flex:none;color:#7368ed}
+@keyframes academy-success-pop{0%{opacity:0;transform:translateY(9px) scale(.88)}70%{opacity:1;transform:translateY(-2px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:540px){.form-shell.is-submitted{min-height:430px}.application-success{padding:10px 0}.application-success__mark{width:76px;height:76px;border-radius:25px}}
+@media(prefers-reduced-motion:reduce){.application-success__mark{animation:none}}
+
 </style>
 </head>
 <body>
@@ -529,11 +546,48 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
     status.textContent='';
     status.appendChild(document.createTextNode(message+' '));
     if(detail)status.appendChild(document.createTextNode('Service detail: '+String(detail).slice(0,160)+'. '));
+    var lines=['StitchLab AI Academy application',''];
+    new FormData(form).forEach(function(value,key){
+      if(key!=='botcheck' && String(value).trim())lines.push(key.replace(/_/g,' ')+': '+String(value).trim());
+    });
     var link=document.createElement('a');
-    link.href=MAIL;
+    link.href=MAIL+'&body='+encodeURIComponent(lines.join('\n'));
     link.textContent='Email the application team instead';
     status.appendChild(link);
     status.appendChild(document.createTextNode(' so your enquiry is not lost.'));
+  }
+  function showApplicationSuccess(){
+    form.classList.add('is-submitted');
+    form.setAttribute('aria-label','Application received');
+    form.innerHTML=
+      '<div class="application-success" role="status" aria-live="polite">'+
+        '<div class="application-success__mark" aria-hidden="true">'+
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+            '<path d="M12.5 24.5L20.5 32L36 16" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
+          '</svg>'+
+        '</div>'+
+        '<p class="application-success__eyebrow">STITCHLAB AI ACADEMY</p>'+
+        '<h3>Application received</h3>'+
+        '<p class="application-success__intro">Thank you for applying. Your details have been submitted successfully and are now ready for review.</p>'+
+        '<div class="application-success__next">'+
+          '<strong>What happens next</strong>'+
+          '<p>Our admissions team will review your details and check your programme readiness. We will email you with the initial review and next steps within one business day.</p>'+
+        '</div>'+
+        '<p class="application-success__foot">'+
+          '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L16 5V9.2C16 13 13.5 15.8 10 17.5C6.5 15.8 4 13 4 9.2V5L10 2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M7 9.8L9 11.7L13 7.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
+          'No payment is due now. Your place is not reserved until admission is confirmed.'+
+        '</p>'+
+      '</div>';
+  }
+  function isTemporaryPagesPreview(){
+    return /(^|\\.)pages\\.dev$/i.test(window.location.hostname);
+  }
+  function explainProviderRejection(detail,response){
+    if(isTemporaryPagesPreview()){
+      mailFallback('This temporary Cloudflare Pages preview is blocked by Web3Forms security. No application was sent. Please test email delivery from the approved stitchlabai.space domain after the Academy is released.',detail||('HTTP '+response.status));
+    }else{
+      mailFallback('Web3Forms rejected this application. No application was sent. The stitchlabai.space domain may need a security review by the form provider.',detail||('HTTP '+response.status));
+    }
   }
   function keyReady(){return WEB3FORMS_KEY && WEB3FORMS_KEY.indexOf('NEEDS_FROM_ARSLAN')===-1 && WEB3FORMS_KEY.indexOf('[[')===-1;}
   form.addEventListener('submit',async function(event){
@@ -548,9 +602,20 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
     try{
       var response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
       var result=await response.json().catch(function(){return null;});
-      if(response.ok&&result&&result.success===true){form.reset();status.textContent='Application sent successfully. We will review it and contact you by email.';}
-      else{var detail=result&&(result.message||(result.body&&result.body.message));mailFallback('The form service did not accept the submission.',detail||('HTTP '+response.status));}
-    }catch(error){mailFallback('The form service could not be reached.',error&&error.message?error.message:'Network error');}
+      if(response.ok&&result&&result.success===true){
+        form.reset();
+        showApplicationSuccess();
+      }else{
+        var detail=result&&(result.message||(result.body&&result.body.message));
+        explainProviderRejection(detail,response);
+      }
+    }catch(error){
+      if(isTemporaryPagesPreview()){
+        explainProviderRejection(error&&error.message?error.message:'Network error',{status:0});
+      }else{
+        mailFallback('The form service could not be reached.',error&&error.message?error.message:'Network error');
+      }
+    }
     finally{submit.disabled=false;submit.innerHTML='Submit application <span aria-hidden="true">↗</span>';}
   });
 })();
