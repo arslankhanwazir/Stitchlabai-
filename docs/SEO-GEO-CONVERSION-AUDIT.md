@@ -37,20 +37,8 @@ This audit does **not** promise rankings, traffic, indexing, snippets or AI cita
 - The homepage's primary commercial offer is a private AI knowledge assistant for agencies, answering from approved company documents with source citations.
 - The homepage already offers an interactive sample, a request form, booking, portfolio work, pricing and testimonials. Improve these existing paths before creating many new SEO pages.
 - The agency-service price tiers are separate from Academy tuition: introductory service build USD 1,500, standard service build USD 2,500 and optional maintenance USD 1,000/month. Hosting and model usage are separately scoped.
-- The Academy founding cohort is now integrated into this review branch. Its prices must remain **PKR 35,000 in Pakistan** and **USD 249 internationally**. Do not cross-apply either offer to the other.
+- The Academy founding cohort is tracked in a separate draft PR. Its prices must remain **PKR 35,000 in Pakistan** and **USD 249 internationally**. Do not cross-apply either offer to the other.
 - The Brightpath Media assistant is fictional sample content. SYNTELIO is not part of the current homepage offer; its separate Academy case-study copy must continue to describe it as an in-development, synthetic-data, non-clinical demonstrator.
-
-## Academy integration and launch boundary
-
-The Academy landing page is now included in this site-wide review branch. The homepage links to it through a secondary navigation item and a separate programme panel; the agency document-assistant offer remains the primary homepage conversion path.
-
-The Academy page is canonical at `https://stitchlabai.space/academy/`, included in the sitemap, uses the same first-party analytics consent control, and links to the clean privacy and terms URLs. Its schema identifies one real course, one online course instance and two confirmed tuition offers: PKR 35,000 for Pakistan-based participants and USD 249 for international participants. The course instance describes the founding cohort dates and instructor. It does not add fictional courses or claim a Google course-list rich result.
-
-Google's course-list rich-result documentation requires at least three actual courses and ItemList/Carousel markup. This site currently has one course, so it is not eligible for that specific feature. Do not invent additional courses to chase the rich result. The Course markup is retained to describe the actual course semantically.
-
-The Academy privacy notice now lists the application information and admissions purpose. The Terms page clarifies that an application is not enrolment and that a written agreement must set out schedule, payment, cancellation and refund terms before any payment is requested. Actual refund/cancellation terms have not been supplied; deposits must not be accepted until they are finalised and included in the written offer.
-
-The Academy application form uses the existing Web3Forms client-side access key. This is a public form integration identifier, not a server-side secret. Its domain restrictions, notification recipient and delivery behaviour still need verification in the owner's Web3Forms account; no test application has been submitted.
 
 ## Confirmed implementation decisions
 
@@ -78,7 +66,7 @@ The sitemap is now limited to those preferred clean URLs. `changefreq` and `prio
 - It identifies Peshawar / Khyber Pakhtunkhwa and remote worldwide work as service context, without publishing a street address that has not been confirmed as a public business location.
 - A `ProfessionalService`/LocalBusiness enhancement should be considered only after the business's real-world eligibility and public address are established. Do not use a home address or invent a location.
 - Do not add review/rating markup for self-controlled testimonials. Do not add FAQ markup for the purpose of chasing rich results. Keep the FAQs for users.
-- The Academy currently has one course. Google requires at least three real courses plus ItemList/Carousel markup for its course-list rich result; do not fabricate additional courses. The integrated page uses one Course and one CourseInstance to describe the actual cohort.
+- The Academy currently has one course. Do not fabricate additional courses to satisfy course-list rich result requirements.
 
 ### Privacy, analytics and enquiry conversion
 
@@ -163,11 +151,6 @@ Additional owner action:
 5. Treat public identifiers such as Google verification tokens, Analytics measurement IDs and client-side form-provider access keys as public configuration, not as server-side secrets.
 
 ## External references used
-
-- Google AI search guidance (updated December 2026): crawlable pages and unique, helpful, expert-led content; no special `llms.txt`, keyword chunking or GEO shortcut is required: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
-- Google Course structured data eligibility: at least three courses and ItemList/Carousel markup are required for the course-list rich result; one course does not qualify: https://developers.google.com/search/docs/appearance/structured-data/course
-- Google Business Profile eligibility: online-only businesses without in-person customer contact are not eligible: https://support.google.com/business/answer/7039811
-
 
 - Cloudflare Pages clean URL / serving behaviour: https://developers.cloudflare.com/pages/configuration/serving-pages/
 - Cloudflare Pages headers and preview noindex patterns: https://developers.cloudflare.com/pages/configuration/headers/
