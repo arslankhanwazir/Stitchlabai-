@@ -286,6 +286,86 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
 @media(max-width:540px){.form-shell.is-submitted{min-height:430px}.application-success{padding:10px 0}.application-success__mark{width:76px;height:76px;border-radius:25px}}
 @media(prefers-reduced-motion:reduce){.application-success__mark{animation:none}}
 
+
+/* Clearer independent disclosure cards and stronger Academy visual hierarchy */
+.grid:has(details){align-items:start}
+.grid:has(details)>*{align-self:start}
+.section-head h2{
+  background:linear-gradient(102deg,#315fdb 0%,#625fe9 54%,#8672f5 100%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.section-head .lead{font-size:clamp(16px,1.55vw,18px);line-height:1.75;color:#53647d}
+.eyebrow,.micro{font-size:12px}
+.tag{font-size:12px}
+.project p,.project .project-intro{font-size:14px;line-height:1.7}
+.project-more>summary{font-size:13px}
+.project-more .accordion-content,.project-more .accordion-content p{font-size:13.5px;line-height:1.7}
+.week-accordion .week-title{font-size:16px}
+.week-accordion .week-hint{font-size:12px}
+.info-accordion>summary strong{font-size:15px}
+.accordion-panel>summary{font-size:15px}
+.accordion-panel>summary .summary-meta{font-size:12px}
+.accordion-content p{font-size:14px;line-height:1.75}
+.faq>summary{font-size:15px}
+.faq>p{font-size:14px;line-height:1.75}
+.fee{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:32px;
+  border:1px solid rgba(123,92,240,.2);
+  border-radius:24px;
+  background:linear-gradient(145deg,#fff 0%,#fff 58%,#f3f1ff 100%);
+  box-shadow:0 18px 48px rgba(48,68,118,.11);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.fee:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,var(--blue),var(--violet),var(--teal));
+}
+.fee:after{
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-105px;top:-125px;
+  border-radius:50%;background:radial-gradient(circle,rgba(134,114,245,.15),transparent 70%);
+  pointer-events:none;
+}
+.fee:hover{transform:translateY(-3px);border-color:rgba(123,92,240,.36);box-shadow:0 24px 58px rgba(48,68,118,.15)}
+.fee .eyebrow{font-size:12px;font-weight:700;color:var(--violet);letter-spacing:.13em}
+.fee .amount{
+  margin:12px 0 8px;
+  font-size:clamp(36px,4.2vw,48px);
+  line-height:1.08;font-weight:800;letter-spacing:-.055em;
+  background:linear-gradient(100deg,#285fdb 0%,#665de9 58%,#8068eb 100%);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.fee .sub{font-size:14px;font-weight:650;color:#43536e}
+.fee>p:last-child{font-size:14px;line-height:1.65}
+.fee-inclusions{
+  position:relative;isolation:isolate;overflow:hidden;margin-top:26px;padding:clamp(24px,3.2vw,36px);
+  border:1px solid rgba(185,205,245,.18);border-radius:26px;
+  background:linear-gradient(135deg,#101b2d 0%,#182d50 66%,#302b68 100%);
+  box-shadow:0 24px 58px rgba(16,27,45,.18);
+}
+.fee-inclusions:before{
+  content:"";position:absolute;z-index:-1;width:460px;height:460px;right:-180px;top:-300px;
+  border-radius:50%;background:radial-gradient(circle,rgba(134,114,245,.28),transparent 70%);
+  pointer-events:none;
+}
+.fee-inclusions .eyebrow{color:#aebfff}
+.fee-inclusions h3{max-width:720px;margin:8px 0 10px;color:#fff;font-size:clamp(24px,3vw,32px);letter-spacing:-.035em}
+.fee-inclusions .fee-inclusions-intro{max-width:720px;color:#c8d5e9;font-size:15px;line-height:1.7}
+.fee-inclusions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:24px}
+.fee-benefit{min-width:0;padding:19px 17px;border:1px solid rgba(219,230,250,.16);border-radius:17px;background:rgba(255,255,255,.065)}
+.fee-benefit .benefit-no{display:inline-block;margin-bottom:12px;color:#aebfff;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em}
+.fee-benefit strong{display:block;margin-bottom:7px;color:#fff;font-size:15px;line-height:1.4}
+.fee-benefit p{margin:0;color:#c5d2e6;font-size:13px;line-height:1.65}
+.fee-inclusions-action{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:24px}
+.fee-inclusions-action .btn{background:linear-gradient(100deg,#3b6ff5,#8672f5);box-shadow:0 10px 28px rgba(75,98,236,.3)}
+.fee-inclusions-action>span{color:#c5d2e6;font-size:13px}
+@media(max-width:980px){.fee-inclusions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.fee{padding:27px}.fee-inclusions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.fee-inclusions-grid{grid-template-columns:1fr}.fee-inclusions-action{align-items:flex-start;flex-direction:column}.fee-inclusions-action .btn{width:100%}.fee{padding:25px}}
+@media(prefers-reduced-motion:reduce){.fee{transition:none}.fee:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -459,6 +539,18 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
     <div class="grid two">
       <article class="panel fee" data-reveal><p class="eyebrow">PAKISTAN</p><div class="amount">PKR 35,000</div><p class="sub">Full six-week programme tuition</p><p>For participants based in Pakistan.</p></article>
       <article class="panel fee" data-reveal><p class="eyebrow">INTERNATIONAL</p><div class="amount">USD 249</div><p class="sub">Full six-week programme tuition</p><p>For participants outside Pakistan.</p></article>
+    </div>
+    <div class="fee-inclusions" data-reveal>
+      <p class="eyebrow">INCLUDED WITH BOTH TUITION OPTIONS</p>
+      <h3>Build a system you can explain, test and defend.</h3>
+      <p class="fee-inclusions-intro">This is a guided engineering programme, not a library of passive video lessons. You work on an individual AI-enabled product with structured reviews from specification through final defence.</p>
+      <div class="fee-inclusions-grid">
+        <div class="fee-benefit"><span class="benefit-no">01 / LIVE LEARNING</span><strong>24 live teaching hours</strong><p>Six weeks of instructor-led workshops and a weekly group code-review clinic.</p></div>
+        <div class="fee-benefit"><span class="benefit-no">02 / HANDS-ON BUILD</span><strong>Your own AI product</strong><p>Take an individual project from requirements and architecture to a working application.</p></div>
+        <div class="fee-benefit"><span class="benefit-no">03 / ENGINEERING QUALITY</span><strong>Reviews, tests and security</strong><p>Evaluate behaviour, test failure modes, harden the system and document decisions.</p></div>
+        <div class="fee-benefit"><span class="benefit-no">04 / PROOF OF WORK</span><strong>Evidence pack and defence</strong><p>Present your deliverables and defend your technical choices in an individual assessment.</p></div>
+      </div>
+      <div class="fee-inclusions-action"><a class="btn" href="#apply">Apply for the next online cohort <span aria-hidden="true">↗</span></a><span>No payment with your application. Payment follows written admission.</span></div>
     </div>
     <details class="accordion-panel" style="margin-top:20px" data-reveal><summary><strong>See payment sequence, included costs and refund terms</strong><span class="summary-meta">NO PAYMENT AT APPLICATION</span></summary><div class="accordion-content"><div class="grid two"><div><h3>How payment works</h3><p>1. Apply and complete the readiness screen if shortlisted.</p><p>2. Receive a written admission decision, exact timetable, learner handbook and invoice.</p><p>3. Pay a 50% deposit only after accepting those terms; the balance is due at least 72 hours before the first live session.</p><p>4. Complete remote setup and receive the private meeting link.</p></div><div><h3>What is not included</h3><p>Paid model API credits, hosting, GPU or cloud usage, personal hardware, internet service and third-party subscriptions are separate from tuition. Any required spend is disclosed and approved before use.</p><p>Applicable taxes and bank/payment-provider charges, if any, are shown on the invoice. No payment is due with an application.</p><p>We do not accept cryptocurrency, transfers to personal wallets or payments through unverified intermediaries.</p></div></div><p class="note">The two prices are regional offers for the same programme, not a currency conversion. Read the <a href="/academy/handbook" style="color:var(--blue);font-weight:600">Programme Handbook and Enrolment Terms</a> for withdrawal, cancellation, refund and deferral rules.</p></div></details>
   </div>
