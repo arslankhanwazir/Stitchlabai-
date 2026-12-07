@@ -256,6 +256,17 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
 @keyframes signal-pulse{0%,100%{transform:scale(1);opacity:.82}50%{transform:scale(1.18);opacity:1}}
 @media(max-width:900px){.lead-feature{grid-template-columns:1fr}.lead-profile{padding:28px}}
 @media(max-width:760px){.hero{padding:72px 0 64px}.blueprint{min-height:0}.week-detail{padding-left:0}.week-accordion .week-hint{display:none}.accordion-panel,.week-accordion,.info-accordion,.project-more,.faq{border-radius:13px}}
+.stage:nth-child(odd),.stage:nth-child(even){animation:none!important}
+.case-study-accordion{margin-top:24px;padding:22px 26px;background:linear-gradient(145deg,#101b2d,#172b49 72%,#252858);color:#fff}
+.case-study-accordion>summary{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;color:#fff;font-weight:650}
+.case-study-accordion>summary::-webkit-details-marker{display:none}
+.case-study-accordion>summary:after{content:"+";display:grid;place-items:center;margin-left:auto;flex:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.3);border-radius:50%;font:500 18px/1 system-ui;color:#a9c4ff}
+.case-study-accordion[open]>summary:after{content:"−"}
+.case-study-accordion .case-kicker{display:block;color:#9fc2ff;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.case-study-accordion .case-title{display:block;font-size:16px;letter-spacing:-.01em}
+.case-study-accordion .case-content{padding-top:20px}
+.case-study-accordion h3{color:#fff}.case-study-accordion p{color:#d0dbea;font-size:13px}
+.case-study-accordion .tag{background:rgba(255,255,255,.1);color:#e4edfa}
 @media(prefers-reduced-motion:reduce){.hero:after,.blueprint:before,.signal{animation:none!important}.stage,.project{transition:none!important}.stage:hover,.project:hover{transform:none}}
 
 </style>
@@ -327,13 +338,13 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
       <article class="panel project" data-reveal><img src="/assets/n8n-onboarding.png" alt="Agency onboarding automation workflow" width="1968" height="1200" loading="lazy" decoding="async"><div class="project-body"><span class="state">AUTOMATION SYSTEM</span><h3>Autopilot onboarding</h3><p class="project-intro">A won deal triggers project setup, tasks and a structured kickoff brief.</p><details class="project-more"><summary>View engineering detail</summary><div class="accordion-content"><p>CRM event handling, workspace provisioning, task creation and LLM-assisted handover.</p><div><span class="tag">HubSpot</span><span class="tag">ClickUp</span><span class="tag">n8n</span></div></div></details></div></article>
       <article class="panel project" data-reveal><img src="/assets/contact-to-booking.png" alt="Lead qualification and booking workflow" width="1357" height="715" loading="lazy" decoding="async"><div class="project-body"><span class="state">AUTOMATION SYSTEM</span><h3>Lead qualification</h3><p class="project-intro">A form submission is qualified and routed to booking or follow-up.</p><details class="project-more"><summary>View engineering detail</summary><div class="accordion-content"><p>Input validation, conditional routing, CRM context and conversion hand-offs.</p><div><span class="tag">API workflows</span><span class="tag">CRM</span><span class="tag">Automation</span></div></div></details></div></article>
       <article class="panel project" data-reveal><img src="/assets/bugatti-studio.png" alt="CarBG Studio Pro vehicle image-compositing output" width="1456" height="819" loading="lazy" decoding="async"><div class="project-body"><span class="state">LIVE PRODUCT</span><h3>CarBG Studio Pro</h3><p class="project-intro">A computer-vision pipeline for studio-style vehicle image compositing.</p><details class="project-more"><summary>View engineering detail</summary><div class="accordion-content"><p>Repeatable image processing, scene compositing, reflection matching and shadow generation.</p><div><span class="tag">Python</span><span class="tag">Computer vision</span><span class="tag">Image processing</span></div></div></details></div></article>
-    </div><div class="dark-panel" style="margin-top:24px" data-reveal>
-      <p class="eyebrow" style="color:#9fc2ff">FLAGSHIP CASE STUDY · DEVELOPMENT ONLY</p>
-      <div class="grid two">
-        <div><h3>SYNTELIO — clinical intelligence alongside existing HIS/EHR systems</h3><p>SYNTELIO is a separate clinical-intelligence platform under active development. Its engineering direction includes evidence references, context-integrity controls, human-review records and traceable AI decision runs.</p><div><span class="tag">In development</span><span class="tag">Synthetic demo data</span><span class="tag">Not for clinical use</span></div></div>
-        <div><p><strong>What can responsibly be discussed:</strong> architecture and data-flow decisions, evidence-linked output design, auditability and synthetic evaluation scenarios.</p><p>SYNTELIO is not clinically validated, approved or authorised for patient-care use. Participants will not build SYNTELIO or access client-private environments. No patient information is used in public demonstrations.</p></div>
+    </div><details class="case-study-accordion" data-reveal>
+      <summary><span><span class="case-kicker">FLAGSHIP CASE STUDY · DEVELOPMENT ONLY</span><span class="case-title">SYNTELIO — clinical intelligence alongside existing HIS/EHR systems</span></span></summary>
+      <div class="case-content grid two">
+        <div><h3>Clinical workflow and evidence architecture</h3><p>SYNTELIO is a separate clinical-intelligence platform under active development. Its engineering direction includes evidence references, context-integrity controls, human-review records and traceable AI decision runs.</p><div><span class="tag">In development</span><span class="tag">Synthetic demo data</span><span class="tag">Not for clinical use</span></div></div>
+        <div><p><strong>Engineering scope:</strong> architecture and data-flow decisions, evidence-linked output design, auditability and synthetic evaluation scenarios.</p><p>SYNTELIO is not clinically validated, approved or authorised for patient-care use. Academy participants will not build SYNTELIO or access client-private environments. No patient information is used in public demonstrations.</p></div>
       </div>
-    </div>
+    </details>
   </div>
 </section>
 
@@ -438,7 +449,7 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
 
 <section id="apply">
   <div class="wrap">
-    <div class="section-head" data-reveal><p class="eyebrow">09 / APPLICATION</p><h2>Apply for the next online cohort.</h2><p class="lead">This form is an application only. It does not reserve a seat, create a contract or trigger a payment request. Cohort dates and exact live times are confirmed in writing before any deposit is due.</p></div>
+    <div class="section-head" data-reveal><p class="eyebrow">10 / APPLICATION</p><h2>Apply for the next online cohort.</h2><p class="lead">This form is an application only. It does not reserve a seat, create a contract or trigger a payment request. Cohort dates and exact live times are confirmed in writing before any deposit is due.</p></div>
     <div class="grid two">
       <div class="dark-panel" data-reveal>
         <p class="eyebrow" style="color:#9fc2ff">BEFORE YOU APPLY</p><h3>Come ready to build.</h3>
@@ -448,7 +459,7 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
         <div class="hero-meta"><span>18+ only</span><span>Intermediate readiness</span><span>8–10 places planned</span></div>
       </div>
       <form class="panel form-shell" id="applyForm">
-        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="formgrid">
           <div class="field"><label for="name">Full name *</label><input id="name" name="name" required autocomplete="name"></div>
           <div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
@@ -470,7 +481,7 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
 
 <section id="faq">
   <div class="wrap">
-    <div class="section-head" data-reveal><p class="eyebrow">10 / FREQUENTLY ASKED QUESTIONS</p><h2>Before you apply.</h2></div>
+    <div class="section-head" data-reveal><p class="eyebrow">11 / FREQUENTLY ASKED QUESTIONS</p><h2>Before you apply.</h2></div>
     <details class="faq"><summary>Is the Academy in person?</summary><p>No. It is fully remote. All live teaching, mentoring, code reviews and the final defence are conducted through private Zoom or Google Meet sessions. There is no physical campus or required travel.</p></details>
     <details class="faq"><summary>What is the weekly schedule?</summary><p>Two 90-minute live workshops and one 60-minute group code-review clinic each week, for 24 live hours over six weeks. Plan for another four to six hours of project work each week. Exact days and times are supplied in the written admission offer before payment.</p></details>
     <details class="faq"><summary>Do I need to be an experienced developer?</summary><p>You need working programming fundamentals, basic Python or equivalent, familiarity with Git and APIs, and the ability to debug code. It is not a beginner programming course. Selection includes a practical readiness screen.</p></details>
@@ -514,7 +525,15 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
   var MAIL='mailto:arslan@stitchlabai.space?subject=StitchLab%20AI%20Academy%20application';
   var WEB3FORMS_KEY='eff91843-cd5a-483b-8914-91ec196fdc7e';
   if(!form)return;
-  function mailFallback(message){status.innerHTML=message+' <a href="'+MAIL+'">Email the application team instead</a> so your enquiry is not lost.';}
+  function mailFallback(message){
+    status.textContent='';
+    status.appendChild(document.createTextNode(message+' '));
+    var link=document.createElement('a');
+    link.href=MAIL;
+    link.textContent='Email the application team instead';
+    status.appendChild(link);
+    status.appendChild(document.createTextNode(' so your enquiry is not lost.'));
+  }
   function keyReady(){return WEB3FORMS_KEY && WEB3FORMS_KEY.indexOf('NEEDS_FROM_ARSLAN')===-1 && WEB3FORMS_KEY.indexOf('[[')===-1;}
   form.addEventListener('submit',async function(event){
     event.preventDefault();
@@ -529,7 +548,7 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
       var response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
       var result=await response.json().catch(function(){return null;});
       if(response.ok&&result&&result.success===true){form.reset();status.textContent='Application sent successfully. We will review it and contact you by email.';}
-      else{var reason=result&&(result.message||(result.body&&result.body.message));mailFallback(reason?'The form service did not accept the submission ('+String(reason).slice(0,180)+').' :'Something went wrong sending the application.');}
+      else{mailFallback('The form service did not accept the submission. Please use the email option below.');}
     }catch(error){mailFallback('The form service could not be reached.');}
     finally{submit.disabled=false;submit.innerHTML='Submit application <span aria-hidden="true">↗</span>';}
   });
