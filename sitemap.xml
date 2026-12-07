@@ -1,45 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url>
-<loc>https://stitchlabai.space/</loc>
-<lastmod>2026-11-19</lastmod>
-<changefreq>weekly</changefreq>
-<priority>1.0</priority>
-</url>
-<url>
-<loc>https://stitchlabai.space/pages/privacy.html</loc>
-<lastmod>2026-11-21</lastmod>
-<changefreq>yearly</changefreq>
-<priority>0.3</priority>
-</url>
-<url>
-<loc>https://stitchlabai.space/pages/terms.html</loc>
-<lastmod>2026-11-21</lastmod>
-<changefreq>yearly</changefreq>
-<priority>0.3</priority>
-</url>
-<url>
-<loc>https://stitchlabai.space/pricing.html</loc>
-<lastmod>2026-12-02</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://stitchlabai.space/faq.html</loc>
-<lastmod>2026-12-02</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://stitchlabai.space/vs-customgpt.html</loc>
-<lastmod>2026-12-02</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://stitchlabai.space/about.html</loc>
-<lastmod>2026-12-02</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.6</priority>
-</url>
+  <url><loc>https://stitchlabai.space/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/pricing</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/faq</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/vs-customgpt</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/about</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/pages/privacy</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/pages/terms</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/academy/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://stitchlabai.space/academy/handbook</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>
