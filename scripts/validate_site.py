@@ -13,7 +13,10 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://stitchlabai.space"
 HTML_FILES = sorted(
-    [p for p in ROOT.glob("*.html") if p.name != "404.html"]
+    [
+        p for p in ROOT.glob("*.html")
+        if p.name != "404.html" and not p.name.lower().startswith("google")
+    ]
     + list((ROOT / "pages").glob("*.html"))
 )
 ERRORS: list[str] = []
