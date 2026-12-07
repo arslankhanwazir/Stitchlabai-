@@ -416,6 +416,44 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
   html.motion-ready .flipboard{opacity:0;transform:perspective(900px) rotateX(-32deg) translateY(26px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
   html.motion-ready .flipboard.on{opacity:1;transform:none}
 }
+
+/* ---- Engineering pipeline card ---- */
+.blueprint.bp{--rx:0deg;--ry:0deg;--mx:50%;--my:25%;min-height:0;padding:22px 22px 20px;border:0;border-radius:28px;background:#0c1630;box-shadow:0 40px 100px rgba(2,8,24,.55);backdrop-filter:none;isolation:isolate;transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .3s ease-out;will-change:transform}
+.blueprint.bp:before{content:"";position:absolute;inset:-70%;width:auto;height:auto;border-radius:0;background:conic-gradient(from 0deg,transparent 0 60%,#22d3ee 72%,#8b5cf6 83%,#e879f9 92%,transparent 100%);opacity:.95;animation:bpSpin 9s linear infinite;z-index:0}
+.blueprint.bp:after{content:"";position:absolute;inset:1.5px;width:auto;height:auto;border-radius:27px;background:radial-gradient(120% 80% at var(--mx) var(--my),rgba(99,102,241,.24),transparent 58%),linear-gradient(160deg,#0f1d3d,#111a3f 55%,#1d1646);z-index:0}
+@keyframes bpSpin{to{transform:rotate(360deg)}}
+.bp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bp-title{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#9fb6e6}
+.bp-chip{--cc:#22d3ee;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.4);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);background:rgba(255,255,255,.04);font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--cc);transition:color .35s,border-color .35s}
+.bp-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.bp-stage{position:relative;aspect-ratio:460/380;margin-top:14px}
+.bp-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}.bp-node{z-index:2}.bp-burst{z-index:3}
+.bp-base{fill:none;stroke:rgba(160,185,255,.22);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.bp-prog{fill:none;stroke:url(#bpGrad);stroke-width:3.5;stroke-linecap:round;filter:url(#bpGlow)}
+.bp-node{position:absolute;width:36%;height:18.4%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;padding:0 11px;overflow:hidden;border-radius:14px;border:1px solid rgba(190,210,255,.14);background:#14204a;transition:opacity .4s,border-color .4s,background .4s,box-shadow .4s,transform .4s}
+.bp.live .bp-node:not(.on):not(.done) .bp-badge,.bp.live .bp-node:not(.on):not(.done) .bp-txt{opacity:.5}.bp-badge,.bp-txt{transition:opacity .4s}
+.bp-node.on{border-color:var(--c);background:linear-gradient(135deg,#25356b,#1a2857);box-shadow:0 0 0 1px var(--c),0 10px 34px rgba(0,0,0,.35),0 0 30px -4px var(--c);transform:translate(-50%,-50%) scale(1.05)}
+.bp-node.done{border-color:rgba(190,210,255,.28);background:#1a2858}
+.bp-badge{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--c);color:var(--c);font:600 10px 'JetBrains Mono',monospace;transition:background .3s,color .3s}
+.bp-badge svg{display:none;width:14px;height:14px}
+.bp-node.on .bp-badge{background:var(--c);color:#06101f}
+.bp-node.done .bp-badge{background:var(--c);color:#06101f}
+.bp-node.done .bp-badge i{display:none}
+.bp-node.done .bp-badge svg{display:block}
+.bp-txt{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.bp-txt b{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#f2f6ff}
+.bp-txt em{font:400 10px Poppins,system-ui,sans-serif;font-style:normal;color:#a3b5d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+.bp-bar u{display:block;height:100%;background:var(--c);transform:scaleX(0);transform-origin:0 50%;text-decoration:none}
+.bp-burst{position:absolute;left:78.26%;top:82.63%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid #34d399;opacity:0;pointer-events:none}
+.bp-burst.go{animation:bpBurst 1.5s ease-out}
+@keyframes bpBurst{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(5.5)}}
+.bp-foot{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.bp-meter{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.bp-meter span{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#8b5cf6,#e879f9,#fbbf24,#34d399);transform:scaleX(0);transform-origin:0 50%}
+.bp-foot-row{display:flex;justify-content:space-between;gap:12px;margin-top:11px;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8fa4cc}
+@media(max-width:480px){.blueprint.bp{padding:16px 13px 16px}.bp-node{width:40%;padding:0 8px;gap:7px}.bp-badge{width:22px;height:22px}.bp-txt b{font-size:10px}.bp-txt em{font-size:9px}.bp-foot-row{flex-direction:column;gap:4px}.bp-title{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.blueprint.bp:before{animation:none}.blueprint.bp{transition:none}}
 </style>
 </head>
 <body>
@@ -447,18 +485,14 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
       </div>
       <p class="note" style="margin-top:18px">No campus or in-person workshop. Every class, review, mentoring session and final defence is delivered remotely.</p>
     </div>
-    <aside class="blueprint" aria-label="Six engineering stages">
-      <div class="signal" aria-hidden="true"></div>
-      <div class="blueprint-top"><strong>THE ENGINEERING PATH</strong><span>01 — 06 / PROGRAMME MAP</span></div>
-      <div class="pipeline">
-        <div class="stage"><span class="num">01</span><b>SPECIFY THE SYSTEM</b></div>
-        <div class="stage"><span class="num">02</span><b>BUILD THE CORE</b></div>
-        <div class="stage"><span class="num">03</span><b>CONNECT KNOWLEDGE &amp; TOOLS</b></div>
-        <div class="stage"><span class="num">04</span><b>EVALUATE FAILURE MODES</b></div>
-        <div class="stage"><span class="num">05</span><b>HARDEN &amp; SECURE</b></div>
-        <div class="stage"><span class="num">06</span><b>DEPLOY &amp; DEFEND</b></div>
+    <aside class="blueprint bp" aria-label="Six engineering stages">
+      <div class="bp-head"><span class="bp-title">The engineering path</span><span class="bp-chip"><span class="bp-dot" aria-hidden="true"></span><span id="bpStatus">Specifying</span></span></div>
+      <div class="bp-stage">
+        <svg class="bp-svg" viewBox="0 0 460 380" aria-hidden="true" focusable="false"><defs><linearGradient id="bpGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="380"><stop offset="0" stop-color="#22d3ee"/><stop offset=".34" stop-color="#8b5cf6"/><stop offset=".62" stop-color="#e879f9"/><stop offset=".84" stop-color="#fbbf24"/><stop offset="1" stop-color="#34d399"/></linearGradient><filter id="bpGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path class="bp-base" d="M100 66 H360 C428 66 428 190 360 190 H100 C32 190 32 314 100 314 H360"/><path id="bpProg" class="bp-prog" d="M100 66 H360 C428 66 428 190 360 190 H100 C32 190 32 314 100 314 H360"/><g id="bpPacket" opacity="0"><circle id="bpHalo" r="15" fill="#22d3ee" opacity=".45" filter="url(#bpGlow)"/><circle r="5" fill="#fff"/></g></svg>
+        <div class="bp-node" style="--c:#22d3ee;left:21.74%;top:17.37%"><span class="bp-badge"><i>01</i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bp-txt"><b>SPECIFY</b><em>Architecture</em></span><span class="bp-bar"><u></u></span></div><div class="bp-node" style="--c:#3b82f6;left:78.26%;top:17.37%"><span class="bp-badge"><i>02</i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bp-txt"><b>BUILD</b><em>API · schemas</em></span><span class="bp-bar"><u></u></span></div><div class="bp-node" style="--c:#8b5cf6;left:78.26%;top:50.00%"><span class="bp-badge"><i>03</i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bp-txt"><b>CONNECT</b><em>RAG · tools</em></span><span class="bp-bar"><u></u></span></div><div class="bp-node" style="--c:#e879f9;left:21.74%;top:50.00%"><span class="bp-badge"><i>04</i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bp-txt"><b>EVALUATE</b><em>Golden cases</em></span><span class="bp-bar"><u></u></span></div><div class="bp-node" style="--c:#fbbf24;left:21.74%;top:82.63%"><span class="bp-badge"><i>05</i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bp-txt"><b>HARDEN</b><em>Threat model</em></span><span class="bp-bar"><u></u></span></div><div class="bp-node" style="--c:#34d399;left:78.26%;top:82.63%"><span class="bp-badge"><i>06</i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bp-txt"><b>DEPLOY</b><em>Ship · defend</em></span><span class="bp-bar"><u></u></span></div>
+        <span class="bp-burst" id="bpBurst" aria-hidden="true"></span>
       </div>
-      <div class="blueprint-foot"><span>ONE INDIVIDUAL PRODUCT</span><span>DOCUMENTED ENGINEERING EVIDENCE</span></div>
+      <div class="bp-foot"><div class="bp-meter" aria-hidden="true"><span id="bpMeter"></span></div><div class="bp-foot-row"><span>One individual product</span><span>Documented engineering evidence</span></div></div>
     </aside>
   </div>
 </section>
@@ -836,6 +870,74 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
       io.observe(board);
     }else{start();}
   }catch(e){var b=document.getElementById('flipBoard');if(b)b.classList.add('on');}
+})();
+
+(function(){
+  try{
+    var card=document.querySelector('.blueprint.bp');if(!card)return;
+    var prog=document.getElementById('bpProg'),pack=document.getElementById('bpPacket'),halo=document.getElementById('bpHalo'),
+        meter=document.getElementById('bpMeter'),chip=card.querySelector('.bp-chip'),stat=document.getElementById('bpStatus'),burst=document.getElementById('bpBurst');
+    var nodes=[].slice.call(card.querySelectorAll('.bp-node')),bars=nodes.map(function(n){return n.querySelector('.bp-bar u');});
+    var cols=['#22d3ee','#3b82f6','#8b5cf6','#e879f9','#fbbf24','#34d399'];
+    var labels=['Specifying','Building the core','Connecting tools','Running evals','Hardening','Deploying'];
+    var L=prog.getTotalLength(),N=600,pts=[],i,k;
+    for(i=0;i<=N;i++)pts.push(prog.getPointAtLength(L*i/N));
+    var cx=[100,360,360,100,100,360],cy=[66,66,190,190,314,314],d=[],from=0;
+    for(k=0;k<6;k++){var best=from,bd=1e9;for(i=from;i<=N;i++){var dx=pts[i].x-cx[k],dy=pts[i].y-cy[k],dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=i;}}from=best;d.push(L*best/N);}
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var DW0=650,TR=750,DW=500,BUILD=DW0+5*(TR+DW),CEL=2600,RST=500,CYCLE=BUILD+CEL+RST;
+    function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+    prog.style.strokeDasharray=L;
+    var last='';
+    function setState(done,on,label,col){
+      var key=done+'|'+on+'|'+label;if(key===last)return;last=key;
+      for(k=0;k<6;k++){
+        var cl=k<done?'bp-node done':(k===on?'bp-node on':'bp-node');nodes[k].className=cl;
+        bars[k].style.transform=k<done?'scaleX(1)':(k===on?bars[k].style.transform:'scaleX(0)');
+      }
+      stat.textContent=label;chip.style.setProperty('--cc',col);halo.setAttribute('fill',col);
+    }
+    function draw(p,fill,on){
+      prog.style.strokeDashoffset=L-p;
+      var pt=prog.getPointAtLength(p);pack.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+')');
+      meter.style.transform='scaleX('+(p/L).toFixed(4)+')';
+      if(on>=0)bars[on].style.transform='scaleX('+fill.toFixed(3)+')';
+    }
+    function frame(t){
+      var done,on=-1,p,fill=0,label,col,showPack=1;
+      if(t<DW0){done=0;on=0;p=d[0];fill=t/DW0;label=labels[0];col=cols[0];}
+      else if(t<BUILD){
+        var u=t-DW0,seg=Math.floor(u/(TR+DW))+1,r=u%(TR+DW);
+        if(r<TR){done=seg;on=-1;p=d[seg-1]+(d[seg]-d[seg-1])*ease(r/TR);label=labels[seg];col=cols[seg];}
+        else{done=seg;on=seg;p=d[seg];fill=(r-TR)/DW;label=labels[seg];col=cols[seg];}
+      }
+      else if(t<BUILD+CEL){done=6;p=L;label='Ready to defend';col=cols[5];showPack=0;if(!card._b){card._b=1;burst.classList.remove('go');void burst.offsetWidth;burst.classList.add('go');}}
+      else{var q=(t-BUILD-CEL)/RST;done=0;on=-1;p=L*(1-ease(q));label=labels[0];col=cols[0];showPack=0;card._b=0;}
+      setState(done,on,label,col);draw(p,fill,on);pack.setAttribute('opacity',showPack?1:0);
+    }
+    function finalState(){
+      for(k=0;k<6;k++){nodes[k].className='bp-node done';bars[k].style.transform='scaleX(1)';}
+      prog.style.strokeDashoffset=0;meter.style.transform='scaleX(1)';stat.textContent='Ready to defend';chip.style.setProperty('--cc',cols[5]);
+    }
+    if(reduce){finalState();return;}
+    card.classList.add('live');
+    var T=0,lastNow=0,raf=0,visible=true;
+    function loop(now){
+      raf=0;if(!visible||document.hidden){lastNow=0;return;}
+      if(lastNow){T=(T+Math.min(now-lastNow,100))%CYCLE;}lastNow=now;
+      frame(T);raf=requestAnimationFrame(loop);
+    }
+    function kick(){if(!raf&&visible&&!document.hidden){lastNow=0;raf=requestAnimationFrame(loop);}}
+    if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;kick();},{threshold:.05}).observe(card);}
+    document.addEventListener('visibilitychange',kick);
+    frame(0);kick();
+    if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+      var pr=0,px=.5,py=.5;
+      function apply(){pr=0;card.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg');card.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');card.style.setProperty('--mx',(px*100).toFixed(1)+'%');card.style.setProperty('--my',(py*100).toFixed(1)+'%');}
+      card.addEventListener('pointermove',function(e){var r=card.getBoundingClientRect();px=(e.clientX-r.left)/r.width;py=(e.clientY-r.top)/r.height;if(!pr)pr=requestAnimationFrame(apply);});
+      card.addEventListener('pointerleave',function(){px=.5;py=.5;if(!pr)pr=requestAnimationFrame(apply);});
+    }
+  }catch(e){}
 })();
 </script>
 <script src="/assets/site-consent.js" defer></script>
