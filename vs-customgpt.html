@@ -3,26 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DMD9RYKV00"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){ dataLayer.push(arguments); }
-  gtag('js', new Date());
-  gtag('config', 'G-DMD9RYKV00');
-</script>
 
-<title>StitchLab AI vs CustomGPT: Which Private AI Assistant Fits Your Team</title>
-<meta name="description" content="An honest comparison of StitchLab AI and hosted tools like CustomGPT for agencies that want a private assistant on their own documents.">
+<title>StitchLab AI vs CustomGPT | Which Private AI Assistant Fits?</title>
+<meta name="description" content="Compare a hosted document-chat tool with a built-for-you private AI knowledge assistant for agencies: scope, control, source citations, ownership and costs.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://stitchlabai.space/vs-customgpt.html">
+<link rel="canonical" href="https://stitchlabai.space/vs-customgpt">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://stitchlabai.space/vs-customgpt.html">
-<meta property="og:title" content="Private AI Knowledge Assistant for Agencies | StitchLab AI">
-<meta name="twitter:title" content="Private AI Knowledge Assistant for Agencies | StitchLab AI">
-<meta property="og:description" content="Ask your documents. Get answers you can trust, with sources.">
+<meta property="og:site_name" content="StitchLab AI">
+<meta property="og:url" content="https://stitchlabai.space/vs-customgpt">
+<meta property="og:title" content="StitchLab AI vs CustomGPT | Compare the Options">
+<meta name="twitter:title" content="StitchLab AI vs CustomGPT | Compare the Options">
+<meta property="og:description" content="An even-handed comparison of hosted document chat and a fixed-scope, custom-built knowledge assistant.">
 <meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png">
+<meta property="og:image:alt" content="StitchLab AI — private AI knowledge assistants and automation systems">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="An even-handed comparison of hosted document chat and a fixed-scope, custom-built knowledge assistant.">
 <meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png">
 
 
@@ -241,22 +237,6 @@
 
   @media (prefers-reduced-motion: reduce){ .caret, .live i, .status.on::before{animation:none;} .src{transition:none;} }
 </style>
-<!-- Microsoft Clarity -->
-<script>
-(function(){
-  var CLARITY_ID = "zguda9ffwj";
-  if(!CLARITY_ID || CLARITY_ID.indexOf("NEEDS_FROM_ARSLAN") !== -1) return;
-  function load(){
-    (function(c,l,a,r,i,t,y){
-      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", CLARITY_ID);
-  }
-  if("requestIdleCallback" in window) requestIdleCallback(load);
-  else setTimeout(load, 1);
-})();
-</script>
 </head>
 <body>
 
@@ -267,9 +247,9 @@
       <a href="/#how">How it works</a>
       <a href="/#try">Try it</a>
       <a href="/#work">Work</a>
-      <a href="/pricing.html">Pricing</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/about.html">About</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/faq">FAQ</a>
+      <a href="/about">About</a>
       <a href="/#contact">Contact</a>
     </div>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -303,8 +283,9 @@
 <footer>
   <div class="wrap">
     © 2026 StitchLab AI — Arslan Khan · Peshawar, PK · Remote worldwide
-    <p><a href="/pricing.html">Pricing</a> · <a href="/faq.html">FAQ</a> · <a href="/vs-customgpt.html">StitchLab vs CustomGPT</a> · <a href="/about.html">About</a> · <a href="/pages/privacy.html">Privacy</a> · <a href="/pages/terms.html">Terms</a></p>
+    <p><a href="/pricing">Pricing</a> · <a href="/faq">FAQ</a> · <a href="/vs-customgpt">StitchLab vs CustomGPT</a> · <a href="/about">About</a> · <a href="/pages/privacy">Privacy</a> · <a href="/pages/terms">Terms</a></p>
   </div>
+  <p class="site-settings-link"><button type="button" class="stitchlab-cookie-settings" data-cookie-settings>Cookie settings</button></p>
 </footer>
 
 <script>
@@ -314,7 +295,7 @@
   var bookingCompleted = false;
 
   function track(name, label){
-    if(typeof gtag !== 'function') return;
+    if(window.__stitchlabAnalyticsAllowed !== true || typeof gtag !== 'function') return;
     if(label) gtag('event', name, { link_text: label });
     else gtag('event', name);
   }
@@ -379,5 +360,6 @@
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
   })();
 </script>
+<script src="/assets/site-consent.js" defer></script>
 </body>
 </html>
