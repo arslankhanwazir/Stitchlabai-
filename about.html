@@ -3,26 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DMD9RYKV00"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){ dataLayer.push(arguments); }
-  gtag('js', new Date());
-  gtag('config', 'G-DMD9RYKV00');
-</script>
 
 <title>About StitchLab AI | Arslan Khan, Peshawar</title>
-<meta name="description" content="About Arslan Khan and StitchLab AI: private AI assistants and n8n automations built for teams, based in Peshawar and working remotely.">
+<meta name="description" content="Meet Arslan Khan and StitchLab AI. Private AI knowledge assistants and n8n automations for teams in Pakistan and remote clients worldwide.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://stitchlabai.space/about.html">
+<link rel="canonical" href="https://stitchlabai.space/about">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://stitchlabai.space/about.html">
-<meta property="og:title" content="Private AI Knowledge Assistant for Agencies | StitchLab AI">
-<meta name="twitter:title" content="Private AI Knowledge Assistant for Agencies | StitchLab AI">
-<meta property="og:description" content="Ask your documents. Get answers you can trust, with sources.">
+<meta property="og:site_name" content="StitchLab AI">
+<meta property="og:url" content="https://stitchlabai.space/about">
+<meta property="og:title" content="About StitchLab AI | Arslan Khan">
+<meta name="twitter:title" content="About StitchLab AI | Arslan Khan">
+<meta property="og:description" content="Learn about the builder behind StitchLab AI, its Peshawar base and remote delivery for teams worldwide.">
 <meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png">
+<meta property="og:image:alt" content="StitchLab AI — private AI knowledge assistants and automation systems">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="Learn about the builder behind StitchLab AI, its Peshawar base and remote delivery for teams worldwide.">
 <meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png">
 
 
@@ -241,22 +237,6 @@
 
   @media (prefers-reduced-motion: reduce){ .caret, .live i, .status.on::before{animation:none;} .src{transition:none;} }
 </style>
-<!-- Microsoft Clarity -->
-<script>
-(function(){
-  var CLARITY_ID = "zguda9ffwj";
-  if(!CLARITY_ID || CLARITY_ID.indexOf("NEEDS_FROM_ARSLAN") !== -1) return;
-  function load(){
-    (function(c,l,a,r,i,t,y){
-      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", CLARITY_ID);
-  }
-  if("requestIdleCallback" in window) requestIdleCallback(load);
-  else setTimeout(load, 1);
-})();
-</script>
 </head>
 <body>
 
@@ -267,9 +247,9 @@
       <a href="/#how">How it works</a>
       <a href="/#try">Try it</a>
       <a href="/#work">Work</a>
-      <a href="/pricing.html">Pricing</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/about.html">About</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/faq">FAQ</a>
+      <a href="/about">About</a>
       <a href="/#contact">Contact</a>
     </div>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -292,7 +272,7 @@
 <p>I review your documents and workflow first, then confirm the scope in writing before any build starts. The build uses your data, comes with tests and error handling, and ends with a handover: the code, a short runbook, and a walkthrough with your team.</p>
 <h2 style="font-size:20px;margin-top:28px;">Work</h2>
 <p>Live products include CarBG Studio Pro, a car-photo compositing tool, and KPPSC Prep Pro, an exam-prep app with an AI tutor. Client work includes Pipeline Autopilot, a self-hosted n8n lead-scoring and routing system.</p>
-<p style="margin-top:28px;"><a href="/#contact">Get in touch</a> or see <a href="/pricing.html">pricing</a>.</p>
+<p style="margin-top:28px;"><a href="/#contact">Get in touch</a> or see <a href="/pricing">pricing</a>.</p>
 </div>
   </div>
 </section>
@@ -301,8 +281,9 @@
 <footer>
   <div class="wrap">
     © 2026 StitchLab AI — Arslan Khan · Peshawar, PK · Remote worldwide
-    <p><a href="/pricing.html">Pricing</a> · <a href="/faq.html">FAQ</a> · <a href="/vs-customgpt.html">StitchLab vs CustomGPT</a> · <a href="/about.html">About</a> · <a href="/pages/privacy.html">Privacy</a> · <a href="/pages/terms.html">Terms</a></p>
+    <p><a href="/pricing">Pricing</a> · <a href="/faq">FAQ</a> · <a href="/vs-customgpt">StitchLab vs CustomGPT</a> · <a href="/about">About</a> · <a href="/pages/privacy">Privacy</a> · <a href="/pages/terms">Terms</a></p>
   </div>
+  <p class="site-settings-link"><button type="button" class="stitchlab-cookie-settings" data-cookie-settings>Cookie settings</button></p>
 </footer>
 
 <script>
@@ -312,7 +293,7 @@
   var bookingCompleted = false;
 
   function track(name, label){
-    if(typeof gtag !== 'function') return;
+    if(window.__stitchlabAnalyticsAllowed !== true || typeof gtag !== 'function') return;
     if(label) gtag('event', name, { link_text: label });
     else gtag('event', name);
   }
@@ -377,5 +358,6 @@
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
   })();
 </script>
+<script src="/assets/site-consent.js" defer></script>
 </body>
 </html>
