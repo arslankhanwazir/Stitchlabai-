@@ -147,8 +147,7 @@
   function showBanner() {
     if (!banner) return;
     banner.hidden = false;
-    var accept = banner.querySelector('[data-consent-accept]');
-    if (accept) accept.focus();
+    // This is a non-modal notice; do not steal focus on page load.
   }
 
   function buildBanner() {
