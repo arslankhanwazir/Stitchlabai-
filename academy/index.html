@@ -525,9 +525,10 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
   var MAIL='mailto:arslan@stitchlabai.space?subject=StitchLab%20AI%20Academy%20application';
   var WEB3FORMS_KEY='eff91843-cd5a-483b-8914-91ec196fdc7e';
   if(!form)return;
-  function mailFallback(message){
+  function mailFallback(message,detail){
     status.textContent='';
     status.appendChild(document.createTextNode(message+' '));
+    if(detail)status.appendChild(document.createTextNode('Service detail: '+String(detail).slice(0,160)+'. '));
     var link=document.createElement('a');
     link.href=MAIL;
     link.textContent='Email the application team instead';
@@ -548,8 +549,8 @@ body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px sol
       var response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
       var result=await response.json().catch(function(){return null;});
       if(response.ok&&result&&result.success===true){form.reset();status.textContent='Application sent successfully. We will review it and contact you by email.';}
-      else{mailFallback('The form service did not accept the submission. Please use the email option below.');}
-    }catch(error){mailFallback('The form service could not be reached.');}
+      else{var detail=result&&(result.message||(result.body&&result.body.message));mailFallback('The form service did not accept the submission.',detail||('HTTP '+response.status));}
+    }catch(error){mailFallback('The form service could not be reached.',error&&error.message?error.message:'Network error');}
     finally{submit.disabled=false;submit.innerHTML='Submit application <span aria-hidden="true">↗</span>';}
   });
 })();
