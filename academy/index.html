@@ -71,6 +71,14 @@
         {"@type":"Offer","name":"Pakistan cohort tuition","price":"35000","priceCurrency":"PKR","url":"https://stitchlabai.space/academy/#fees"},
         {"@type":"Offer","name":"International cohort tuition","price":"249","priceCurrency":"USD","url":"https://stitchlabai.space/academy/#fees"}
       ]
+    },
+    {
+      "@type":"Person",
+      "@id":"https://stitchlabai.space/#arslan-khan",
+      "name":"Arslan Khan",
+      "url":"https://linkedin.com/in/arslankhanwazir",
+      "jobTitle":"Agentic AI & Automation Leader, AI Systems Architect and Full-Stack Engineer",
+      "knowsAbout":["Agentic AI systems","AI systems architecture","Multi-agent orchestration","Python and FastAPI","Retrieval-augmented generation","PostgreSQL and backend systems","Workflow automation","Software security and access control"]
     }
   ]
 }
@@ -195,6 +203,61 @@ footer a{color:var(--blue)}
   html.motion-ready [data-reveal].visible{opacity:1;transform:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.signal,.stage{animation:none!important}.btn{transition:none}html.motion-ready [data-reveal]{opacity:1;transform:none}}
+
+/* Premium Academy refresh */
+:root{--bg:#f4f7fb;--ink:#101b2d;--muted:#63728a;--blue:#3b6ff5;--violet:#8672f5;--teal:#24b7c4;--line:#dce4ef;--white:#fff;--shadow:0 14px 42px rgba(16,27,45,.075);--dark:#101b2d;--dark2:#172943}
+body{background:var(--bg);color:var(--ink)}.panel{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.top{background:rgba(248,250,253,.92);border-bottom:1px solid rgba(220,228,239,.82)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:96px 0 88px;background:#0b1729;color:#fff}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;opacity:.22;background-image:linear-gradient(rgba(180,202,239,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(180,202,239,.18) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at 70% 42%,#000 0,transparent 78%)}
+.hero:after{content:"";position:absolute;z-index:-1;width:720px;height:720px;right:-240px;top:-360px;border-radius:50%;background:radial-gradient(circle,rgba(90,112,255,.23),rgba(36,183,196,.09) 38%,transparent 70%);filter:blur(8px);animation:academy-aura 18s ease-in-out infinite alternate}
+.hero h1{color:#fff;letter-spacing:-.055em}.hero .eyebrow{color:#83e2e4}.hero .lead{color:#d2deef}.hero .note{color:#aebdd2}
+.hero .accent{background:linear-gradient(105deg,#62e2de 3%,#9bb4ff 55%,#c2a6ff 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-meta span{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#dce8fa}
+.hero .btn.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#f5f8ff;box-shadow:none}
+.blueprint{min-height:430px;border:1px solid rgba(195,214,248,.18);background:linear-gradient(145deg,rgba(20,39,67,.92),rgba(24,39,74,.88) 65%,rgba(48,43,91,.88));box-shadow:0 32px 90px rgba(0,0,0,.34);backdrop-filter:blur(18px)}
+.blueprint:before{background:radial-gradient(circle,rgba(134,114,245,.34),transparent 70%);animation:blueprint-glow 14s ease-in-out infinite alternate}
+.blueprint:after{background:radial-gradient(circle,rgba(36,183,196,.2),transparent 72%)}
+.stage{background:rgba(255,255,255,.055);border-color:rgba(210,224,248,.15);transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.stage:hover{transform:translateY(-3px);border-color:rgba(115,221,226,.48);background:rgba(255,255,255,.09)}
+.signal{top:20px;left:28px;background:#6fe0dc;box-shadow:0 0 0 6px rgba(111,224,220,.13),0 0 26px rgba(111,224,220,.75);animation:signal-pulse 3.4s ease-in-out infinite}
+.proofline{background:#fff;border-color:var(--line)}.proofline span{color:#697990}
+.project{background:#fff;border-color:#e1e8f1;box-shadow:0 12px 36px rgba(16,27,45,.065);transition:transform .25s ease,box-shadow .25s ease}
+.project:hover{transform:translateY(-3px);box-shadow:0 20px 48px rgba(16,27,45,.1)}
+.dark-panel{background:linear-gradient(140deg,#101b2d,#172b49 72%,#252858);box-shadow:0 22px 55px rgba(16,27,45,.18)}
+.fee,.form-shell{background:#fff;border:1px solid #dfe7f1;box-shadow:0 18px 50px rgba(16,27,45,.07)}
+.field input,.field select,.field textarea{background:#f8fafd;border-color:#d8e1ed}
+.accordion-panel,.week-accordion,.info-accordion,.project-more,.faq{border:1px solid #e0e7f0;border-radius:16px;background:#fff}
+.accordion-panel{padding:0 20px}
+.accordion-panel>summary,.week-accordion>summary,.info-accordion>summary,.project-more>summary,.faq>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none;cursor:pointer;font-weight:650;color:#17243a}
+.accordion-panel>summary::-webkit-details-marker,.week-accordion>summary::-webkit-details-marker,.info-accordion>summary::-webkit-details-marker,.project-more>summary::-webkit-details-marker,.faq>summary::-webkit-details-marker{display:none}
+.accordion-panel>summary:after,.week-accordion>summary:after,.info-accordion>summary:after,.project-more>summary:after,.faq>summary:after{content:"+";display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid #dbe4ef;border-radius:50%;color:var(--blue);font:500 18px/1 system-ui}
+.accordion-panel[open]>summary:after,.week-accordion[open]>summary:after,.info-accordion[open]>summary:after,.project-more[open]>summary:after,.faq[open]>summary:after{content:"−";background:#edf3ff}
+.accordion-panel>summary{padding:19px 0}.accordion-content{padding:0 0 20px}
+.accordion-panel>summary .summary-meta{margin-left:auto;color:#718099;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.04em}
+.week-accordion{margin:10px 0;padding:0 18px}.week-accordion[open]{border-color:#c9d8f6;box-shadow:0 8px 25px rgba(59,111,245,.06)}
+.week-accordion>summary{min-height:68px;padding:12px 0}.week-accordion .weekno{padding:0;min-width:76px;color:var(--blue);font-size:10px}
+.week-accordion .week-title{flex:1;font-size:15px}.week-accordion .week-hint{color:#7a879b;font-size:11px;font-weight:500}
+.week-detail{padding:0 0 17px 94px}.week-detail p{font-size:13px;margin:0}
+.info-accordion{padding:0 17px}.info-accordion>summary{padding:16px 0}.info-accordion>summary strong{font-size:14px}
+.project-more{margin-top:12px;padding:0 12px;border-radius:12px;background:#f8fafd}.project-more>summary{padding:11px 0;font-size:11px;color:var(--blue)}
+.project-more .accordion-content{font-size:12px;padding-bottom:8px}.project-more .accordion-content p{font-size:12px}
+.project .project-intro{min-height:42px;font-size:13px}
+.faq{padding:0 18px;margin:10px 0}.faq>summary{padding:17px 0;font-size:14px}.faq>p{font-size:13px;margin:0;padding:0 0 18px;max-width:920px}
+.lead-feature{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:stretch}
+.lead-profile{height:100%;padding:36px}.lead-profile h3{font-size:clamp(30px,4vw,42px);margin:8px 0}
+.lead-role{color:#b9d0f4!important;font-weight:600;line-height:1.5}.lead-bio{color:#d7e1f0!important;font-size:14px}
+.lead-specialties{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.lead-specialties span{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e4edfa;font-size:10px}
+.lead-work{display:grid;gap:12px}.lead-case{padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px rgba(16,27,45,.045)}
+.lead-case .case-label{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}.lead-case h3{margin:6px 0 7px;font-size:17px}.lead-case p{font-size:12px;margin:0}
+.lead-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.lead-links a{color:#fff;font-weight:600;font-size:12px;border-bottom:1px solid rgba(255,255,255,.42);padding-bottom:3px}
+@keyframes academy-aura{0%{transform:translate3d(0,0,0) scale(1);opacity:.75}100%{transform:translate3d(-110px,70px,0) scale(1.14);opacity:1}}
+@keyframes blueprint-glow{0%{transform:translate3d(0,0,0) scale(1);opacity:.75}100%{transform:translate3d(-35px,26px,0) scale(1.12);opacity:1}}
+@keyframes signal-pulse{0%,100%{transform:scale(1);opacity:.82}50%{transform:scale(1.18);opacity:1}}
+@media(max-width:900px){.lead-feature{grid-template-columns:1fr}.lead-profile{padding:28px}}
+@media(max-width:760px){.hero{padding:72px 0 64px}.blueprint{min-height:0}.week-detail{padding-left:0}.week-accordion .week-hint{display:none}.accordion-panel,.week-accordion,.info-accordion,.project-more,.faq{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){.hero:after,.blueprint:before,.signal{animation:none!important}.stage,.project{transition:none!important}.stage:hover,.project:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -278,12 +341,12 @@ footer a{color:var(--blue)}
   <div class="wrap">
     <div class="section-head" data-reveal><p class="eyebrow">03 / SIX-WEEK CURRICULUM</p><h2>Six gates. One defensible system.</h2><p class="lead">The exact project scope varies by participant, but each person must demonstrate the same engineering standards.</p></div>
     <div class="panel" data-reveal>
-      <div class="week"><div class="weekno">WEEK 01</div><div><h3>Specify the system</h3><p>Define the problem, user journey, acceptance criteria, system boundaries, data flow and architecture. Deliverable: reviewed specification, architecture diagram and initial decision record.</p></div></div>
-      <div class="week"><div class="weekno">WEEK 02</div><div><h3>Build the application core</h3><p>Implement a working vertical slice, backend/API, model integration, schemas, configuration and failure handling. Deliverable: runnable application with reproducible setup instructions.</p></div></div>
-      <div class="week"><div class="weekno">WEEK 03</div><div><h3>Connect knowledge and tools</h3><p>Add retrieval, source evidence, tool calling or external integrations where justified by the product. Deliverable: connected workflow with traceable inputs and outputs.</p></div></div>
-      <div class="week"><div class="weekno">WEEK 04</div><div><h3>Evaluate behaviour and failure modes</h3><p>Create golden cases, test invalid inputs, inspect unsupported claims and probe relevant prompt-injection or tool-boundary failures. Deliverable: reproducible evaluation suite and failure register.</p></div></div>
-      <div class="week"><div class="weekno">WEEK 05</div><div><h3>Harden the system</h3><p>Review permissions, secrets, privacy, reliability, latency and cost. Address priority defects and document residual risk. Deliverable: threat model and hardening report.</p></div></div>
-      <div class="week"><div class="weekno">WEEK 06</div><div><h3>Deploy and defend</h3><p>Prepare a runnable deployment, operational notes, demo and individual live technical defence. Deliverable: complete evidence pack and final showcase.</p></div></div>
+      <details class="week-accordion"><summary><span class="weekno">WEEK 01</span><span class="week-title">Specify the system</span><span class="week-hint">Architecture & requirements</span></summary><div class="week-detail"><p>Define the problem, user journey, acceptance criteria, system boundaries, data flow and architecture. Deliverable: reviewed specification, architecture diagram and initial decision record.</p></div></details>
+      <details class="week-accordion"><summary><span class="weekno">WEEK 02</span><span class="week-title">Build the application core</span><span class="week-hint">Working vertical slice</span></summary><div class="week-detail"><p>Implement a working vertical slice, backend/API, model integration, schemas, configuration and failure handling. Deliverable: runnable application with reproducible setup instructions.</p></div></details>
+      <details class="week-accordion"><summary><span class="weekno">WEEK 03</span><span class="week-title">Connect knowledge and tools</span><span class="week-hint">Retrieval, evidence & integrations</span></summary><div class="week-detail"><p>Add retrieval, source evidence, tool calling or external integrations where justified by the product. Deliverable: connected workflow with traceable inputs and outputs.</p></div></details>
+      <details class="week-accordion"><summary><span class="weekno">WEEK 04</span><span class="week-title">Evaluate behaviour and failure modes</span><span class="week-hint">Testing & evaluation</span></summary><div class="week-detail"><p>Create golden cases, test invalid inputs, inspect unsupported claims and probe relevant prompt-injection or tool-boundary failures. Deliverable: reproducible evaluation suite and failure register.</p></div></details>
+      <details class="week-accordion"><summary><span class="weekno">WEEK 05</span><span class="week-title">Harden the system</span><span class="week-hint">Security & reliability</span></summary><div class="week-detail"><p>Review permissions, secrets, privacy, reliability, latency and cost. Address priority defects and document residual risk. Deliverable: threat model and hardening report.</p></div></details>
+      <details class="week-accordion"><summary><span class="weekno">WEEK 06</span><span class="week-title">Deploy and defend</span><span class="week-hint">Release & technical defence</span></summary><div class="week-detail"><p>Prepare a runnable deployment, operational notes, demo and individual live technical defence. Deliverable: complete evidence pack and final showcase.</p></div></details>
     </div>
   </div>
 </section>
@@ -315,24 +378,20 @@ footer a{color:var(--blue)}
 
 <section id="lead">
   <div class="wrap">
-    <div class="section-head" data-reveal><p class="eyebrow">05 / PROGRAMME LEAD</p><h2>Learn with the engineer behind StitchLab AI.</h2><p class="lead">The programme is led live by the person building and delivering StitchLab AI systems—not a library of anonymous prerecorded lessons.</p></div>
-    <div class="grid two">
-      <div class="dark-panel" data-reveal>
-        <p class="eyebrow" style="color:#9fc2ff">PROGRAMME LEAD</p>
-        <h3 style="font-size:30px">Arslan Khan</h3>
-        <p>Founder of StitchLab AI · AI automation architect · Peshawar, Pakistan</p>
-        <p>Before moving into engineering, Arslan spent more than ten years in operations, field coordination and sales. That background shapes the programme's focus on real workflows, the people who use systems and practical operating constraints—not just polished demos.</p>
-        <div class="hero-meta"><span>Live online teaching</span><span>Architecture reviews</span><span>Practical code clinics</span></div>
+    <div class="section-head" data-reveal><p class="eyebrow">05 / PROGRAMME LEAD</p><h2>Learn from an AI systems architect who builds the systems.</h2><p class="lead">A practitioner-led programme shaped by real engineering work across agentic AI, clinical workflows, compliance automation and full-stack product delivery.</p></div>
+    <div class="lead-feature">
+      <div class="dark-panel lead-profile" data-reveal>
+        <p class="eyebrow" style="color:#83e2e4">PROGRAMME LEAD · STITCHLAB AI</p><h3>Arslan Khan</h3>
+        <p class="lead-role">Agentic AI &amp; Automation Leader · AI Systems Architect · Full-Stack Engineer</p>
+        <p class="lead-bio">Arslan architects and engineers applied AI products, agentic workflows and software platforms. His work spans multi-agent orchestration, Python and FastAPI services, retrieval-backed applications, compliance-driven data pipelines, product interfaces, access control, evaluation and secure deployment.</p>
+        <p class="lead-bio">The Academy teaches the engineering behind useful systems: define the architecture, build reliable interfaces, test the behaviour, secure the boundaries and make decisions explainable.</p>
+        <div class="lead-specialties"><span>Agentic AI</span><span>AI systems architecture</span><span>Python &amp; FastAPI</span><span>RAG &amp; LLM apps</span><span>PostgreSQL</span><span>n8n orchestration</span><span>RBAC &amp; security</span><span>Full-stack delivery</span></div>
+        <div class="lead-links"><a href="https://linkedin.com/in/arslankhanwazir" target="_blank" rel="noopener">View LinkedIn experience ↗</a><a href="mailto:arslan@stitchlabai.space">Contact the programme lead</a></div>
       </div>
-      <div class="panel" data-reveal>
-        <p class="eyebrow">PUBLIC WORK &amp; BACKGROUND</p>
-        <h3>Review the work before you apply.</h3>
-        <p>The programme draws on practical work across AI-enabled products, retrieval-backed applications, software integrations and business automation. Project status is labelled on this page; prototypes are not presented as production deployments.</p>
-        <div class="actions">
-          <a class="btn" href="/about">Read the full profile</a>
-          <a class="btn secondary" href="https://linkedin.com/in/arslankhanwazir" target="_blank" rel="noopener">LinkedIn profile ↗</a>
-        </div>
-        <p class="note" style="margin-top:18px">No university degree, professional licence or external teaching accreditation is claimed by this programme page.</p>
+      <div class="lead-work" data-reveal>
+        <article class="lead-case"><span class="case-label">Clinical AI &amp; workflow architecture</span><h3>AI CDSS &amp; Smart Clinic Platform</h3><p>Architected a multi-agent clinical decision-support and clinic workflow platform, combining specialised diagnostic modules, clinical assistant interfaces, patient-workflow integration and controlled staging infrastructure.</p></article>
+        <article class="lead-case"><span class="case-label">Compliance &amp; backend engineering</span><h3>FatouraFix · ZATCA e-invoicing pipeline</h3><p>Designed a FastAPI and PostgreSQL ingestion pipeline with authenticated endpoints, structured validation, invoice lifecycle state, idempotent routing, bounded retries and auditable exception handling.</p></article>
+        <article class="lead-case"><span class="case-label">Agentic automation &amp; product engineering</span><h3>JobHunt Crew · Local AI agent</h3><p>Built a human-controlled job-application agent using Python, CrewAI, FastAPI, React and SQLite, with local model execution, role scoring, document generation and guarded browser/desktop workflows.</p></article>
       </div>
     </div>
   </div>
@@ -506,22 +565,27 @@ footer a{color:var(--blue)}
   var form=document.getElementById('applyForm');
   var status=document.getElementById('formStatus');
   var submit=document.getElementById('submitBtn');
-  var KEY='eff91843-cd5a-483b-8914-91ec196fdc7e';
+  var MAIL='mailto:arslan@stitchlabai.space?subject=StitchLab%20AI%20Academy%20application';
+  var WEB3FORMS_KEY='eff91843-cd5a-483b-8914-91ec196fdc7e';
   if(!form)return;
+  function mailFallback(message){status.innerHTML=message+' <a href="'+MAIL+'">Email the application team instead</a> so your enquiry is not lost.';}
+  function keyReady(){return WEB3FORMS_KEY && WEB3FORMS_KEY.indexOf('NEEDS_FROM_ARSLAN')===-1 && WEB3FORMS_KEY.indexOf('[[')===-1;}
   form.addEventListener('submit',async function(event){
     event.preventDefault();
     if(!form.reportValidity())return;
-    if(form.querySelector('[name="botcheck"]').checked){status.textContent='Unable to submit. Please email arslan@stitchlabai.space.';return;}
-    var payload={access_key:KEY,subject:'New StitchLab AI Academy application',from_name:'StitchLab AI Academy',page:window.location.href};
-    new FormData(form).forEach(function(value,key){if(key!=='botcheck')payload[key]=value;});
-    submit.disabled=true;submit.textContent='Submitting application…';status.textContent='Sending your application…';
+    if(form.querySelector('[name="botcheck"]').checked){mailFallback('That submission could not be sent.');return;}
+    if(!keyReady()){mailFallback('The application form is not connected.');return;}
+    var emailField=form.querySelector('[name="email"]'),nameField=form.querySelector('[name="name"]');
+    var payload={access_key:WEB3FORMS_KEY,subject:'New StitchLab AI Academy application',from_name:'StitchLab AI',name:nameField?nameField.value.trim():'',email:emailField?emailField.value.trim():'',page:window.location.href};
+    new FormData(form).forEach(function(value,key){if(key!=='botcheck'&&key!=='name'&&key!=='email')payload[key]=value;});
+    submit.disabled=true;submit.textContent='Sending application…';status.textContent='Sending securely…';
     try{
       var response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
-      var result=await response.json();
-      if(response.ok&&result.success){form.reset();status.textContent='Application received. We will review it and contact you by email.';}
-      else{status.textContent='We could not submit the form. Please email arslan@stitchlabai.space.';}
-    }catch(error){status.textContent='Connection issue. Please email arslan@stitchlabai.space.';}
-    submit.disabled=false;submit.innerHTML='Submit application <span aria-hidden="true">↗</span>';
+      var result=await response.json().catch(function(){return null;});
+      if(response.ok&&result&&result.success===true){form.reset();status.textContent='Application sent successfully. We will review it and contact you by email.';}
+      else{var reason=result&&(result.message||(result.body&&result.body.message));mailFallback(reason?'The form service did not accept the submission ('+String(reason).slice(0,180)+').' :'Something went wrong sending the application.');}
+    }catch(error){mailFallback('The form service could not be reached.');}
+    finally{submit.disabled=false;submit.innerHTML='Submit application <span aria-hidden="true">↗</span>';}
   });
 })();
 </script>
