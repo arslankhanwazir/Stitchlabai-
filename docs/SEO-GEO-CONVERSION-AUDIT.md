@@ -137,7 +137,7 @@ Test at mobile and desktop widths:
 - images, video poster, font load and layout shift;
 - consent accept, reject, remembered choice and withdrawal.
 
-The GitHub branch includes a dependency-free metadata/link/JSON-LD/sitemap validator and a GitHub Actions workflow. It does not replace browser QA or end-to-end form delivery testing.
+Cloudflare Pages automatically adds `X-Robots-Tag: noindex` to preview deployments, so no custom host-pattern rule is needed in `_headers`. The branch's `_headers` file is limited to general response hardening. The GitHub branch includes a dependency-free metadata/link/JSON-LD/sitemap validator and a GitHub Actions workflow. It does not replace browser QA or end-to-end form delivery testing.
 
 ## Public repository exposure review
 
