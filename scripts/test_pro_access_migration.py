@@ -63,8 +63,9 @@ class ProAccessMigrationTests(unittest.TestCase):
         now = 1_800_000_000
         self.insert_code("expired", "b" * 64, now, now - 1)
         self.insert_code("revoked", "c" * 64, now, now + 100, revoked_at=now - 1)
-        self.insert_code("wrong-plan", "d" * 64, now, now + 100, plan="architect_audit")
-        for code_hash in ("b" * 64, "c" * 64, "d" * 64):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.insert_code("wrong-plan", "d" * 64, now, now + 100, plan="architect_audit")
+        for code_hash in ("b" * 64, "c" * 64):
             result = self.db.execute(REDEEM_SQL, (now, now + 30 * 86400, code_hash, now)).fetchone()
             self.assertIsNone(result)
 
