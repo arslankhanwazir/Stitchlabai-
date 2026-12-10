@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10152b">
+  <meta name="color-scheme" content="light">
+  <meta name="author" content="Arslan Khan | StitchLab AI">
+  <meta property="og:locale" content="en_US">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="description" content="Turn Android and iOS PDF workplans into structured specs for Claude Code, Codex, Antigravity and Cursor, with milestone prompts, QA plans and handoff files.">
+  <title>PDF Workplan to AI Coding Specs | Workplan Studio — StitchLab AI</title>
+  <link rel="canonical" href="https://stitchlabai.space/workplan-studio.html">
+  <link rel="icon" href="https://stitchlabai.space/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StitchLab AI">
+  <meta property="og:url" content="https://stitchlabai.space/workplan-studio.html">
+  <meta property="og:title" content="Workplan Studio — Turn App Workplans Into AI-Ready Specs">
+  <meta property="og:description" content="Translate Android and iOS milestone workplans into structured instructions, draft acceptance criteria, QA plans and agent-ready project files.">
+  <meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png">
+  <meta property="og:image:alt" content="StitchLab AI — Workplan Studio for structured AI-assisted software planning">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Workplan Studio | StitchLab AI">
+  <meta name="twitter:description" content="Turn app workplans into structured instructions for Claude Code, Codex, Antigravity and Cursor.">
+  <meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://stitchlabai.space/#organization",
+        "name": "StitchLab AI",
+        "url": "https://stitchlabai.space/",
+        "logo": "https://stitchlabai.space/assets/brand/stitchlab-ai-logo.png",
+        "email": "arslan@stitchlabai.space",
+        "sameAs": [
+          "https://linkedin.com/in/arslankhanwazir",
+          "https://contra.com/arslan_khan_4tkkmb7r"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://stitchlabai.space/workplan-studio.html#webpage",
+        "url": "https://stitchlabai.space/workplan-studio.html",
+        "name": "Workplan Studio — PDF Workplan to AI Coding Specs",
+        "description": "A browser-based workplan compiler for structuring mobile-app milestones into AI coding instructions, draft acceptance criteria and project handoff documents.",
+        "isPartOf": { "@id": "https://stitchlabai.space/#website" },
+        "about": { "@id": "https://stitchlabai.space/workplan-studio.html#software" },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://stitchlabai.space/#website",
+        "url": "https://stitchlabai.space/",
+        "name": "StitchLab AI",
+        "publisher": { "@id": "https://stitchlabai.space/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://stitchlabai.space/workplan-studio.html#software",
+        "name": "StitchLab AI Workplan Studio",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "AI-assisted software planning and specification tool",
+        "operatingSystem": "Web browser",
+        "url": "https://stitchlabai.space/workplan-studio.html",
+        "description": "Convert text-based Android and iOS project workplans into structured milestone specifications, agent instruction files, draft EARS-style acceptance criteria, QA checklists and client handoff documents.",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "url": "https://stitchlabai.space/workplan-studio.html"
+        },
+        "featureList": [
+          "Browser-based text extraction from text-based PDF workplans",
+          "Milestone and requirement parsing",
+          "Claude Code, OpenAI Codex, Google Antigravity and Cursor/Windsurf instruction formats",
+          "iOS, Android, dual-native and cross-platform planning presets",
+          "Draft EARS-style acceptance criteria and QA checklists",
+          "ZIP, Markdown, CSV and print-ready handoff exports"
+        ],
+        "creator": { "@id": "https://stitchlabai.space/#organization" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "StitchLab AI", "item": "https://stitchlabai.space/" },
+          { "@type": "ListItem", "position": 2, "name": "Workplan Studio", "item": "https://stitchlabai.space/workplan-studio.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --ink: #151a33;
+      --ink-2: #252b49;
+      --muted: #69718d;
+      --muted-2: #8790a8;
+      --paper: #f5f6fb;
+      --surface: #ffffff;
+      --surface-2: #f0f2f9;
+      --line: #e2e5ef;
+      --blue: #3867f4;
+      --blue-dark: #244cce;
+      --violet: #8062f4;
+      --teal: #18a9a6;
+      --green: #138a63;
+      --amber: #a96813;
+      --red: #b94757;
+      --shadow: 0 20px 55px rgba(22, 29, 65, .09);
+      --shadow-soft: 0 8px 24px rgba(22, 29, 65, .07);
+      --radius: 22px;
+      --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Manrope", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid rgba(56, 103, 244, .55); outline-offset: 3px; }
+    ::selection { background: rgba(128, 98, 244, .20); }
+    .skip-link { position: absolute; left: 14px; top: -60px; z-index: 200; background: var(--ink); color: white; padding: 10px 14px; border-radius: 10px; }
+    .skip-link:focus { top: 12px; }
+    .container { width: min(1180px, calc(100% - 44px)); margin-inline: auto; }
+    .breadcrumbs { padding-top: 17px; }
+    .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; color: #8790a8; font: 10px var(--mono); }
+    .breadcrumbs li + li::before { content: "/"; margin-right: 9px; color: #a7aec1; }
+    .breadcrumbs a:hover { color: var(--blue); }
+    .site-header { position: sticky; top: 0; z-index: 100; backdrop-filter: blur(16px); background: rgba(245, 246, 251, .88); border-bottom: 1px solid rgba(226, 229, 239, .82); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand img { width: 43px; height: 43px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+    .brand-name { font-weight: 800; letter-spacing: -.045em; font-size: 17px; white-space: nowrap; }
+    .brand-name span { color: var(--blue); }
+    .nav-links { display: flex; align-items: center; gap: 27px; color: #59617d; font-size: 13px; font-weight: 700; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--blue); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 20px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 47px; padding: 12px 19px; border: 1px solid transparent; border-radius: 13px; background: linear-gradient(105deg, var(--blue), var(--violet)); color: white; font-size: 13px; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 9px 22px rgba(67, 91, 224, .20); transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 13px 27px rgba(67, 91, 224, .25); filter: saturate(1.08); }
+    .button.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-soft); }
+    .button.ghost { background: transparent; color: var(--ink-2); border-color: var(--line); box-shadow: none; }
+    .button.small { min-height: 39px; padding: 9px 13px; font-size: 12px; border-radius: 11px; }
+    .button svg, .icon svg { width: 17px; height: 17px; flex: none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--blue-dark); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 21px; height: 1px; background: currentColor; }
+    .hero { position: relative; overflow: hidden; padding: 80px 0 66px; background: radial-gradient(ellipse at 82% 25%, rgba(128, 98, 244, .12), transparent 39%), radial-gradient(ellipse at 6% 0%, rgba(56, 103, 244, .10), transparent 32%); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr); gap: 70px; align-items: center; }
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 { max-width: 690px; margin: 19px 0 19px; font-size: clamp(39px, 5.5vw, 66px); line-height: 1.04; letter-spacing: -.065em; font-weight: 800; }
+    .gradient-text { background: linear-gradient(105deg, var(--blue) 8%, var(--violet) 74%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-copy { max-width: 640px; color: #5f6883; font-size: 16px; line-height: 1.85; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 25px; }
+    .micro-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 19px; color: #737b95; font-size: 11px; font-weight: 700; }
+    .micro-trust span { display: inline-flex; align-items: center; gap: 7px; }
+    .micro-trust svg { width: 14px; height: 14px; color: var(--green); }
+    .hero-visual { position: relative; min-width: 0; }
+    .visual-glow { position: absolute; inset: 5% -7% -8% 8%; border-radius: 50%; background: rgba(128, 98, 244, .15); filter: blur(55px); pointer-events: none; }
+    .app-window { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.85); border-radius: 24px; background: rgba(255,255,255,.92); box-shadow: 0 26px 65px rgba(32, 41, 92, .15); transform: rotate(.4deg); }
+    .window-bar { display: flex; align-items: center; justify-content: space-between; padding: 15px 17px; border-bottom: 1px solid var(--line); background: #fbfbfe; }
+    .window-dots { display: flex; gap: 5px; }
+    .window-dots i { width: 8px; height: 8px; border-radius: 50%; background: #d7dbea; }
+    .window-label { color: #8991a8; font: 10px var(--mono); letter-spacing: .05em; }
+    .mock-content { padding: 20px; }
+    .mock-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .mock-title { font-weight: 800; font-size: 14px; letter-spacing: -.03em; }
+    .mock-status { padding: 5px 9px; border-radius: 999px; background: #eaf8f2; color: #16815e; font: 9px var(--mono); }
+    .mock-row { display: grid; grid-template-columns: 78px minmax(0,1fr); gap: 11px; align-items: start; padding: 12px; border: 1px solid #edf0f6; border-radius: 12px; margin-bottom: 9px; }
+    .mock-code { color: var(--blue); font: 10px var(--mono); }
+    .mock-main strong { display: block; font-size: 11px; margin-bottom: 4px; }
+    .mock-main span { color: #858da4; font-size: 9px; line-height: 1.6; }
+    .mock-footer { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
+    .mock-chip { padding: 6px 9px; border: 1px solid #e7eaf3; border-radius: 8px; color: #65708e; font: 9px var(--mono); }
+    .float-note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid rgba(255,255,255,.9); border-radius: 13px; background: rgba(255,255,255,.96); box-shadow: var(--shadow-soft); color: #4f5875; font-size: 10px; font-weight: 800; }
+    .float-note.one { top: -18px; right: -17px; }
+    .float-note.two { bottom: -18px; left: -24px; }
+    .float-icon { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: #eff1ff; color: var(--blue); }
+    .float-icon svg { width: 14px; height: 14px; }
+    .section { padding: 78px 0; }
+    .section.compact { padding: 56px 0; }
+    .section.dark { color: #fff; background: #111831; }
+    .section-heading { max-width: 750px; margin: 0 auto 36px; text-align: center; }
+    .section-heading .eyebrow { justify-content: center; }
+    h2 { margin: 13px 0 12px; font-size: clamp(29px, 4vw, 43px); line-height: 1.13; letter-spacing: -.055em; font-weight: 800; }
+    .section-heading p { max-width: 650px; margin: 0 auto; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .pain-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .pain-card, .feature-card, .step-card, .faq-card, .price-card { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-soft); }
+    .pain-card { padding: 23px; }
+    .card-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; margin-bottom: 17px; background: #eff1ff; color: var(--blue); }
+    .card-icon svg { width: 19px; height: 19px; }
+    .pain-card h3, .feature-card h3, .step-card h3 { margin-bottom: 7px; font-size: 15px; letter-spacing: -.025em; }
+    .pain-card p, .feature-card p, .step-card p { margin-bottom: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+    /* Studio */
+    .studio-section { padding: 76px 0 84px; background: #eef0f8; border-block: 1px solid #e4e7f1; }
+    .studio-shell { overflow: hidden; border: 1px solid #e1e5f0; border-radius: 25px; background: var(--surface); box-shadow: var(--shadow); }
+    .studio-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 21px 25px; border-bottom: 1px solid var(--line); background: linear-gradient(110deg,#fff,#f8f8fe); }
+    .studio-title-wrap { display: flex; align-items: center; gap: 13px; }
+    .studio-mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 13px; color: #fff; background: linear-gradient(135deg,var(--blue),var(--violet)); box-shadow: 0 8px 18px rgba(86,91,222,.23); }
+    .studio-mark svg { width: 21px; height: 21px; }
+    .studio-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.04em; }
+    .studio-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 10px; }
+    .local-tag { display: inline-flex; align-items: center; gap: 7px; color: #13835f; font: 10px var(--mono); }
+    .local-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #19ae7b; box-shadow: 0 0 0 4px rgba(25,174,123,.10); }
+    .studio-body { display: grid; grid-template-columns: minmax(320px, .88fr) minmax(0, 1.12fr); }
+    .builder { padding: 24px; border-right: 1px solid var(--line); background: #fcfcff; }
+    .preview { min-width: 0; padding: 24px; }
+    .step-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; color: #7b829b; font: 10px var(--mono); letter-spacing: .10em; text-transform: uppercase; }
+    .step-label strong { color: var(--blue); font-weight: 500; }
+    .form-group { margin-bottom: 19px; }
+    .form-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 7px; color: #333b59; font-size: 11px; font-weight: 800; }
+    .form-hint { display: block; margin-top: 6px; color: #8991a7; font-size: 10px; line-height: 1.6; }
+    .field, .textarea, .select { width: 100%; min-height: 43px; padding: 11px 12px; border: 1px solid #dfe3ef; border-radius: 11px; outline: none; background: #fff; color: var(--ink); font-size: 12px; transition: border-color .15s, box-shadow .15s; }
+    .field:focus, .textarea:focus, .select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(56,103,244,.10); }
+    .textarea { min-height: 205px; resize: vertical; font: 11px/1.7 var(--mono); }
+    .textarea.small { min-height: 86px; }
+    .template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .template-btn { min-height: 57px; padding: 10px; text-align: left; border: 1px solid #e2e5ef; border-radius: 11px; background: #fff; color: var(--ink); transition: border-color .15s, background .15s, transform .15s; }
+    .template-btn:hover, .template-btn[aria-pressed="true"] { border-color: rgba(56,103,244,.55); background: #f6f7ff; transform: translateY(-1px); }
+    .template-btn strong { display: block; font-size: 10px; font-weight: 800; }
+    .template-btn span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .dropzone { position: relative; display: grid; place-items: center; gap: 6px; min-height: 122px; padding: 18px; margin-bottom: 17px; border: 1.5px dashed #b9c4e8; border-radius: 14px; background: linear-gradient(120deg,#f8f9ff,#fbfaff); text-align: center; transition: border-color .15s, background .15s; }
+    .dropzone.dragover { border-color: var(--blue); background: #eff3ff; }
+    .dropzone:focus-within { outline: 3px solid rgba(56,103,244,.25); outline-offset: 3px; }
+    .drop-icon { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 10px; background: #e9edff; color: var(--blue); }
+    .drop-icon svg { width: 17px; height: 17px; }
+    .dropzone strong { font-size: 11px; }
+    .dropzone small { color: var(--muted); font-size: 9px; }
+    .dropzone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .status-line { min-height: 17px; margin: -9px 0 13px; color: #69718d; font-size: 10px; }
+    .status-line.good { color: var(--green); }
+    .status-line.bad { color: var(--red); }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .segment { min-height: 38px; padding: 8px; border: 1px solid #e1e5ef; border-radius: 9px; background: #fff; color: #65708b; font-size: 10px; font-weight: 800; }
+    .segment[aria-pressed="true"] { border-color: #879df9; background: #eef1ff; color: #294dc8; box-shadow: inset 0 0 0 1px rgba(56,103,244,.08); }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .option { display: flex; align-items: flex-start; gap: 8px; min-height: 42px; padding: 9px; border: 1px solid #e5e8f1; border-radius: 10px; background: #fff; color: #515a75; font-size: 10px; font-weight: 700; }
+    .option input { margin: 2px 0 0; accent-color: var(--blue); }
+    .divider { height: 1px; margin: 20px 0; background: var(--line); }
+    .preview-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .preview-header h3 { margin: 0; font-size: 15px; letter-spacing: -.035em; }
+    .preview-header p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .count-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .count-pill { padding: 6px 9px; border-radius: 8px; background: #f0f2fa; color: #58617e; font: 9px var(--mono); }
+    .readiness { padding: 15px; margin-bottom: 17px; border: 1px solid #e5e8f2; border-radius: 13px; background: #fbfbfe; }
+    .readiness-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .readiness-top strong { font-size: 11px; }
+    .readiness-top span { color: #8890a7; font: 9px var(--mono); }
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check-item { display: flex; align-items: flex-start; gap: 7px; color: #78819b; font-size: 9px; line-height: 1.5; }
+    .check-dot { display: grid; place-items: center; flex: none; width: 15px; height: 15px; margin-top: 1px; border-radius: 50%; background: #f0f1f6; color: #a3a9ba; font-size: 9px; }
+    .check-item.found { color: #536078; }
+    .check-item.found .check-dot { background: #e4f6ef; color: #16845e; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 5px; padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+    .tab { min-height: 34px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #7a829b; font-size: 10px; font-weight: 800; }
+    .tab[aria-selected="true"] { background: #eef1ff; color: #2e51cd; }
+    .output-panel { min-height: 285px; max-height: 430px; overflow: auto; padding: 15px 2px 7px; }
+    .output-panel pre { margin: 0; padding: 16px; border: 1px solid #e6e9f2; border-radius: 11px; background: #f8f9fc; color: #303954; white-space: pre-wrap; overflow-wrap: anywhere; font: 10px/1.75 var(--mono); }
+    .output-panel .empty { display: grid; place-items: center; min-height: 245px; color: #8b93a9; text-align: center; font-size: 11px; }
+    .output-panel .empty strong { display: block; margin-bottom: 5px; color: #525c78; font-size: 13px; }
+    .output-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .output-note { margin: 12px 0 0; color: #858da3; font-size: 9px; line-height: 1.7; }
+    .no-js { margin: 15px; padding: 14px; border: 1px solid #e7c8a3; border-radius: 12px; background: #fff7ec; color: #815018; font-size: 12px; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; counter-reset: steps; }
+    .step-card { position: relative; padding: 24px; counter-increment: steps; }
+    .step-number { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 17px; border-radius: 10px; background: #eff1ff; color: var(--blue); font: 12px var(--mono); }
+    .step-number::before { content: "0" counter(steps); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
+    .feature-card { padding: 22px; }
+    .feature-card .card-icon { width: 37px; height: 37px; margin-bottom: 14px; }
+    .feature-card h3 { font-size: 14px; }
+    .audience-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .audience-panel { padding: 25px; border: 1px solid rgba(255,255,255,.10); border-radius: 18px; background: rgba(255,255,255,.055); }
+    .audience-panel h3 { margin-bottom: 10px; font-size: 16px; }
+    .audience-panel p { margin: 0; color: #b8c0d7; font-size: 12px; line-height: 1.85; }
+    .audience-panel ul { display: grid; gap: 8px; padding: 0; margin: 16px 0 0; list-style: none; color: #d9def0; font-size: 11px; }
+    .audience-panel li::before { content: "✓"; margin-right: 9px; color: #65d6b1; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 17px; max-width: 1180px; margin: 0 auto; align-items: stretch; }
+    .price-card { display: flex; flex-direction: column; align-items: stretch; padding: 25px; min-width: 0; }
+    .price-card.featured { position: relative; border-color: #aebcff; box-shadow: 0 18px 42px rgba(74,95,203,.16); }
+    .price-card.featured::before { content: "FOUNDING PRO"; position: absolute; top: -11px; right: 18px; padding: 5px 10px; border-radius: 999px; background: linear-gradient(105deg,var(--blue),var(--violet)); color: #fff; font: 9px var(--mono); letter-spacing: .08em; }
+    .price-kicker { color: var(--blue); font: 10px var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+    .price-card h3 { margin: 8px 0; font-size: 19px; letter-spacing: -.04em; }
+    .price-amount { margin: 12px 0 4px; font-size: 33px; font-weight: 800; letter-spacing: -.06em; }
+    .price-amount small { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0; }
+    .price-card p { color: var(--muted); font-size: 11px; line-height: 1.75; }
+    .price-card ul { display: grid; gap: 8px; padding: 0; margin: 18px 0 20px; list-style: none; color: #505a76; font-size: 11px; flex: 1; }
+    .price-card li::before { content: "✓"; margin-right: 8px; color: var(--green); font-weight: 800; }
+    .price-card .button { width: 100%; margin-top: auto; }
+    .price-note { margin-top: 12px; color: #7b849c; font-size: 10px; line-height: 1.7; }
+    .price-state { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 9px; padding: 5px 9px; border: 1px solid #e4e7f0; border-radius: 999px; color: #59627c; background: #f7f8fc; font: 9px var(--mono); letter-spacing: .03em; }
+    .price-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d19a37; }
+    .content-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(260px,.62fr); gap: 44px; align-items: start; }
+    .article-copy h3 { margin: 23px 0 8px; font-size: 17px; letter-spacing: -.035em; }
+    .article-copy p { color: #66708a; font-size: 12px; line-height: 1.9; }
+    .article-copy ul { padding-left: 18px; color: #66708a; font-size: 12px; line-height: 1.9; }
+    .insight-card { position: sticky; top: 105px; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: #fff; box-shadow: var(--shadow-soft); }
+    .insight-card strong { display: block; margin-bottom: 8px; font-size: 13px; }
+    .insight-card p { color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .insight-card a { color: var(--blue); font-size: 11px; font-weight: 800; }
+    .faq-list { display: grid; gap: 10px; max-width: 850px; margin: 0 auto; }
+    .faq-card { padding: 0 19px; }
+    .faq-card summary { position: relative; padding: 17px 26px 17px 0; cursor: pointer; color: #303955; font-size: 12px; font-weight: 800; list-style: none; }
+    .faq-card summary::-webkit-details-marker { display: none; }
+    .faq-card summary::after { content: "+"; position: absolute; right: 0; top: 13px; color: var(--blue); font-size: 20px; font-weight: 500; }
+    .faq-card[open] summary::after { content: "−"; }
+    .faq-answer { padding: 0 0 17px; color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .cta-band { padding: 38px; border-radius: 22px; background: radial-gradient(circle at 92% 15%,rgba(255,255,255,.22),transparent 26%), linear-gradient(110deg,#263f9b,#654fcb 62%,#8062f4); color: #fff; box-shadow: 0 18px 35px rgba(56,76,180,.2); }
+    .cta-band h2 { max-width: 620px; margin: 0 0 9px; font-size: clamp(25px,3.2vw,34px); }
+    .cta-band p { max-width: 650px; margin: 0 0 20px; color: rgba(255,255,255,.78); font-size: 12px; }
+    .cta-band .button { background: #fff; color: #2b3b91; box-shadow: none; }
+    .site-footer { padding: 38px 0 25px; background: #111831; color: #fff; }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding-bottom: 27px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .footer-brand p { max-width: 370px; margin: 11px 0 0; color: #aeb8d0; font-size: 11px; line-height: 1.8; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 12px 20px; color: #c2c9dc; font-size: 10px; }
+    .footer-links a:hover { color: white; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 15px; padding-top: 17px; color: #8490ad; font-size: 9px; }
+    .toast { position: fixed; z-index: 150; right: 20px; bottom: 20px; max-width: min(390px,calc(100vw - 40px)); padding: 12px 16px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: #18213f; color: #fff; box-shadow: var(--shadow); font-size: 11px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: none; }
+    #print-report { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero-copy { max-width: 720px; }
+      .hero-visual { max-width: 690px; width: 100%; margin: 0 auto; }
+      .studio-body { grid-template-columns: 1fr; }
+      .builder { border-right: 0; border-bottom: 1px solid var(--line); }
+      .content-grid { grid-template-columns: 1fr; }
+      .insight-card { position: static; }
+    }
+    @media (max-width: 800px) {
+      .menu-toggle { display: inline-grid; place-items: center; }
+      .nav { min-height: 68px; }
+      .nav-actions .button { display: none; }
+      .nav-links { display: none; position: absolute; top: 67px; left: 0; right: 0; padding: 17px 22px 21px; border-bottom: 1px solid var(--line); background: rgba(250,250,254,.98); box-shadow: var(--shadow-soft); flex-direction: column; align-items: flex-start; gap: 15px; }
+      .nav-links.open { display: flex; }
+      .pain-grid, .feature-grid, .steps-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .container { width: min(100% - 30px,1180px); }
+      .hero { padding: 57px 0 49px; }
+      h1 { font-size: clamp(37px,11vw,51px); }
+      .hero-copy { font-size: 14px; }
+      .hero-actions { gap: 9px; }
+      .hero-actions .button { flex: 1 1 100%; }
+      .float-note.one { right: -4px; top: -13px; }
+      .float-note.two { left: -4px; bottom: -16px; }
+      .mock-content { padding: 14px; }
+      .mock-row { grid-template-columns: 58px minmax(0,1fr); }
+      .section { padding: 59px 0; }
+      .section.compact { padding: 45px 0; }
+      .pain-grid, .feature-grid, .steps-grid, .audience-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .studio-section { padding: 49px 0; }
+      .studio-top { align-items: flex-start; padding: 16px; }
+      .local-tag { display: none; }
+      .builder, .preview { padding: 16px; }
+      .template-grid { gap: 6px; }
+      .template-btn { padding: 9px; }
+      .check-grid { grid-template-columns: 1fr; }
+      .output-actions .button { flex: 1 1 100%; }
+      .cta-band { padding: 25px 21px; }
+      .footer-top, .footer-bottom { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+    @media print {
+      @page { margin: 16mm; }
+      body { background: #fff !important; color: #111 !important; }
+      body.printing > *:not(#print-report) { display: none !important; }
+      body.printing #print-report { display: block !important; }
+      #print-report { color: #111; font: 10pt/1.5 Arial,sans-serif; }
+      #print-report .print-report-title { margin: 0 0 16px; font-size: 22pt; line-height: 1.2; font-weight: 700; letter-spacing: 0; }
+      #print-report h2 { margin-top: 20px; font-size: 15pt; letter-spacing: 0; }
+      #print-report h3 { font-size: 11pt; }
+      #print-report pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 8.5pt/1.5 monospace; }
+      #print-report .print-meta { color: #555; font-size: 9pt; }
+      #print-report .print-section { break-inside: avoid; margin-bottom: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="https://stitchlabai.space/" aria-label="StitchLab AI home">
+        <img src="https://stitchlabai.space/assets/brand/stitchlab-ai-logo.png" alt="StitchLab AI logo" width="43" height="43">
+        <span class="brand-name">StitchLab <span>AI</span></span>
+      </a>
+      <nav class="nav-links" id="primary-nav" aria-label="Primary navigation">
+        <a href="https://stitchlabai.space/">Home</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#studio" aria-current="page">Workplan Studio</a>
+        <a href="https://stitchlabai.space/academy/">AI Engineering Lab</a>
+        <a href="#architecture-review">Plans &amp; pricing</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="button small" href="#studio" data-track="workplan_studio_start">Open free studio <span aria-hidden="true">↗</span></a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <nav class="breadcrumbs container" aria-label="Breadcrumb">
+      <ol><li><a href="https://stitchlabai.space/">Home</a></li><li aria-current="page">Workplan Studio</li></ol>
+    </nav>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">A clearer starting point for AI-assisted development</span>
+          <h1 id="hero-title">Turn your project workplan.<br><span class="gradient-text">Into AI-ready specs.</span></h1>
+          <p class="hero-copy">Turn a text-based Android or iOS project workplan into structured, milestone-by-milestone instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor. Build clearer scope, draft acceptance criteria, platform-aware engineering notes and a handoff pack — before implementation begins.</p>
+          <div class="hero-actions">
+            <a class="button" href="#studio" data-track="workplan_studio_start">Build your first spec <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="#how-it-works">Explore the workflow</a>
+          </div>
+          <div class="micro-trust" aria-label="Product characteristics">
+            <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Try without an account</span>
+            <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF text parsed in your browser</span>
+            <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Export editable project files</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Illustrative preview of a generated software specification">
+          <div class="visual-glow"></div>
+          <div class="float-note one"><span class="float-icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 3.5h8l4 4v9H4v-13Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.5v4h4M7 11h6M7 14h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>Milestones → implementation briefs</div>
+          <div class="app-window">
+            <div class="window-bar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="window-label">WORKPLAN STUDIO / OUTPUT PREVIEW</span><span class="window-label">v1</span></div>
+            <div class="mock-content">
+              <div class="mock-topline"><span class="mock-title">NovaPay · Mobile wallet</span><span class="mock-status">SPEC DRAFT</span></div>
+              <div class="mock-row"><span class="mock-code">M01 / AUTH</span><div class="mock-main"><strong>Identity, sessions &amp; secure storage</strong><span>Scope, platform notes, acceptance prompts and verification checks.</span></div></div>
+              <div class="mock-row"><span class="mock-code">M02 / LEDGER</span><div class="mock-main"><strong>Wallet dashboard &amp; transaction history</strong><span>Defined requirements with explicit boundaries and dependencies.</span></div></div>
+              <div class="mock-row"><span class="mock-code">M03 / PAYMENTS</span><div class="mock-main"><strong>Transfers, QR payments &amp; KYC</strong><span>Requirements linked to test ideas and open questions.</span></div></div>
+              <div class="mock-row"><span class="mock-code">M04 / RELEASE</span><div class="mock-main"><strong>Quality gates &amp; store preparation</strong><span>Release checklist, test evidence and handoff notes.</span></div></div>
+              <div class="mock-footer"><span class="mock-chip">CLAUDE.md</span><span class="mock-chip">EARS DRAFTS</span><span class="mock-chip">QA PLAN</span><span class="mock-chip">TRACEABILITY.csv</span></div>
+            </div>
+          </div>
+          <div class="float-note two"><span class="float-icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 12 7l4.5 2-4.5 2-2 4.5L8 11l-4.5-2L8 7l2-4.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>Scope · criteria · QA · handoff</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" aria-labelledby="problem-title">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">The gap between requirements and code</span>
+          <h2 id="problem-title">A PDF is a brief. It isn't yet an implementation plan.</h2>
+          <p>AI coding tools are powerful, but a raw client document often leaves scope, edge cases and acceptance conditions open to interpretation. Workplan Studio gives the team a more structured starting point.</p>
+        </div>
+        <div class="pain-grid">
+          <article class="pain-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h10l4 4v12H5V4Z" stroke="currentColor" stroke-width="1.7"/><path d="M15 4v5h4M8 13h8M8 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Requirements are scattered</h3><p>Features, decisions and delivery notes sit across milestones, paragraphs and client documents. Important details are easy to miss.</p></article>
+          <article class="pain-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m17 15 3 3-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>AI needs explicit boundaries</h3><p>Without clear scope and non-goals, a coding agent may interpret ambiguous requirements too broadly or make assumptions the client never approved.</p></article>
+          <article class="pain-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h5M8 16h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Handoffs lose context</h3><p>Developers, clients and reviewers need a shared view of what is included, what needs clarification and how work should be checked.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="studio-section" id="studio" aria-labelledby="studio-heading">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">The interactive compiler</span>
+          <h2 id="studio-heading">Build an AI-ready project specification</h2>
+          <p>Start with a sample or your own workplan. Review the detected milestones, choose your target environment and export a structured pack you can edit before handing it to an AI coding agent.</p>
+        </div>
+        <div class="studio-shell">
+          <div class="studio-top">
+            <div class="studio-title-wrap">
+              <div class="studio-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v14H5zM8 9h8M8 12h5M8 15h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m16 3 2 2-2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div><h3 class="studio-title">Workplan Studio</h3><p class="studio-subtitle">PDF → requirements → agent instructions → handoff</p></div>
+            </div>
+            <span class="local-tag">LOCAL DOCUMENT PROCESSING</span>
+          </div>
+          <noscript><div class="no-js">JavaScript is required to use the interactive compiler. The rest of this page explains the workflow and its limitations.</div></noscript>
+          <div class="studio-body">
+            <div class="builder">
+              <div class="step-label"><strong>01</strong> Start with a workplan <span>INPUT</span></div>
+              <div class="template-grid" aria-label="Load a sample project template">
+                <button class="template-btn" type="button" data-template="fintech" aria-pressed="true"><strong>Fintech wallet</strong><span>Auth · ledger · QR payments</span></button>
+                <button class="template-btn" type="button" data-template="delivery" aria-pressed="false"><strong>Delivery platform</strong><span>Ordering · tracking · riders</span></button>
+                <button class="template-btn" type="button" data-template="ai" aria-pressed="false"><strong>AI companion app</strong><span>Chat · voice · subscriptions</span></button>
+                <button class="template-btn" type="button" data-template="commerce" aria-pressed="false"><strong>Commerce app</strong><span>Catalog · cart · checkout</span></button>
+              </div>
+              <label class="dropzone" id="dropzone" for="workplan-file">
+                <span class="drop-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 15v4h14v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <strong>Drop a workplan here or browse files</strong>
+                <small>Text-based PDF, TXT or Markdown · up to 15 MB</small>
+                <input id="workplan-file" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" aria-label="Upload a text-based PDF, TXT or Markdown workplan">
+              </label>
+              <p class="status-line" id="file-status" role="status" aria-live="polite">PDF text is extracted in this browser. Scanned image-only PDFs are not OCR-processed.</p>
+
+              <div class="form-group">
+                <label class="form-label" for="project-name">Project name</label>
+                <input class="field" id="project-name" type="text" maxlength="100" value="NovaPay Mobile Wallet" placeholder="e.g. NovaPay Mobile Wallet">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="project-goal">One-line product goal <span>OPTIONAL</span></label>
+                <input class="field" id="project-goal" type="text" maxlength="220" value="A secure mobile wallet for everyday payments and account management." placeholder="What should this product help people do?">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="workplan-text">Workplan / milestone breakdown <span id="milestone-count">4 milestones</span></label>
+                <textarea class="textarea" id="workplan-text" maxlength="250000" spellcheck="true" aria-describedby="workplan-hint"></textarea>
+                <span class="form-hint" id="workplan-hint">Use headings such as “Milestone 1: Authentication” and bullet points for requirements. Plain text is also accepted as one project scope.</span>
+              </div>
+
+              <div class="divider"></div>
+              <div class="step-label"><strong>02</strong> Configure the build <span>CONTEXT</span></div>
+              <div class="form-group">
+                <span class="form-label">Target platform</span>
+                <div class="segmented" id="platform-options" role="group" aria-label="Target platform">
+                  <button class="segment" type="button" data-platform="ios" aria-pressed="false">iOS · SwiftUI</button>
+                  <button class="segment" type="button" data-platform="android" aria-pressed="false">Android · Compose</button>
+                  <button class="segment" type="button" data-platform="dual" aria-pressed="true">iOS + Android</button>
+                  <button class="segment" type="button" data-platform="cross" aria-pressed="false">Flutter / React Native</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="agent-select">AI coding environment</label>
+                <select class="select" id="agent-select">
+                  <option value="claude">Claude Code · CLAUDE.md</option>
+                  <option value="codex">OpenAI Codex · AGENTS.md</option>
+                  <option value="antigravity">Google Antigravity · implementation plan</option>
+                  <option value="cursor">Cursor / Windsurf · .cursorrules</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="constraints">Known constraints, dependencies or non-goals <span>OPTIONAL</span></label>
+                <textarea class="textarea small" id="constraints" maxlength="5000" placeholder="Example: Do not change the existing authentication provider. Payment provider is not yet selected. Offline mode is out of scope for the first release."></textarea>
+              </div>
+              <div class="form-group">
+                <span class="form-label">Include in the generated pack</span>
+                <div class="option-grid">
+                  <label class="option"><input id="include-ears" type="checkbox" checked><span>Draft acceptance criteria</span></label>
+                  <label class="option"><input id="include-security" type="checkbox" checked><span>Platform security notes</span></label>
+                  <label class="option"><input id="include-nongoals" type="checkbox" checked><span>Scope boundaries</span></label>
+                  <label class="option"><input id="include-qa" type="checkbox" checked><span>QA &amp; edge-case checklist</span></label>
+                  <label class="option"><input id="include-handoff" type="checkbox" checked><span>Client handoff notes</span></label>
+                  <label class="option"><input id="include-trace" type="checkbox" checked><span>Requirement traceability CSV</span></label>
+                </div>
+              </div>
+              <div class="output-actions">
+                <button class="button secondary small" id="reset-button" type="button">Reset sample</button>
+                <button class="button ghost small" id="clear-button" type="button">Clear workplan</button>
+              </div>
+            </div>
+
+            <div class="preview">
+              <div class="preview-header">
+                <div><h3>Specification preview</h3><p>Review the structure before you export it.</p></div>
+                <div class="count-pills"><span class="count-pill" id="summary-milestones">04 MILESTONES</span><span class="count-pill" id="summary-requirements">12 REQUIREMENTS</span></div>
+              </div>
+              <div class="readiness" aria-labelledby="readiness-title">
+                <div class="readiness-top"><strong id="readiness-title">Workplan readiness checks</strong><span>RULE-BASED REVIEW · NOT AN AUDIT</span></div>
+                <div class="check-grid" id="readiness-checks"></div>
+                <div class="clarity-review" aria-labelledby="clarity-title">
+                  <div class="clarity-top"><strong id="clarity-title">Requirement clarity signals</strong><span>RULE-BASED REVIEW</span></div>
+                  <p class="clarity-summary" id="clarity-summary">Checking for repeated requirements and broad wording…</p>
+                  <ul class="clarity-list" id="clarity-findings" aria-live="polite"></ul>
+                </div>
+              </div>
+              <div class="tabs" role="tablist" aria-label="Specification preview sections">
+                <button class="tab" id="tab-milestones" type="button" role="tab" aria-selected="true" aria-controls="preview-output" data-tab="milestones">Milestones</button>
+                <button class="tab" id="tab-agent" type="button" role="tab" aria-selected="false" aria-controls="preview-output" data-tab="agent">Agent file</button>
+                <button class="tab" id="tab-qa" type="button" role="tab" aria-selected="false" aria-controls="preview-output" data-tab="qa">QA &amp; handoff</button>
+                <button class="tab" id="tab-trace" type="button" role="tab" aria-selected="false" aria-controls="preview-output" data-tab="trace">Traceability</button>
+              </div>
+              <div class="output-panel" id="preview-output" role="tabpanel" aria-labelledby="tab-milestones" tabindex="0">
+                <pre id="output-text" aria-live="polite"></pre>
+              </div>
+              <div class="output-actions">
+                <button class="button small" id="copy-button" type="button">Copy current section</button>
+                <button class="button secondary small" id="zip-button" type="button">Download project ZIP</button>
+                <button class="button secondary small" id="print-button" type="button">Print / Save handoff PDF</button>
+                <button class="button ghost small" id="csv-button" type="button">Download traceability CSV</button>
+              </div>
+              <p class="output-note">Generated content is a structured draft, not an independently validated specification, security assessment or passing test suite. Review every requirement and replace any open placeholders before implementation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-heading"><span class="eyebrow">A practical workflow</span><h2 id="how-title">From client brief to a clearer AI build plan</h2><p>Workplan Studio adds structure to the information you provide. It does not replace product decisions, engineering judgement or real verification.</p></div>
+        <div class="steps-grid">
+          <article class="step-card"><div class="step-number" aria-hidden="true"></div><h3>Bring your requirements</h3><p>Upload a text-based PDF or paste your milestone plan. Start with a sample template when you want to explore the format first.</p></article>
+          <article class="step-card"><div class="step-number" aria-hidden="true"></div><h3>Set platform and agent context</h3><p>Choose the mobile stack and target AI coding environment. Add known constraints, non-goals and dependencies that should not be guessed.</p></article>
+          <article class="step-card"><div class="step-number" aria-hidden="true"></div><h3>Review, refine and export</h3><p>Inspect the milestone specs, acceptance-criteria drafts, QA checklist and traceability register. Edit the output before using it in your project.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" aria-labelledby="output-title">
+      <div class="container">
+        <div class="section-heading"><span class="eyebrow">Designed for real project handoffs</span><h2 id="output-title">More than a single prompt</h2><p>Different parts of a software project need different kinds of clarity. The export pack separates engineering instructions, milestone scope and delivery checks.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Agent instruction file</h3><p>A root-level CLAUDE.md, AGENTS.md, ANTIGRAVITY_PLAN.md or .cursorrules file with project context and execution guardrails.</p></article>
+          <article class="feature-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Milestone specifications</h3><p>Requirements grouped by milestone, with stable IDs, scope notes and explicit items that still need client or engineering decisions.</p></article>
+          <article class="feature-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Acceptance criteria drafts</h3><p>EARS-style templates that make triggers and observable outcomes explicit. They remain drafts until someone completes and reviews them.</p></article>
+          <article class="feature-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>QA and edge-case plan</h3><p>A practical checklist for normal flows, validation, failures, persistence, accessibility, network interruption and permission handling.</p></article>
+          <article class="feature-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h3M8 13h8M8 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Requirement traceability</h3><p>A CSV register linking milestone IDs to the original requirement text, draft acceptance criteria and verification status placeholders.</p></article>
+          <article class="feature-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l4 4v14H7V3Z" stroke="currentColor" stroke-width="1.7"/><path d="M14 3v5h4M9 13h6M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Client handoff document</h3><p>A printable summary of scope, open decisions, deliverables and sign-off prompts that teams can review together.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" aria-labelledby="audience-title">
+      <div class="container">
+        <div class="section-heading"><span class="eyebrow">Who it's for</span><h2 id="audience-title">Built around the people who deliver software</h2><p style="color:#b8c0d7">Useful when a project has multiple milestones, more than one stakeholder and an AI coding workflow that needs better context.</p></div>
+        <div class="audience-grid">
+          <article class="audience-panel"><h3>For software agencies and delivery teams</h3><p>Turn statements of work and milestone plans into a more consistent starting package for developers, reviewers and clients.</p><ul><li>Make scope and non-goals visible</li><li>Keep requirement IDs across milestones</li><li>Prepare a reviewable handoff</li></ul></article>
+          <article class="audience-panel"><h3>For app founders and AI-assisted developers</h3><p>Give coding agents a clearer project brief before asking them to inspect a repository or implement a feature.</p><ul><li>Choose an agent-specific instruction format</li><li>Surface assumptions that need answers</li><li>Prepare verification ideas early</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture-review" aria-labelledby="review-title">
+      <div class="container">
+        <div class="section-heading"><span class="eyebrow">A simple path from trying to scaling</span><h2 id="review-title">Start free. Upgrade when your workflow grows. Bring in an architect when the stakes are higher.</h2><p>Workplan Studio is designed as a three-step customer journey: explore the full core tool at no cost, move to a repeatable agency workspace with Pro, or commission a human-led technical review for a complex project.</p></div>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <span class="price-kicker">Explore the workflow</span>
+            <h3>Free Builder</h3>
+            <div class="price-amount">$0 <small>· forever</small></div>
+            <p>For individual developers, founders and curious teams who want to turn one workplan into a structured first draft before choosing a bigger workflow.</p>
+            <ul>
+              <li>Browser-based PDF text extraction and paste-in input</li>
+              <li>Four mobile project templates and platform presets</li>
+              <li>Milestone specs and agent instruction drafts</li>
+              <li>Rule-based clarity signals and readiness checklist</li>
+              <li>ZIP, CSV and printable handoff exports</li>
+              <li>No account and no payment required</li>
+            </ul>
+            <a class="button secondary" href="#studio" data-track="workplan_studio_start">Use the free studio</a>
+            <p class="price-note">The current core compiler and its standard exports are free. Files are processed in your browser; only details you choose to send through a contact action leave the page.</p>
+          </article>
+          <article class="price-card featured">
+            <span class="price-kicker">For independent builders and agencies</span>
+            <h3>Pro Studio Pass</h3>
+            <div class="price-amount">$20 <small>/ month · PKR 5,600 target price</small></div>
+            <p>For people who use Workplan Studio repeatedly and need a persistent, reusable workspace rather than starting over with every project.</p>
+            <ul>
+              <li>Planned multi-project workspace and saved project library</li>
+              <li>Reusable agency and client-specific instruction presets</li>
+              <li>Version history and comparison between workplan revisions</li>
+              <li>Advanced multi-project and batch document packs</li>
+              <li>Optional AI-assisted requirement analysis with explicit document consent</li>
+              <li>Priority product support and early feature access</li>
+            </ul>
+            <a class="button" href="mailto:arslan@stitchlabai.space?subject=Workplan%20Studio%20Pro%20-%20Early%20Access&body=Hello%20StitchLab%20AI%2C%0A%0AI%27m%20interested%20in%20the%20Workplan%20Studio%20Pro%20plan%20at%20the%20planned%20founding%20price%20of%20%2420%2Fmonth.%20Please%20send%20early-access%20details.%0A%0AName%3A%0ACompany%3A%0AHow%20I%20plan%20to%20use%20it%3A" data-track="workplan_pro_early_access">Join the Pro early-access list <span aria-hidden="true">→</span></a>
+            <span class="price-state">EARLY ACCESS · NOT YET BILLABLE</span>
+            <p class="price-note">Founding price target: $20/month (PKR 5,600). These Pro workspace features are planned, not active in this browser build. This button collects an enquiry only; it does not charge you or activate a subscription.</p>
+          </article>
+          <article class="price-card">
+            <span class="price-kicker">Human-led professional service</span>
+            <h3>Architect + Workplan Audit</h3>
+            <div class="price-amount">$299 <small> / project · scope agreed first</small></div>
+            <p>For founders and agencies who need an experienced engineer to challenge the plan, resolve important decisions and deliver a project-specific review—not just generate a document.</p>
+            <ul>
+              <li>Review of one agreed workplan, brief and project context</li>
+              <li>Architecture, platform and integration recommendations</li>
+              <li>API, backend, data-flow and dependency considerations</li>
+              <li>Security, privacy, delivery and testing risk review</li>
+              <li>Prioritised gap register and practical next-step roadmap</li>
+              <li>One project handoff call with the client or implementation team</li>
+            </ul>
+            <a class="button secondary" href="mailto:arslan@stitchlabai.space?subject=Workplan%20Studio%20-%20Architect%20Review&body=Hello%20StitchLab%20AI%2C%0A%0AI%27d%20like%20to%20discuss%20the%20%24299%20Architect%20%2B%20Workplan%20Audit.%0A%0AProject%3A%0ATarget%20platform%3A%0AWhat%20I%20need%20reviewed%3A" data-track="workplan_architecture_review_click">Discuss an architecture review <span aria-hidden="true">→</span></a>
+            <p class="price-note">This is a separately scoped advisory service, not a software subscription, implementation package or formal penetration-test certification. Final scope and payment terms are confirmed before work starts.</p>
+          </article>
+        </div>
+        <p style="max-width:900px;margin:19px auto 0;text-align:center;color:#7b849c;font-size:10px;line-height:1.8">No subscription payment is collected on this page today. Pro is displayed as the intended $20/month offer while secure accounts, billing and server-side access control are being built. The free studio remains available without restrictions in this release.</p>
+      </div>
+    </section>
+
+    <section class="section compact" aria-labelledby="guide-title">
+      <div class="container content-grid">
+        <article class="article-copy">
+          <span class="eyebrow">A better AI development handoff</span>
+          <h2 id="guide-title">What makes a workplan useful to an AI coding agent?</h2>
+          <p>A project brief explains what a client wants. An implementation-ready specification also makes the boundaries, observable outcomes and verification expectations easier to inspect. This distinction matters whether a team uses Claude Code, OpenAI Codex, Google Antigravity, Cursor or a traditional development workflow.</p>
+          <h3>1. Separate milestones from requirements</h3>
+          <p>Use a clear milestone heading, then list the requirements that belong to it. Keep each line focused on one deliverable where practical. That makes it easier to review scope, identify dependencies and track a requirement through implementation.</p>
+          <h3>2. Describe behaviour, not only screens</h3>
+          <p>“Build a login screen” describes a surface. A stronger requirement explains what happens when a user submits valid details, enters an invalid code, loses connectivity or returns after a session expires. Workplan Studio can draft EARS-style acceptance-criteria placeholders, but a product owner or engineer must complete the expected outcomes.</p>
+          <h3>3. State non-goals and unknowns</h3>
+          <p>Tell the coding agent what must not change. Record unselected providers, undecided data models, external dependencies and features that are intentionally out of scope. An explicit unknown is safer than an invented decision.</p>
+          <h3>4. Add verification expectations</h3>
+          <p>Define how the team will know a milestone is complete. Include relevant unit tests, integration checks, accessibility review, error-state testing and platform-specific build commands. A generated checklist is a starting point; it does not mean those tests have been executed.</p>
+          <h3>5. Keep a traceable handoff</h3>
+          <p>Stable requirement IDs and a simple traceability register make it easier for developers and clients to compare the original workplan with the proposed implementation. Use the export pack as a living document and update it when decisions change.</p>
+        </article>
+        <aside class="insight-card"><strong>One important limitation</strong><p>Workplan Studio is a deterministic, browser-based structuring tool. It does not call an LLM to interpret your document, generate application source code, inspect your repository or certify security. Its outputs should be reviewed and refined by your team.</p><a href="#studio">Try the compiler →</a></aside>
+      </div>
+    </section>
+
+    <section class="section compact" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-heading"><span class="eyebrow">Frequently asked questions</span><h2 id="faq-title">Before you use Workplan Studio</h2><p>Clear answers about the compiler, supported inputs and what the generated files do — and don't — promise.</p></div>
+        <div class="faq-list">
+          <details class="faq-card"><summary>What does Workplan Studio generate?</summary><div class="faq-answer">It can create a selected AI-agent instruction file, milestone-by-milestone specifications, draft EARS-style acceptance criteria, platform-aware security notes, QA and handoff documents, and a requirement traceability CSV. You can export these as a ZIP or individual files.</div></details>
+          <details class="faq-card"><summary>Does it generate a working Android or iOS application?</summary><div class="faq-answer">No. It structures your workplan into project instructions and documentation. It does not write application source code, run your build, inspect your repository or verify that a feature works.</div></details>
+          <details class="faq-card"><summary>Which AI coding agents and development stacks are supported?</summary><div class="faq-answer">The current output presets cover Claude Code, OpenAI Codex, Google Antigravity and Cursor/Windsurf. Platform notes cover native iOS, native Android, dual-native projects and a combined Flutter/React Native option.</div></details>
+          <details class="faq-card"><summary>Are uploaded PDFs sent to StitchLab AI?</summary><div class="faq-answer">The page extracts text from a text-based PDF in your browser. The document file is not uploaded by the Workplan Studio compiler. Avoid using sensitive personal, medical, financial or confidential client information. If you later paste generated material into a third-party AI tool, that provider's terms and data policies apply.</div></details>
+          <details class="faq-card"><summary>Can it read scanned PDFs or screenshots?</summary><div class="faq-answer">Not currently. The PDF reader extracts an existing text layer; it does not perform OCR on image-only pages. Use a text-based PDF or paste reviewed text into the editor.</div></details>
+          <details class="faq-card"><summary>Are the acceptance criteria and readiness checks guaranteed to be correct?</summary><div class="faq-answer">No. Acceptance criteria are drafts with placeholders for triggers and observable outcomes. Readiness checks are simple rule-based signals that look for common planning details; they are not an AI assessment, formal requirements audit or compliance certification.</div></details>
+          <details class="faq-card"><summary>Can I use the exported files with my existing repository?</summary><div class="faq-answer">Yes, as editable starting documents. Review the generated root instruction file and milestone specs, adapt them to your actual architecture, then place the files in the relevant repository locations. Do not overwrite existing project guidance without reviewing it first.</div></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact">
+      <div class="container">
+        <div class="cta-band"><h2>Give your next AI-assisted build a better brief.</h2><p>Start with the workplan you already have. Turn it into a structure your team can inspect, question, improve and use.</p><a class="button" href="#studio" data-track="workplan_studio_start">Open Workplan Studio <span aria-hidden="true">→</span></a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand"><a class="brand" href="https://stitchlabai.space/"><img src="https://stitchlabai.space/assets/brand/stitchlab-ai-logo.png" alt="" width="43" height="43"><span class="brand-name" style="color:#fff">StitchLab <span>AI</span></span></a><p>Practical AI engineering, private knowledge assistants and workflow automation. Built from Peshawar, serving teams remotely worldwide.</p></div>
+        <nav class="footer-links" aria-label="Footer navigation"><a href="https://stitchlabai.space/">Home</a><a href="https://stitchlabai.space/academy/">AI Engineering Lab</a><a href="https://stitchlabai.space/pricing">Services &amp; pricing</a><a href="https://stitchlabai.space/faq">FAQ</a><a href="https://stitchlabai.space/about">About</a><a href="https://stitchlabai.space/pages/privacy">Privacy</a><a href="https://stitchlabai.space/pages/terms">Terms</a><a href="mailto:arslan@stitchlabai.space">Contact</a><a href="#cookie-settings" id="cookie-settings" data-cookie-settings>Cookie settings</a></nav>
+      </div>
+      <div class="footer-bottom"><span>© 2026 StitchLab AI · Workplan Studio</span><span>Designed for clearer requirements and better engineering handoffs.</span></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <section id="print-report" aria-label="Printable project handoff report"><div class="print-report-title">Workplan Studio — Project Handoff</div><p class="print-meta" id="print-meta"></p><pre id="print-content"></pre></section>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TEMPLATES = {
+        fintech: {
+          name: "NovaPay Mobile Wallet",
+          goal: "A secure mobile wallet for everyday payments and account management.",
+          text: `Milestone 1: Project Setup, Design System & Biometric Authentication\n- Establish the app structure, navigation and shared design tokens.\n- Implement onboarding, account registration, OTP verification and biometric app unlock.\n- Store authentication tokens using the platform's secure credential storage.\n- Handle session expiry, invalid credentials and retry states.\n\nMilestone 2: Wallet Dashboard & Transaction Ledger\n- Build the balance dashboard and account overview.\n- Display a paginated transaction ledger with search and category filters.\n- Add pull-to-refresh, loading, empty and error states.\n\nMilestone 3: Transfers, QR Payments & Customer Verification\n- Implement recipient selection and transfer review before confirmation.\n- Display applicable fees and exchange-rate information when supplied by the payment provider.\n- Add QR scanning and generation flows.\n- Record verification status and provide clear retry or support states.\n\nMilestone 4: Notifications, Quality & Release Preparation\n- Configure transaction notifications and deep links.\n- Add unit and integration tests for critical account and ledger flows.\n- Review accessibility, privacy disclosures and release requirements.\n- Prepare release notes and deployment handoff.`
+        },
+        delivery: {
+          name: "SwiftDrop Delivery Platform",
+          goal: "Connect customers, delivery partners and merchants through a reliable ordering experience.",
+          text: `Milestone 1: Accounts, Roles & Address Management\n- Support customer, rider and merchant account roles.\n- Build registration, sign-in, password recovery and session handling.\n- Capture and validate delivery addresses with clear location-permission states.\n\nMilestone 2: Store Discovery, Basket & Checkout\n- Show nearby merchants with search and category filters.\n- Support product options, basket updates and order review.\n- Show delivery fees, taxes and totals before order submission.\n\nMilestone 3: Dispatch, Tracking & Communication\n- Display order status and rider assignment.\n- Show location updates when permission and connectivity are available.\n- Provide customer and rider communication states.\n\nMilestone 4: Order Completion, Support & Quality\n- Support delivery confirmation and customer feedback.\n- Handle cancelled, delayed and failed deliveries.\n- Add automated tests for order state transitions and retry behaviour.`
+        },
+        ai: {
+          name: "EchoMind AI Companion",
+          goal: "Provide a conversational mobile experience with account, subscription and conversation management.",
+          text: `Milestone 1: App Shell, Authentication & Account Settings\n- Build responsive navigation and account onboarding.\n- Support sign-in, sign-out, session expiry and account recovery.\n- Define settings, notification preferences and consent states.\n\nMilestone 2: Conversation Experience & History\n- Build a conversation list and message view.\n- Support streaming response states, interruption and retry behaviour.\n- Preserve conversation history according to the approved retention rules.\n\nMilestone 3: Voice, Attachments & Subscription Flow\n- Add voice interaction states and microphone permission handling.\n- Support approved attachment types with validation and progress feedback.\n- Display subscription status, purchase restoration and billing errors.\n\nMilestone 4: Accessibility, Reliability & Release\n- Review screen-reader labels, dynamic type and keyboard navigation.\n- Test network interruption, recovery and long-running sessions.\n- Prepare app-store metadata, privacy disclosures and release checks.`
+        },
+        commerce: {
+          name: "AuraStyle Commerce App",
+          goal: "Help customers discover products, manage a basket and complete a clear checkout journey.",
+          text: `Milestone 1: Product Catalogue, Search & Filters\n- Display categories, product cards and product availability.\n- Add search, sorting and filter controls.\n- Define loading, empty and unavailable-product states.\n\nMilestone 2: Product Details, Variants & Wishlist\n- Show product descriptions, images and selectable variants.\n- Display stock status and relevant delivery information.\n- Allow customers to manage a persistent wishlist.\n\nMilestone 3: Basket, Checkout & Order Status\n- Support quantity changes, item removal and price summaries.\n- Display shipping, tax and total calculations before payment.\n- Handle payment success, decline, cancellation and retry states.\n\nMilestone 4: Accessibility, Analytics & Release\n- Review keyboard, screen-reader and contrast requirements.\n- Define approved analytics events without collecting unnecessary personal data.\n- Prepare release checks and customer-support handoff.`
+        }
+      };
+
+      const PLATFORMS = {
+        ios: { label: "iOS · SwiftUI", stack: "Swift, SwiftUI, async/await and the project's existing data and navigation architecture", security: "Use iOS Keychain for secrets and credentials. Review permissions, privacy disclosures and the app privacy manifest against the actual data flows.", verify: "xcodebuild test -scheme <YourScheme> -destination 'platform=iOS Simulator,name=<Simulator>'" },
+        android: { label: "Android · Jetpack Compose", stack: "Kotlin, Jetpack Compose, coroutines/Flow and the project's existing dependency-injection and persistence choices", security: "Use Android Keystore-backed protection for sensitive credentials. Review exported components, app permissions, backup rules and release obfuscation settings.", verify: "./gradlew test lint" },
+        dual: { label: "iOS + Android · Dual native", stack: "Swift + SwiftUI for iOS; Kotlin + Jetpack Compose for Android. Define shared API contracts and equivalent user-facing behaviour where required.", security: "Use iOS Keychain and Android Keystore-backed protection for sensitive credentials. Review parity between platform permissions, session handling and data retention.", verify: "Run the iOS test scheme and the Android test/lint tasks defined by the repository." },
+        cross: { label: "Flutter / React Native", stack: "Confirm whether the project uses Flutter or React Native before implementation; follow the repository's actual framework, state-management and navigation choices.", security: "Use platform-backed secure storage appropriate to the selected framework. Do not embed API secrets in a mobile client. Review permissions and native bridge behaviour.", verify: "Flutter: flutter test && flutter analyze. React Native: run the repository's test suite and TypeScript checks where configured." }
+      };
+
+      const AGENTS = {
+        claude: { label: "Claude Code", file: "CLAUDE.md" },
+        codex: { label: "OpenAI Codex", file: "AGENTS.md" },
+        antigravity: { label: "Google Antigravity", file: "ANTIGRAVITY_PLAN.md" },
+        cursor: { label: "Cursor / Windsurf", file: ".cursorrules" }
+      };
+
+      const state = {
+        template: "fintech",
+        platform: "dual",
+        agent: "claude",
+        tab: "milestones",
+        projectName: TEMPLATES.fintech.name,
+        goal: TEMPLATES.fintech.goal,
+        workplan: TEMPLATES.fintech.text,
+        constraints: "",
+        options: { ears: true, security: true, nongoals: true, qa: true, handoff: true, trace: true },
+        milestones: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+      function trackEvent(name, params = {}) {
+        if (window.__stitchlabAnalyticsAllowed === true && typeof window.gtag === "function") {
+          window.gtag("event", name, params);
+        }
+      }
+      const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const cleanLine = (line) => String(line || "").replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, "").replace(/\s+/g, " ").trim();
+
+      function parseWorkplan(rawText) {
+        const text = String(rawText || "").replace(/\u0000/g, "").replace(/\r/g, "\n").trim();
+        if (!text) return [];
+        const lines = text.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+        const headingPattern = /^(?:#{1,4}\s*)?(?:milestone|phase|sprint|stage|step|week)\s*(?:#?\d+|[A-Z])(?:\s*[:\-–—.]\s*|\s+)(.+)$/i;
+        const bareHeadingPattern = /^(?:#{1,4}\s*)?(milestone|phase|sprint|stage|step|week)\s*(?:#?\d+|[A-Z])\s*$/i;
+        const milestones = [];
+        let current = null;
+        const startMilestone = (title) => {
+          if (current) milestones.push(current);
+          current = { index: milestones.length + 1, title: cleanLine(title) || `Milestone ${milestones.length + 1}`, tasks: [] };
+        };
+
+        for (const line of lines) {
+          const match = line.match(headingPattern);
+          const bareMatch = line.match(bareHeadingPattern);
+          if (match || bareMatch) {
+            startMilestone(match ? match[1] : line.replace(/^#{1,4}\s*/, ""));
+            continue;
+          }
+          if (!current) current = { index: 1, title: "Project requirements", tasks: [] };
+          const task = cleanLine(line);
+          if (task) current.tasks.push(task);
+        }
+        if (current) milestones.push(current);
+        return milestones.map((milestone, index) => ({ ...milestone, index: index + 1 }));
+      }
+
+      function totalRequirements(milestones = state.milestones) {
+        return milestones.reduce((sum, milestone) => sum + milestone.tasks.length, 0);
+      }
+
+      function platform() { return PLATFORMS[state.platform]; }
+      function agent() { return AGENTS[state.agent]; }
+      function projectTitle() { return state.projectName.trim() || "Untitled project"; }
+      function requirementId(milestoneIndex, taskIndex) { return `M${String(milestoneIndex).padStart(2,"0")}-R${String(taskIndex).padStart(2,"0")}`; }
+
+      function draftCriteria(task, id) {
+        return `${id}\nRequirement: ${task}\nWHEN [define the trigger or condition], THE SYSTEM SHALL [define the observable expected result].\nReview before use: replace both placeholders with behaviour agreed by the product owner and engineering team.`;
+      }
+
+      function readinessChecks() {
+        const full = `${state.workplan}\n${state.constraints}`.toLowerCase();
+        const hasHeadings = /(?:milestone|phase|sprint|stage|week)\s*\d+/i.test(state.workplan);
+        const hasTest = /acceptance|test|verify|verification|expected result|shall/i.test(full);
+        const hasSecurity = /security|privacy|permission|keychain|keystore|authentication|authori[sz]ation|credential/i.test(full);
+        const hasBoundary = /out of scope|non.?goal|must not|do not|not included|exclude/i.test(full);
+        const hasDependencies = /dependenc|integrat|third.party|provider|api|blocked by/i.test(full);
+        return [
+          ["Project name provided", Boolean(state.projectName.trim()), "Add a clear project name."],
+          ["Milestone structure detected", hasHeadings && state.milestones.length > 1, "Use headings such as Milestone 1: Authentication."],
+          ["Requirements captured", totalRequirements() > 0 && state.milestones.some((m) => m.tasks.length > 0), "Add one or more concrete requirements."],
+          ["Acceptance or test language found", hasTest, "Add expected behaviour and how the team will verify it."],
+          ["Security or privacy context found", hasSecurity, "Consider credentials, permissions, personal data and retention."],
+          ["Scope boundaries or non-goals found", hasBoundary, "Record what is intentionally excluded or must not change."],
+          ["Dependencies or integrations mentioned", hasDependencies, "Identify APIs, providers, external systems and blockers."]
+        ];
+      }
+
+      function renderReadiness() {
+        const checks = readinessChecks();
+        $("readiness-checks").replaceChildren();
+        checks.forEach(([label, found, hint]) => {
+          const item = document.createElement("div");
+          item.className = `check-item${found ? " found" : ""}`;
+          const dot = document.createElement("span");
+          dot.className = "check-dot";
+          dot.textContent = found ? "✓" : "·";
+          const text = document.createElement("span");
+          text.textContent = found ? label : `${label} — ${hint}`;
+          item.append(dot, text);
+          $("readiness-checks").append(item);
+        });
+      }
+
+      function renderClarityReview() {
+        const requirements = state.milestones.flatMap((milestone) => milestone.tasks.map((task) => ({ milestone, task })));
+        const normalise = (value) => value.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+        const duplicates = new Map();
+        requirements.forEach(({ task }) => {
+          const key = normalise(task);
+          if (key.length > 0) duplicates.set(key, (duplicates.get(key) || 0) + 1);
+        });
+        const repeated = [...duplicates.values()].filter((count) => count > 1).reduce((sum, count) => sum + count - 1, 0);
+        const broadTerms = /\b(?:fast|quick|easy|simple|intuitive|seamless|robust|scalable|user[- ]friendly|as needed|appropriate|etc)\b/i;
+        const broadMatches = requirements.filter(({ task }) => broadTerms.test(task));
+        const allText = `${state.workplan}\n${state.constraints}`.toLowerCase();
+        const findings = [];
+
+        if (repeated) findings.push(`${repeated} repeated requirement line(s) found. Confirm whether these are duplicates or deliberately shared across milestones.`);
+        if (broadMatches.length) {
+          const examples = broadMatches.slice(0, 2).map(({ task }) => `“${task.slice(0, 90)}${task.length > 90 ? "…" : ""}”`).join("; ");
+          findings.push(`${broadMatches.length} requirement(s) use broad wording such as “fast”, “easy” or “robust”. Replace these with measurable outcomes where possible. Examples: ${examples}`);
+        }
+        if (requirements.length && !/acceptance|expected result|shall|verify|verification|test case|pass criteria/i.test(allText)) {
+          findings.push("No explicit acceptance or verification language was detected. Add observable pass/fail conditions for important user journeys.");
+        }
+        if (requirements.length && !/error|retry|timeout|offline|invalid|empty state|loading state|failure|unavailable/i.test(allText)) {
+          findings.push("Failure-state coverage was not obvious. Consider invalid input, network interruption, empty states, timeouts and recovery behaviour.");
+        }
+        if (requirements.length && !state.constraints.trim()) {
+          findings.push("No additional constraints or non-goals were supplied. Record what must stay unchanged, what is excluded and which decisions remain open.");
+        }
+        if (!requirements.length) findings.push("Add a workplan or choose a sample to inspect requirement clarity.");
+
+        $("clarity-summary").textContent = findings.length === 1 && !requirements.length
+          ? "No workplan loaded yet."
+          : `${requirements.length} requirement line(s) reviewed · ${repeated} repeated · ${broadMatches.length} broad-wording signal(s). These are review cues, not a quality score.`;
+        const list = $("clarity-findings");
+        list.replaceChildren();
+        if (findings.length === 1 && requirements.length > 0 && !repeated && !broadMatches.length && /acceptance|expected result|shall|verify|verification|test case|pass criteria/i.test(allText) && /error|retry|timeout|offline|invalid|empty state|loading state|failure|unavailable/i.test(allText) && state.constraints.trim()) {
+          const item = document.createElement("li");
+          item.textContent = "No obvious wording flags were found. Still review the specification with the product owner and engineering team.";
+          list.append(item);
+          $("clarity-summary").textContent = `${requirements.length} requirement line(s) reviewed · no obvious heuristic flags. This is not an approval or a validation result.`;
+        } else {
+          findings.forEach((finding) => {
+            const item = document.createElement("li");
+            item.textContent = finding;
+            list.append(item);
+          });
+        }
+      }
+
+      function buildAgentFile() {
+        const p = platform();
+        const a = agent();
+        const out = [
+          `# ${a.file} — ${projectTitle()}`,
+          "",
+          "## Project context",
+          `- Project: ${projectTitle()}`,
+          `- Goal: ${state.goal.trim() || "Confirm the product goal with the project owner before implementation."}`,
+          `- Target platform: ${p.label}`,
+          `- Target coding environment: ${a.label}`,
+          `- Workplan milestones detected: ${state.milestones.length}`,
+          "",
+          "## Technology and repository rules",
+          `- Use the existing repository architecture and dependencies unless an approved requirement says otherwise.`,
+          `- Platform context: ${p.stack}.`,
+          "- Inspect the repository before proposing file changes. Identify the actual framework, versions, conventions, tests and current implementation state.",
+          "- Do not assume that suggested libraries, providers, API endpoints or credentials exist. Ask for missing decisions.",
+          "",
+          "## Execution protocol",
+          "1. Read the relevant repository files and summarise the current state before editing.",
+          "2. Map the requested milestone to existing modules, interfaces and tests.",
+          "3. Present a concise change plan, risks and unresolved questions before making broad changes.",
+          "4. Implement only the approved milestone. Do not silently expand scope or refactor unrelated areas.",
+          "5. Avoid placeholder handlers, fake data paths and claims of completion without evidence.",
+          "6. Run relevant tests, linting and build checks. Report exact commands, results and anything not run.",
+          "7. Update documentation and the requirement traceability record when behaviour or scope changes.",
+          "",
+          "## Quality and safety guardrails",
+          "- Preserve existing behaviour unless a requirement explicitly changes it.",
+          "- Validate inputs and define loading, empty, success, failure and retry states.",
+          "- Protect secrets and personal data. Never commit credentials, tokens or production data.",
+          "- Do not run destructive commands, delete data, rewrite history or change deployment settings without explicit approval.",
+          "- Flag conflicts, missing acceptance criteria, dependencies and assumptions instead of inventing answers.",
+          "",
+          "## Platform security notes",
+          `- ${p.security}`,
+          "- Review this guidance against the actual app architecture and current platform requirements; it is not a security certification.",
+          "",
+          "## Verification starting point",
+          `- Suggested command: ${p.verify}`,
+          "- Confirm the correct scheme, target, environment and scripts from the repository before running commands.",
+          "- A generated plan is not proof that tests have passed. Record real evidence after execution.",
+          "",
+          "## Milestone index",
+          ...state.milestones.map((m) => `- M${String(m.index).padStart(2,"0")}: ${m.title} (${m.tasks.length} requirement(s))`)
+        ];
+        if (state.constraints.trim()) out.push("", "## Client constraints, dependencies and non-goals", state.constraints.trim());
+        return out.join("\n");
+      }
+
+      function buildMilestones() {
+        const p = platform();
+        const blocks = [];
+        state.milestones.forEach((milestone) => {
+          const index = String(milestone.index).padStart(2,"0");
+          const tasks = milestone.tasks.length ? milestone.tasks : ["No individual requirement was detected. Clarify milestone scope before implementation."];
+          const lines = [`# M${index} — ${milestone.title}`, "", "## Objective", `Confirm and deliver the approved scope for ${milestone.title}.`, "", "## Requirements"];
+          tasks.forEach((task, i) => lines.push(`- [ ] ${requirementId(milestone.index, i + 1)} — ${task}`));
+          if (state.options.ears) {
+            lines.push("", "## Draft acceptance criteria (EARS-style)");
+            tasks.forEach((task, i) => lines.push(draftCriteria(task, requirementId(milestone.index, i + 1)), ""));
+          }
+          if (state.options.nongoals) {
+            lines.push("## Scope boundaries", "- Do not implement unrelated features or refactor modules outside this milestone.", "- Do not invent unapproved provider, pricing, data-retention or product decisions.", "- Treat the constraints supplied by the project owner as controlling context.");
+          }
+          if (state.options.security) lines.push("", "## Platform and security considerations", `- ${p.security}`, "- Confirm actual data classification, threat model, permissions and retention requirements before release.");
+          lines.push("", "## Dependencies and open decisions", "- [ ] Confirm external services, APIs, design assets, credentials and owners that this milestone depends on.", "- [ ] Resolve every placeholder and assumption before implementation.", "", "## Verification", `- Suggested starting point: ${p.verify}`, "- Add tests for the defined acceptance criteria and relevant failure paths.", "- Record actual test/build evidence; do not mark this section complete based only on generated text.");
+          blocks.push(lines.join("\n"));
+        });
+        return blocks.join("\n\n---\n\n");
+      }
+
+      function buildAcceptanceFile() {
+        const lines = [`# Draft acceptance criteria — ${projectTitle()}`, "", "These are structured prompts, not verified requirements. Replace each bracketed placeholder with an observable outcome agreed by the product owner and engineering team.", ""];
+        state.milestones.forEach((milestone) => {
+          lines.push(`## M${String(milestone.index).padStart(2,"0")} — ${milestone.title}`);
+          milestone.tasks.forEach((task, i) => lines.push("", draftCriteria(task, requirementId(milestone.index, i + 1))));
+        });
+        return lines.join("\n");
+      }
+
+      function buildQAFile() {
+        const lines = [
+          `# QA and verification plan — ${projectTitle()}`,
+          "",
+          "Use this as a planning checklist. Select only scenarios relevant to the product, then add measurable expected results and evidence.",
+          "",
+          "## Functional coverage",
+          "- [ ] Happy path for each approved user journey",
+          "- [ ] Invalid, missing and boundary inputs",
+          "- [ ] Loading, empty, success, error and retry states",
+          "- [ ] Role and permission boundaries",
+          "- [ ] Persistence, refresh and session recovery",
+          "",
+          "## Reliability and platform coverage",
+          "- [ ] Offline, slow network, timeout and interrupted request behaviour where applicable",
+          "- [ ] Permission denied, revoked and unavailable-device behaviour where applicable",
+          "- [ ] Accessibility: screen reader, keyboard/focus, contrast and text scaling",
+          "- [ ] Logging and analytics reviewed for unnecessary personal or secret data",
+          "- [ ] Platform-specific build, lint and automated test commands executed",
+          "",
+          "## Milestone verification commands",
+          `- ${platform().verify}`,
+          "- Confirm exact project scripts and test targets from the repository before running.",
+          "",
+          "## Evidence to record",
+          "- Build/test command and environment",
+          "- Pass/fail result and relevant test report",
+          "- Known defects, deferred work and accepted risks",
+          "- Reviewer and date of sign-off"
+        ];
+        return lines.join("\n");
+      }
+
+      function buildHandoffFile() {
+        const lines = [
+          `# Client handoff — ${projectTitle()}`,
+          "",
+          `**Product goal:** ${state.goal.trim() || "To be confirmed"}`,
+          `**Platform:** ${platform().label}`,
+          `**AI coding environment:** ${agent().label}`,
+          `**Milestones:** ${state.milestones.length}`,
+          `**Requirements detected:** ${totalRequirements()}`,
+          "",
+          "## Scope summary",
+          ...state.milestones.map((m) => `- M${String(m.index).padStart(2,"0")}: ${m.title} — ${m.tasks.length} requirement(s)`),
+          "",
+          "## Decisions to confirm",
+          "- Product owner approval of milestone scope and priority",
+          "- API providers, data contracts, external dependencies and owners",
+          "- Data classification, privacy, retention and security requirements",
+          "- Acceptance criteria and measurable completion conditions",
+          "- Release environment, support owner and deployment responsibilities",
+          "",
+          "## Delivery evidence expected",
+          "- [ ] Approved scope and milestone specifications",
+          "- [ ] Repository changes and implementation notes",
+          "- [ ] Build and test evidence",
+          "- [ ] Known issues, deferred items and operational considerations",
+          "- [ ] Client review and sign-off",
+          "",
+          "## Constraints and non-goals",
+          state.constraints.trim() || "No additional constraints supplied in the input. Confirm this with the project owner; do not interpret it as approval to expand scope.",
+          "",
+          "---",
+          "Prepared with StitchLab AI Workplan Studio. This document is a working draft and requires project-owner review."
+        ];
+        return lines.join("\n");
+      }
+
+      function buildTraceabilityRows() {
+        const rows = [["Requirement ID", "Milestone", "Requirement", "Acceptance criteria status", "Verification status"]];
+        state.milestones.forEach((milestone) => milestone.tasks.forEach((task, i) => rows.push([
+          requirementId(milestone.index, i + 1), milestone.title, task, "Draft required", "Not tested"
+        ])));
+        return rows;
+      }
+
+      function toCSV(rows) {
+        return rows.map((row) => row.map((cell) => {
+          const value = String(cell ?? "");
+          // Prevent spreadsheet apps from treating user-provided text as a formula.
+          const safeValue = /^[\s]*[=+@-]/.test(value) ? `'${value}` : value;
+          return `"${safeValue.replace(/"/g, '""')}"`;
+        }).join(",")).join("\r\n");
+      }
+
+      function buildTraceabilityText() {
+        return toCSV(buildTraceabilityRows());
+      }
+
+      function buildCurrentOutput() {
+        switch (state.tab) {
+          case "agent": return buildAgentFile();
+          case "qa": return [state.options.qa ? buildQAFile() : "QA checklist excluded by configuration.", state.options.handoff ? buildHandoffFile() : "Client handoff excluded by configuration."].join("\n\n---\n\n");
+          case "trace": return state.options.trace ? buildTraceabilityText() : "Traceability CSV was excluded by configuration.";
+          default: return state.milestones.length ? buildMilestones() : "Add a workplan or load a sample template to generate a preview.";
+        }
+      }
+
+      function render() {
+        state.milestones = parseWorkplan(state.workplan);
+        const count = state.milestones.length;
+        const requirementCount = totalRequirements();
+        $("milestone-count").textContent = `${count} milestone${count === 1 ? "" : "s"}`;
+        $("summary-milestones").textContent = `${String(count).padStart(2,"0")} MILESTONES`;
+        $("summary-requirements").textContent = `${String(requirementCount).padStart(2,"0")} REQUIREMENTS`;
+        renderReadiness();
+        renderClarityReview();
+        const output = buildCurrentOutput();
+        $("output-text").textContent = output;
+        $("preview-output").setAttribute("aria-labelledby", `tab-${state.tab}`);
+        document.querySelectorAll("[data-tab]").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === state.tab)));
+        $("zip-button").disabled = count === 0;
+        $("print-button").disabled = count === 0;
+        $("csv-button").disabled = count === 0 || !state.options.trace;
+        $("copy-button").disabled = count === 0;
+      }
+
+      function setStatus(message, type = "") {
+        const node = $("file-status");
+        node.textContent = message;
+        node.className = `status-line${type ? ` ${type}` : ""}`;
+      }
+
+      let toastTimeout;
+      function toast(message) {
+        const node = $("toast");
+        node.textContent = message;
+        node.classList.add("show");
+        window.clearTimeout(toastTimeout);
+        toastTimeout = window.setTimeout(() => node.classList.remove("show"), 2800);
+      }
+
+      function fallbackCopy(text) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.append(area);
+        area.select();
+        const success = document.execCommand("copy");
+        area.remove();
+        if (!success) throw new Error("Clipboard is unavailable in this browser.");
+      }
+
+      async function copyText(text) {
+        if (!text) return;
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+          else fallbackCopy(text);
+          toast("Copied to clipboard.");
+          trackEvent("workplan_studio_copy", { output_section: state.tab, coding_environment: agent().label, platform: platform().label });
+        } catch (error) {
+          toast("Copy failed. Select the preview text and copy it manually.");
+        }
+      }
+
+      function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+
+      function safeSlug(value) {
+        return (value || "project").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "project";
+      }
+
+      function buildPackFiles() {
+        const files = {};
+        files[agent().file] = buildAgentFile();
+        const contents = [agent().file, "docs/MILESTONES.md"];
+        if (state.options.ears) contents.push("docs/ACCEPTANCE-CRITERIA.md");
+        if (state.options.qa) contents.push("docs/QA-PLAN.md");
+        if (state.options.handoff) contents.push("docs/CLIENT-HANDOFF.md");
+        if (state.options.trace) contents.push("docs/TRACEABILITY.csv");
+        contents.push("project-summary.json");
+        files["README.md"] = `# ${projectTitle()} — Workplan Studio export\n\n${state.goal.trim()}\n\nThis pack is a starting point. Review every requirement and placeholder before implementation.\n\n## Contents\n${contents.map((path) => `- ${path}`).join("\n")}\n`;
+        files["docs/MILESTONES.md"] = buildMilestones();
+        if (state.options.ears) files["docs/ACCEPTANCE-CRITERIA.md"] = buildAcceptanceFile();
+        if (state.options.qa) files["docs/QA-PLAN.md"] = buildQAFile();
+        if (state.options.handoff) files["docs/CLIENT-HANDOFF.md"] = buildHandoffFile();
+        if (state.options.trace) files["docs/TRACEABILITY.csv"] = buildTraceabilityText();
+        files["project-summary.json"] = JSON.stringify({
+          project: projectTitle(),
+          goal: state.goal.trim(),
+          platform: platform().label,
+          codingEnvironment: agent().label,
+          milestoneCount: state.milestones.length,
+          requirementCount: totalRequirements(),
+          constraints: state.constraints.trim(),
+          generatedBy: "StitchLab AI Workplan Studio",
+          generatedAt: new Date().toISOString(),
+          note: "Generated documentation draft. Review requirements, assumptions and verification steps before use."
+        }, null, 2);
+        return files;
+      }
+
+      let zipLoading;
+      async function downloadZip() {
+        if (!state.milestones.length) return;
+        try {
+          if (!window.JSZip) {
+            if (!zipLoading) {
+              zipLoading = new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js";
+                script.async = true;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error("ZIP library could not be loaded."));
+                document.head.append(script);
+              });
+            }
+            await zipLoading;
+          }
+          if (!window.JSZip) throw new Error("ZIP library is unavailable.");
+          const zip = new window.JSZip();
+          const files = buildPackFiles();
+          Object.entries(files).forEach(([path, content]) => zip.file(path, content));
+          const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = `${safeSlug(projectTitle())}-workplan-studio.zip`;
+          document.body.append(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast("Project ZIP downloaded.");
+          trackEvent("workplan_studio_zip_export", { coding_environment: agent().label, platform: platform().label, milestone_count: state.milestones.length, requirement_count: totalRequirements() });
+        } catch (error) {
+          toast("ZIP export unavailable. You can still copy or download each section.");
+          console.error(error);
+        }
+      }
+
+      function printableReport() {
+        const parts = [
+          `PROJECT: ${projectTitle()}`,
+          `GOAL: ${state.goal.trim() || "Not supplied"}`,
+          `PLATFORM: ${platform().label}`,
+          `AI CODING ENVIRONMENT: ${agent().label}`,
+          `MILESTONES: ${state.milestones.length} | REQUIREMENTS: ${totalRequirements()}`,
+          "",
+          "AGENT INSTRUCTIONS",
+          buildAgentFile(),
+          "",
+          "MILESTONE SPECIFICATIONS",
+          buildMilestones(),
+          state.options.ears ? `\nACCEPTANCE CRITERIA DRAFTS\n${buildAcceptanceFile()}` : "",
+          state.options.qa ? `\nQA PLAN\n${buildQAFile()}` : "",
+          state.options.handoff ? `\nCLIENT HANDOFF\n${buildHandoffFile()}` : "",
+          state.options.trace ? `\nREQUIREMENT TRACEABILITY\n${buildTraceabilityText()}` : ""
+        ].filter(Boolean);
+        return parts.join("\n");
+      }
+
+      function printReport() {
+        if (!state.milestones.length) return;
+        $("print-meta").textContent = `${projectTitle()} · ${new Date().toLocaleDateString()} · Generated with StitchLab AI Workplan Studio`;
+        $("print-content").textContent = printableReport();
+        document.body.classList.add("printing");
+        const cleanup = () => document.body.classList.remove("printing");
+        window.addEventListener("afterprint", cleanup, { once: true });
+        window.print();
+        window.setTimeout(cleanup, 1600);
+        trackEvent("workplan_studio_pdf_export", { coding_environment: agent().label, platform: platform().label, milestone_count: state.milestones.length });
+      }
+
+      let pdfLoading;
+      async function loadPdfLibrary() {
+        if (!pdfLoading) {
+          // Keep the API and worker pinned to the exact same patched PDF.js release.
+          pdfLoading = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs").then((lib) => {
+            lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs";
+            return lib;
+          }).catch(() => {
+            throw new Error("The secure PDF reader could not be loaded. You can still paste the workplan text manually.");
+          });
+        }
+        return await pdfLoading;
+      }
+
+      async function readPdf(file) {
+        const pdfjs = await loadPdfLibrary();
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjs.getDocument({ data: buffer, isEvalSupported: false }).promise;
+        try {
+          if (pdf.numPages > 250) throw new Error("This PDF has more than 250 pages. Split it into smaller workplans or paste the relevant sections.");
+          const pages = [];
+          for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+            const page = await pdf.getPage(pageNumber);
+            const content = await page.getTextContent();
+            let pageText = "";
+            for (const item of content.items) {
+              if (typeof item.str !== "string") continue;
+              pageText += item.str;
+              pageText += item.hasEOL ? "\n" : " ";
+            }
+            pages.push(pageText.trim());
+            page.cleanup();
+          }
+          return pages.filter(Boolean).join("\n\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        } finally {
+          await pdf.destroy();
+        }
+      }
+
+      async function handleFile(file) {
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) {
+          setStatus("File exceeds 15 MB. Please use a smaller document or paste the relevant text.", "bad");
+          return;
+        }
+        const extension = file.name.split(".").pop().toLowerCase();
+        try {
+          setStatus(`Reading ${file.name}…`);
+          let text;
+          if (extension === "pdf" || file.type === "application/pdf") {
+            text = await readPdf(file);
+            if (!text) throw new Error("No selectable text was found. This may be a scanned PDF; OCR is not supported here. Paste reviewed text instead.");
+          } else if (extension === "txt" || extension === "md" || file.type.startsWith("text/")) {
+            text = await file.text();
+          } else {
+            throw new Error("Choose a PDF, TXT or Markdown file.");
+          }
+          const wasTruncated = text.length > 250000;
+          state.workplan = text.slice(0, 250000);
+          $("workplan-text").value = state.workplan;
+          state.template = "";
+          document.querySelectorAll("[data-template]").forEach((button) => button.setAttribute("aria-pressed", "false"));
+          setStatus(wasTruncated
+            ? `Loaded the first 250,000 characters from ${file.name}. Split the document to process the remaining content.`
+            : `Loaded ${file.name}. Review the detected milestones before exporting.`, "good");
+          render();
+          trackEvent("workplan_studio_file_loaded", { file_type: extension === "pdf" || file.type === "application/pdf" ? "pdf" : "text", file_size_bucket: file.size < 1024 * 1024 ? "under_1mb" : "1_to_15mb", milestone_count: state.milestones.length });
+        } catch (error) {
+          setStatus(error.message || "The file could not be read.", "bad");
+        } finally {
+          $("workplan-file").value = "";
+        }
+      }
+
+      function loadTemplate(key) {
+        const template = TEMPLATES[key];
+        if (!template) return;
+        state.template = key;
+        state.projectName = template.name;
+        state.goal = template.goal;
+        state.workplan = template.text;
+        $("project-name").value = state.projectName;
+        $("project-goal").value = state.goal;
+        $("workplan-text").value = state.workplan;
+        document.querySelectorAll("[data-template]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.template === key)));
+        setStatus(`Loaded the ${template.name} sample. Replace it with your own requirements when ready.`, "good");
+        render();
+      }
+
+      function syncOptions() {
+        state.options.ears = $("include-ears").checked;
+        state.options.security = $("include-security").checked;
+        state.options.nongoals = $("include-nongoals").checked;
+        state.options.qa = $("include-qa").checked;
+        state.options.handoff = $("include-handoff").checked;
+        state.options.trace = $("include-trace").checked;
+      }
+
+      $("menu-toggle").addEventListener("click", () => {
+        const expanded = $("menu-toggle").getAttribute("aria-expanded") === "true";
+        $("menu-toggle").setAttribute("aria-expanded", String(!expanded));
+        $("menu-toggle").setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
+        $("primary-nav").classList.toggle("open", !expanded);
+      });
+      $("primary-nav").addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          $("primary-nav").classList.remove("open");
+          $("menu-toggle").setAttribute("aria-expanded", "false");
+          $("menu-toggle").setAttribute("aria-label", "Open navigation");
+        }
+      });
+      document.querySelectorAll("[data-template]").forEach((button) => button.addEventListener("click", () => loadTemplate(button.dataset.template)));
+      document.querySelectorAll("[data-platform]").forEach((button) => button.addEventListener("click", () => {
+        state.platform = button.dataset.platform;
+        document.querySelectorAll("[data-platform]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        render();
+      }));
+      document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", () => {
+        state.tab = button.dataset.tab;
+        render();
+      }));
+      $("agent-select").addEventListener("change", (event) => { state.agent = event.target.value; render(); });
+      $("project-name").addEventListener("input", (event) => { state.projectName = event.target.value; render(); });
+      $("project-goal").addEventListener("input", (event) => { state.goal = event.target.value; render(); });
+      $("workplan-text").addEventListener("input", (event) => { state.workplan = event.target.value; state.template = ""; render(); });
+      $("constraints").addEventListener("input", (event) => { state.constraints = event.target.value; render(); });
+      ["include-ears", "include-security", "include-nongoals", "include-qa", "include-handoff", "include-trace"].forEach((id) => $(id).addEventListener("change", () => { syncOptions(); render(); }));
+      $("workplan-file").addEventListener("change", (event) => handleFile(event.target.files && event.target.files[0]));
+
+      const dropzone = $("dropzone");
+      ["dragenter", "dragover"].forEach((eventName) => dropzone.addEventListener(eventName, (event) => { event.preventDefault(); dropzone.classList.add("dragover"); }));
+      ["dragleave", "drop"].forEach((eventName) => dropzone.addEventListener(eventName, (event) => { event.preventDefault(); dropzone.classList.remove("dragover"); }));
+      dropzone.addEventListener("drop", (event) => handleFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]));
+
+      $("reset-button").addEventListener("click", () => { loadTemplate("fintech"); state.platform = "dual"; state.agent = "claude"; $("agent-select").value = state.agent; document.querySelectorAll("[data-platform]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.platform === state.platform))); render(); });
+      $("clear-button").addEventListener("click", () => { state.workplan = ""; $("workplan-text").value = ""; state.template = ""; document.querySelectorAll("[data-template]").forEach((button) => button.setAttribute("aria-pressed", "false")); setStatus("Workplan cleared. Paste requirements or load a sample."); render(); });
+      $("copy-button").addEventListener("click", () => copyText(buildCurrentOutput()));
+      $("zip-button").addEventListener("click", downloadZip);
+      $("print-button").addEventListener("click", printReport);
+      $("csv-button").addEventListener("click", () => {
+        if (state.milestones.length && state.options.trace) {
+          downloadFile(`${safeSlug(projectTitle())}-traceability.csv`, buildTraceabilityText(), "text/csv;charset=utf-8");
+          trackEvent("workplan_studio_csv_export", { milestone_count: state.milestones.length, requirement_count: totalRequirements() });
+        }
+      });
+
+      // Initial values are rendered from the selected example. No project document is sent to a server.
+      $("project-name").value = state.projectName;
+      $("project-goal").value = state.goal;
+      $("workplan-text").value = state.workplan;
+      $("agent-select").value = state.agent;
+      document.addEventListener("click", (event) => {
+        const tracked = event.target.closest && event.target.closest("[data-track]");
+        if (tracked) trackEvent(tracked.dataset.track, { page: "workplan-studio" });
+      });
+      render();
+    })();
+  </script>
+  <script src="/assets/site-consent.js" defer></script>
+</body>
+</html>
