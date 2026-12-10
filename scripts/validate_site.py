@@ -155,6 +155,7 @@ def validate_workplan_studio_contract() -> None:
     required_page_markers = (
         "/api/pro/verify",
         "/api/pro/session",
+        "PRO_ACCESS_DB",
         "/assets/workplan-engine.js",
         "reconstructPdfLines",
         "runPdfOcr",
@@ -178,6 +179,7 @@ def validate_workplan_studio_contract() -> None:
         "functions/_shared/pro-access.js",
         "functions/api/pro/verify.js",
         "functions/api/pro/session.js",
+        "migrations/0001_pro_access.sql",
         "assets/workplan-engine.js",
         "tests/workplan-engine.test.cjs",
         "scripts/generate-pro-credentials.mjs",

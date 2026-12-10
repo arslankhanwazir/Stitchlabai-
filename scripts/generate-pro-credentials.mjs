@@ -7,14 +7,11 @@ const output = resolve(process.cwd(), "private-pro-credentials");
 const force = process.argv.includes("--force");
 const countArg = process.argv.find(value => value.startsWith("--count="));
 const activationDaysArg = process.argv.find(value => value.startsWith("--activation-days="));
-const termDaysArg = process.argv.find(value => value.startsWith("--term-days="));
 const count = countArg ? Number(countArg.split("=")[1]) : 32;
 const activationDays = activationDaysArg ? Number(activationDaysArg.split("=")[1]) : 90;
-const termDays = termDaysArg ? Number(termDaysArg.split("=")[1]) : 30;
 
 if (!Number.isInteger(count) || count < 1 || count > 200) throw new Error("Use --count=1..200.");
 if (!Number.isInteger(activationDays) || activationDays < 1 || activationDays > 365) throw new Error("Use --activation-days=1..365.");
-if (!Number.isInteger(termDays) || termDays < 1 || termDays > 366) throw new Error("Use --term-days=1..366.");
 
 try {
   await readFile(resolve(output, "codes-to-issue.txt"));
@@ -46,7 +43,7 @@ await writeFile(resolve(output, "seed.sql"), inserts.join("\n") + "\n", { mode: 
 await writeFile(resolve(output, "token-secret.txt"), tokenSecret + "\n", { mode: 0o600 });
 
 console.log("Generated " + count + " Pro Studio Pass codes.");
-console.log("Activation codes expire in " + activationDays + " days; each redeems into a " + termDays + "-day session.");
+console.log("Activation codes expire in " + activationDays + " days; each redeems into a 30-day Pro entitlement.");
 console.log("Apply private-pro-credentials/seed.sql to the PRO_ACCESS_DB database.");
 console.log("Set private-pro-credentials/token-secret.txt as the Cloudflare Pages PRO_TOKEN_SECRET secret.");
 console.log("Send codes-to-issue.txt only to verified paid customers. Never commit or publicly host the private directory.");

@@ -22,13 +22,17 @@ export async function onRequestPost({ request, env }) {
   }
 
   const code = typeof body.code === "string" ? body.code : "";
-  const codeHash = await hashAccessCode(code);
-  if (!codeHash) return jsonResponse({ ok: false, error: "invalid_code" }, 401);
 
   try {
+    if (!env.PRO_TOKEN_SECRET || env.PRO_TOKEN_SECRET.length < 32) {
+      return jsonResponse({ ok: false, error: "service_not_configured" }, 503);
+    }
     if (await rateLimitExceeded(request, env)) {
       return jsonResponse({ ok: false, error: "rate_limited", message: "Too many attempts. Try again in 15 minutes." }, 429);
     }
+
+    const codeHash = await hashAccessCode(code);
+    if (!codeHash) return jsonResponse({ ok: false, error: "invalid_code" }, 401);
 
     const now = Math.floor(Date.now() / 1000);
     const entitlement = await redeemProCode(env, codeHash, now);

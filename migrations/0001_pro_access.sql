@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS pro_access_codes (
   id TEXT PRIMARY KEY NOT NULL,
   code_hash TEXT NOT NULL UNIQUE CHECK (length(code_hash) = 64),
-  plan TEXT NOT NULL DEFAULT 'pro_studio_pass',
+  plan TEXT NOT NULL DEFAULT 'pro_studio_pass' CHECK (plan = 'pro_studio_pass'),
   created_at INTEGER NOT NULL,
   activation_expires_at INTEGER NOT NULL,
   redeemed_at INTEGER,
