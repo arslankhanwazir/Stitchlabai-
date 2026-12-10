@@ -30,8 +30,11 @@ test("admin session cookie is signed, scoped and expires", async () => {
   assert.equal(await isAdminAuthenticated(request, env, now + 60), true);
   assert.equal(await isAdminAuthenticated(request, env, now + 8 * 60 * 60 + 1), false);
 
+  const [cookieName, token] = value.split("=");
+  const [payload, signature] = token.split(".");
+  const changedSignature = (signature[0] === "A" ? "B" : "A") + signature.slice(1);
   const tamperedRequest = new Request("https://stitchlabai.space/api/admin/orders", {
-    headers: { Cookie: value.slice(0, -1) + (value.endsWith("a") ? "b" : "a") }
+    headers: { Cookie: cookieName + "=" + payload + "." + changedSignature }
   });
   assert.equal(await isAdminAuthenticated(tamperedRequest, env, now + 60), false);
 });
