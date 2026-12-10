@@ -1,0 +1,2 @@
+import {isSameOrigin,jsonResponse,verifySession} from "../../_shared/pro-access.js";
+export async function onRequestPost({request,env}){if(!isSameOrigin(request))return jsonResponse({ok:false,error:"origin_not_allowed"},403);let body;try{body=await request.json();}catch{return jsonResponse({ok:false,error:"invalid_request"},400);}const payload=await verifySession(env,body&&body.token);if(!payload)return jsonResponse({ok:false,error:"session_invalid"},401);return jsonResponse({ok:true,expiresAt:payload.exp});}

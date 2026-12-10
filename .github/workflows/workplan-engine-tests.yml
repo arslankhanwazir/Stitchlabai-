@@ -1,0 +1,26 @@
+name: Workplan Studio engine tests
+on:
+  pull_request:
+    paths:
+      - "assets/workplan-engine.js"
+      - "tests/**"
+      - ".github/workflows/workplan-engine-tests.yml"
+  push:
+    branches:
+      - feature/workplan-studio-production-readiness
+    paths:
+      - "assets/workplan-engine.js"
+      - "tests/**"
+      - ".github/workflows/workplan-engine-tests.yml"
+permissions:
+  contents: read
+jobs:
+  node-tests:
+    name: Workplan engine regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/workplan-engine.test.cjs
