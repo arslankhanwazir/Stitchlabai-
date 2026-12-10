@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    if (await rateLimitExceeded(request, env)) {
+    if (await rateLimitExceeded(request, env, "payment-submit")) {
       return jsonResponse({ ok: false, error: "rate_limited", message: "Too many submissions. Please try again later." }, 429);
     }
 
