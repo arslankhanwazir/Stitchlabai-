@@ -52,7 +52,7 @@ audit_id = "33333333-3333-4333-8333-333333333333"
 db.execute(
     "INSERT INTO payment_orders (id, customer_name, customer_email, plan_key, plan_label, payment_method, transaction_ref, created_at, updated_at) "
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    (audit_id, "Audit Customer", "audit@example.com", "architect_audit", "Architect + Audit ($299 / PKR 83,000)", "jazzcash_upaisa", "JC-TEST-002", now, now),
+    (audit_id, "Audit Customer", "audit@example.com", "architect_audit", "Architect + Audit ($249 / PKR 69,000)", "jazzcash_upaisa", "JC-TEST-002", now, now),
 )
 db.execute(
     "UPDATE payment_orders SET status='approved', delivery_status='not_required' WHERE id=? AND status='pending'",
