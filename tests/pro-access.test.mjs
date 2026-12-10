@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../functions/_shared/pro-access.js", import.meta.url), "utf8");
+const workplanHtml = await readFile(new URL("../workplan-studio.html", import.meta.url), "utf8");
 const moduleUrl = "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64");
 const access = await import(moduleUrl);
 const SECRET = "test-secret-that-is-long-enough-for-hmac-signing-0123456789";
@@ -11,7 +12,7 @@ const CODE = "SLP-0123456789ABCDEF0123456789ABCDEF";
 const HASH = await access.hashAccessCode(CODE);
 
 function createD1(seed = []) {
-  const codes = new Map(seed.map(row => [row.code_hash, { ...row }]));
+  const codes = new Map(seed.map(row => [row.code_hash, { plan: "pro_studio_pass", ...row }]));
   const attempts = new Map();
   const db = {
     codes,
@@ -22,17 +23,19 @@ function createD1(seed = []) {
           return {
             async first() {
               if (sql.startsWith("UPDATE pro_access_codes")) {
+                assert.match(sql, /plan = 'pro_studio_pass'/);
                 const [redeemedAt, entitlementExpiresAt, hash, now] = params;
                 const row = codes.get(hash);
-                if (!row || row.redeemed_at !== null || row.activation_expires_at <= now || row.revoked_at !== null) return null;
+                if (!row || row.plan !== "pro_studio_pass" || row.redeemed_at !== null || row.activation_expires_at <= now || row.revoked_at !== null) return null;
                 row.redeemed_at = redeemedAt;
                 row.entitlement_expires_at = entitlementExpiresAt;
                 return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
               }
               if (sql.startsWith("SELECT id, entitlement_expires_at FROM pro_access_codes")) {
+                assert.match(sql, /plan = 'pro_studio_pass'/);
                 const [id, now] = params;
                 const row = Array.from(codes.values()).find(item => item.id === id);
-                if (!row || row.revoked_at !== null || row.entitlement_expires_at === null || row.entitlement_expires_at <= now) return null;
+                if (!row || row.plan !== "pro_studio_pass" || row.revoked_at !== null || row.entitlement_expires_at === null || row.entitlement_expires_at <= now) return null;
                 return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
               }
               if (sql.startsWith("INSERT INTO pro_access_attempts")) {
@@ -92,6 +95,23 @@ test("issues a signed session tied to one database entitlement", async () => {
   assert.equal(claims.sub, "pro");
 });
 
+
+test("refuses a non-Pro plan code at redemption and session validation", async () => {
+  const now = 1_800_000_000;
+  const wrongPlanHash = "f".repeat(64);
+  const db = createD1([{
+    id: "audit-code",
+    code_hash: wrongPlanHash,
+    plan: "architect_audit",
+    activation_expires_at: now + 90 * 86400,
+    redeemed_at: null,
+    entitlement_expires_at: now + 30 * 86400,
+    revoked_at: null
+  }]);
+  const env = { PRO_ACCESS_DB: db };
+  assert.equal(await access.redeemProCode(env, wrongPlanHash, now), null);
+  assert.equal(await access.findActiveEntitlement(env, "audit-code", now), null);
+});
 test("rejects expired, tampered, malformed and differently signed sessions", async () => {
   const now = 1_800_000_000, env = { PRO_TOKEN_SECRET: SECRET }, token = await access.signSession(env, "code-1", now + 30 * 86400, now);
   const parts = token.split(".");
@@ -131,4 +151,12 @@ test("requires same-origin requests and returns no-store API headers", async () 
   const response = access.jsonResponse({ ok: false }, 401);
   assert.equal(response.status, 401);
   assert.match(response.headers.get("Cache-Control"), /no-store/);
+});
+
+
+test("Architect + Audit checkout cannot present the Pro access-code entry tab", () => {
+  assert.match(workplanHtml, /const isAuditTier = tierKey === 'audit'/);
+  assert.match(workplanHtml, /unlockTab\.hidden = isAuditTier/);
+  assert.match(workplanHtml, /unlockTab\.style\.display = isAuditTier \? 'none' : ''/);
+  assert.match(workplanHtml, /if \(isAuditTier && tabKey === 'unlock'\) tabKey = 'pk'/);
 });
