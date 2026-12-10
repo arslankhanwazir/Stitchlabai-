@@ -22,6 +22,7 @@ function createD1(seed = []) {
           return {
             async first() {
               if (sql.startsWith("UPDATE pro_access_codes")) {
+                assert.match(sql, /plan = 'pro_studio_pass'/);
                 const [redeemedAt, entitlementExpiresAt, hash, now] = params;
                 const row = codes.get(hash);
                 if (!row || row.plan !== "pro_studio_pass" || row.redeemed_at !== null || row.activation_expires_at <= now || row.revoked_at !== null) return null;
@@ -30,6 +31,7 @@ function createD1(seed = []) {
                 return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
               }
               if (sql.startsWith("SELECT id, entitlement_expires_at FROM pro_access_codes")) {
+                assert.match(sql, /plan = 'pro_studio_pass'/);
                 const [id, now] = params;
                 const row = Array.from(codes.values()).find(item => item.id === id);
                 if (!row || row.plan !== "pro_studio_pass" || row.revoked_at !== null || row.entitlement_expires_at === null || row.entitlement_expires_at <= now) return null;
