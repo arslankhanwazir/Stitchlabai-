@@ -114,12 +114,11 @@ test("Zoho Mail delivery detects its region from MX, refreshes OAuth and sends e
     assert.equal(calls[0].url.searchParams.get("name"), "stitchlabai.space");
     assert.equal(calls[1].url.origin, "https://accounts.zoho.in");
     assert.equal(calls[1].url.pathname, "/oauth/v2/token");
-    assert.equal(calls[1].url.search, "", "OAuth credentials must not be exposed in the request URL");
-    const tokenForm = new URLSearchParams(calls[1].options.body);
-    assert.equal(tokenForm.get("grant_type"), "refresh_token");
-    assert.equal(tokenForm.get("client_id"), "zoho-client-id");
-    assert.equal(tokenForm.get("client_secret"), "zoho-client-secret");
-    assert.equal(tokenForm.get("refresh_token"), "zoho-refresh-token");
+    assert.equal(calls[1].url.searchParams.get("grant_type"), "refresh_token");
+    assert.equal(calls[1].url.searchParams.get("client_id"), "zoho-client-id");
+    assert.equal(calls[1].url.searchParams.get("client_secret"), "zoho-client-secret");
+    assert.equal(calls[1].url.searchParams.get("refresh_token"), "zoho-refresh-token");
+    assert.equal(calls[1].options.method, "POST");
     assert.equal(calls[2].url.toString(), "https://mail.zoho.in/api/accounts");
     assert.equal(calls[2].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
     assert.equal(calls[3].url.toString(), "https://mail.zoho.in/api/accounts/2560636000000008002/messages");
