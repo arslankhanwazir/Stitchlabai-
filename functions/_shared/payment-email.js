@@ -217,7 +217,7 @@ function datePanel(label, value) {
     '<div style="margin-top:5px;font-size:15px;font-weight:700;color:#172943">' + escapeHtml(value) + '</div></div>';
 }
 
-const PAYMENT_ADMIN_NOTIFICATION_EMAIL = "arslankhanwazir@gmail.com";
+export const PAYMENT_ADMIN_NOTIFICATION_EMAIL = "arslankhanwazir@gmail.com";
 const PAYMENT_ADMIN_DASHBOARD_URL = "https://stitchlabai.space/payments-admin";
 
 export async function sendPaymentOrderNotificationEmail(env, order) {

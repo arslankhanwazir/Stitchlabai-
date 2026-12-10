@@ -1,5 +1,6 @@
 // Temporary admin-gated Zoho OAuth diagnostic. Remove after investigation.
 import { isAdminAuthenticated, isSameOrigin, jsonResponse } from "../../_shared/payment-admin.js";
+import { sendPaymentOrderNotificationEmail, PAYMENT_ADMIN_NOTIFICATION_EMAIL } from "../../_shared/payment-email.js";
 
 const UA = "StitchLabAI-MailDiagnostic/1.0 (+https://stitchlabai.space)";
 const FAKE = {
@@ -145,6 +146,7 @@ async function recentUaSuccess(env, now) {
 
 
 const SELF_TEST_EVENT = "internal_zoho_diag_self_test_attempt";
+const OWNER_NOTIFICATION_TEST_EVENT = "internal_owner_notification_test_attempt";
 
 async function selfTestBudget(env, now) {
   if (!env.PRO_ACCESS_DB) return false;
@@ -152,6 +154,15 @@ async function selfTestBudget(env, now) {
     "INSERT INTO payment_order_events (id, order_id, event_type, created_at) " +
     "SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM payment_order_events WHERE event_type = ? AND created_at > ?) < 1"
   ).bind(crypto.randomUUID(), SENTINEL, SELF_TEST_EVENT, now, SELF_TEST_EVENT, now - 600).run();
+  return Boolean(event.meta && event.meta.changes === 1);
+}
+
+async function ownerNotificationTestBudget(env, now) {
+  if (!env.PRO_ACCESS_DB) return false;
+  const event = await env.PRO_ACCESS_DB.prepare(
+    "INSERT INTO payment_order_events (id, order_id, event_type, created_at) " +
+    "SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM payment_order_events WHERE event_type = ? AND created_at > ?) < 1"
+  ).bind(crypto.randomUUID(), SENTINEL, OWNER_NOTIFICATION_TEST_EVENT, now, OWNER_NOTIFICATION_TEST_EVENT, now - 600).run();
   return Boolean(event.meta && event.meta.changes === 1);
 }
 
@@ -308,7 +319,7 @@ export async function onRequestPost({ request, env }) {
 
   const mode = input.mode || "shape";
   const variant = input.variant || "with_ua";
-  if (!["shape","control","real","mail_test"].includes(mode) || !["with_ua","baseline"].includes(variant) || (mode === "control" && variant !== "with_ua")) {
+  if (!["shape","control","real","mail_test","owner_notification_test"].includes(mode) || !["with_ua","baseline"].includes(variant) || (mode === "control" && variant !== "with_ua")) {
     return jsonResponse({ ok: false, error: "invalid_mode" }, 400);
   }
   const clientId = trimmed(env.ZOHO_CLIENT_ID), clientSecret = trimmed(env.ZOHO_CLIENT_SECRET), refreshToken = trimmed(env.ZOHO_REFRESH_TOKEN);
@@ -326,6 +337,54 @@ export async function onRequestPost({ request, env }) {
     }
   };
   if (mode === "shape") return jsonResponse(report);
+
+  if (mode === "owner_notification_test") {
+    if (input.confirm !== "SEND_ONE_OWNER_NOTIFICATION_TEST") {
+      return jsonResponse({ ok: false, error: "confirmation_required" }, 400);
+    }
+    if (!secrets.every(Boolean)) {
+      return jsonResponse({ ...report, ok: false, error: "credentials_missing" }, 422);
+    }
+    const now = Math.floor(Date.now() / 1000);
+    let allowed = false;
+    try { allowed = await ownerNotificationTestBudget(env, now); }
+    catch { return jsonResponse({ ...report, ok: false, error: "diagnostic_budget_unavailable" }, 503); }
+    if (!allowed) {
+      return jsonResponse({ ...report, ok: false, error: "one_owner_notification_test_per_ten_minutes_limit" }, 429);
+    }
+    try {
+      const messageId = await sendPaymentOrderNotificationEmail(env, {
+        reference: "SL-OWNER-NOTIFICATION-TEST",
+        customer_name: "StitchLab AI — owner notification test",
+        customer_email: "not-a-customer@example.invalid",
+        customer_whatsapp: "Not applicable — diagnostic only",
+        plan_label: "Test notification only — no plan purchase",
+        plan_key: "diagnostic_test",
+        payment_method: "diagnostic_test",
+        transaction_ref: "No payment — diagnostic only",
+        created_at: now
+      });
+      report.ownerNotificationTest = {
+        ok: true,
+        stage: "message_accepted",
+        emailAcceptedByZoho: true,
+        recipient: PAYMENT_ADMIN_NOTIFICATION_EMAIL,
+        messageId,
+        testOnly: true
+      };
+      return jsonResponse(report);
+    } catch (error) {
+      report.ok = false;
+      report.ownerNotificationTest = {
+        ok: false,
+        stage: "message_send",
+        error: safe(error && error.message, secrets, 160),
+        recipient: PAYMENT_ADMIN_NOTIFICATION_EMAIL,
+        testOnly: true
+      };
+      return jsonResponse(report, 502);
+    }
+  }
 
   let accountsBase;
   try { accountsBase = new URL(trimmed(env.ZOHO_ACCOUNTS_BASE_URL)); }

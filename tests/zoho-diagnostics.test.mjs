@@ -42,6 +42,13 @@ function fakeD1() {
           return {
             async run() {
               if (sql.includes("INSERT INTO payment_order_events")) {
+                if (sql.includes("SELECT") && sql.includes("COUNT(*)")) {
+                  const eventType = values[4] || values[2];
+                  const cutoff = Number(values[5] || 0);
+                  const limit = Number((sql.match(/<\s*(\d+)/) || [])[1] || 1);
+                  const count = rows.filter(row => row.event_type === eventType && row.created_at > cutoff).length;
+                  if (count >= limit) return { meta: { changes: 0 } };
+                }
                 rows.push({
                   id: values[0],
                   order_id: values[1],
@@ -363,6 +370,82 @@ test("mail self-test refreshes OAuth, finds only the configured mailbox, and sen
     assert.equal(JSON.stringify(result).includes("ACCESS_TOKEN_SELF_TEST_SENTINEL"), false);
     assert.equal(JSON.stringify(result).includes(credentials.ZOHO_CLIENT_SECRET), false);
     assert.equal(db.rows.filter(row => row.event_type === "internal_zoho_diag_self_test_attempt").length, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("owner notification diagnostic sends a test-only alert to the configured Gmail recipient and is rate-limited", async () => {
+  const previousFetch = globalThis.fetch;
+  const db = fakeD1();
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const parsed = new URL(String(url));
+    calls.push({ url: parsed.toString(), options });
+    if (parsed.pathname === "/oauth/v2/token") {
+      return new Response(JSON.stringify({ access_token: "OWNER_TEST_ACCESS_TOKEN" }), {
+        status: 200, headers: { "Content-Type": "application/json" }
+      });
+    }
+    if (parsed.pathname === "/api/accounts") {
+      return new Response(JSON.stringify({
+        status: { code: 200 },
+        data: [{ accountId: "account-1", primaryEmailAddress: "owner@example.com", enabled: true }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response(JSON.stringify({
+      status: { code: 200 },
+      data: { messageId: "owner-test-message-1" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const env = { ...adminEnv, PRO_ACCESS_DB: db };
+    const response = await onRequestPost({
+      request: await request({ mode: "owner_notification_test", confirm: "SEND_ONE_OWNER_NOTIFICATION_TEST" }),
+      env
+    });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.ownerNotificationTest.ok, true);
+    assert.equal(result.ownerNotificationTest.emailAcceptedByZoho, true);
+    assert.equal(result.ownerNotificationTest.recipient, "arslankhanwazir@gmail.com");
+    assert.equal(result.ownerNotificationTest.testOnly, true);
+    assert.equal(result.ownerNotificationTest.messageId, "owner-test-message-1");
+    assert.equal(calls.length, 3);
+    const message = JSON.parse(calls[2].options.body);
+    assert.equal(message.fromAddress, "owner@example.com");
+    assert.equal(message.toAddress, "arslankhanwazir@gmail.com");
+    assert.match(message.subject, /SL-OWNER-NOTIFICATION-TEST/);
+    assert.match(message.content, /No plan access has been issued/);
+    assert.match(message.content, /not-a-customer@example\.invalid/);
+    assert.equal(db.rows.filter(row => row.event_type === "internal_owner_notification_test_attempt").length, 1);
+
+    const second = await onRequestPost({
+      request: await request({ mode: "owner_notification_test", confirm: "SEND_ONE_OWNER_NOTIFICATION_TEST" }),
+      env
+    });
+    assert.equal(second.status, 429);
+    assert.equal((await second.json()).error, "one_owner_notification_test_per_ten_minutes_limit");
+    assert.equal(calls.length, 3);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("owner notification diagnostic requires explicit confirmation and never calls Zoho when unconfirmed", async () => {
+  const previousFetch = globalThis.fetch;
+  const db = fakeD1();
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("provider request must not run"); };
+  try {
+    const response = await onRequestPost({
+      request: await request({ mode: "owner_notification_test" }),
+      env: { ...adminEnv, PRO_ACCESS_DB: db }
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "confirmation_required");
+    assert.equal(called, false);
+    assert.equal(db.rows.length, 0);
   } finally {
     globalThis.fetch = previousFetch;
   }
