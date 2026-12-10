@@ -155,7 +155,6 @@ def validate_workplan_studio_contract() -> None:
     required_page_markers = (
         "/api/pro/verify",
         "/api/pro/session",
-        "PRO_ACCESS_DB",
         "/assets/workplan-engine.js",
         "reconstructPdfLines",
         "runPdfOcr",
@@ -186,6 +185,14 @@ def validate_workplan_studio_contract() -> None:
     ):
         if not (ROOT / relative).is_file():
             ERRORS.append(f"Workplan Studio: required implementation file is missing: {relative}")
+
+    pro_access_path = ROOT / "functions/_shared/pro-access.js"
+    try:
+        pro_access_source = pro_access_path.read_text(encoding="utf-8")
+        if "PRO_ACCESS_DB" not in pro_access_source or "redeemed_at IS NULL" not in pro_access_source:
+            ERRORS.append("Pro access backend: D1 binding or atomic one-time redemption check is missing.")
+    except (OSError, UnicodeDecodeError) as exc:
+        ERRORS.append(f"Pro access backend: could not read D1 verifier: {exc}")
 
     routes_path = ROOT / "_routes.json"
     try:
