@@ -122,7 +122,7 @@
       const lifecycleDetails = isPro
         ? '<div class="detail"><span>Pro activated</span><strong>' + escapeHtml(date(order.activated_at)) + '</strong></div>' +
           '<div class="detail"><span>Pro expires</span><strong>' + escapeHtml(date(order.expires_at)) + '</strong></div>' +
-          '<div class="detail"><span>Subscription status</span><strong>' + escapeHtml(order.expires_at ? (Number(order.expires_at) <= Math.floor(Date.now()/1000) ? "EXPIRED" : "ACTIVE") : (order.activated_at ? "ACTIVE" : "AWAITING ACTIVATION")) + '</strong></div>' +
+          '<div class="detail"><span>Subscription status</span><strong>' + escapeHtml(order.revoked_at ? "REVOKED" : order.expires_at ? (Number(order.expires_at) <= Math.floor(Date.now()/1000) ? "EXPIRED" : "ACTIVE") : (order.activated_at ? "ACTIVE" : "AWAITING ACTIVATION")) + '</strong></div>' +
           '<div class="detail"><span>Activation email</span><strong>' + escapeHtml(String(order.activation_email_status || "not_sent").toUpperCase()) + (order.activation_email_sent_at ? ' · ' + escapeHtml(date(order.activation_email_sent_at)) : '') + '</strong></div>' +
           '<div class="detail"><span>Expiry reminder</span><strong>' + escapeHtml(String(order.expiry_reminder_status || "not_sent").toUpperCase()) + (order.expiry_reminder_sent_at ? ' · ' + escapeHtml(date(order.expiry_reminder_sent_at)) : '') + '</strong></div>' +
           '<div class="detail"><span>Expiry email</span><strong>' + escapeHtml(String(order.expiry_email_status || "not_sent").toUpperCase()) + (order.expiry_email_sent_at ? ' · ' + escapeHtml(date(order.expiry_email_sent_at)) : '') + '</strong></div>'
