@@ -164,8 +164,6 @@ def validate_workplan_studio_contract() -> None:
         "Free Builder",
         "Pro Studio Pass",
         "Architect + Audit",
-        "eff91843-cd5a-483b-8914-91ec196fdc7e",
-        "https://api.web3forms.com/submit",
         "https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl",
         "$249",
         "PKR 69,000",
@@ -180,6 +178,26 @@ def validate_workplan_studio_contract() -> None:
     for marker in required_page_markers:
         if marker not in page:
             ERRORS.append(f"workplan-studio.html: required product/payment marker missing: {marker}")
+
+    payment_submit_path = ROOT / "functions/api/payments/submit.js"
+    payment_email_path = ROOT / "functions/_shared/payment-email.js"
+    try:
+        payment_submit = payment_submit_path.read_text(encoding="utf-8")
+        payment_email = payment_email_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        ERRORS.append(f"payment notifications: could not read server-side email contract: {exc}")
+    else:
+        for marker in ("sendPaymentOrderNotificationEmail(env,", "catch (notificationError)"):
+            if marker not in payment_submit:
+                ERRORS.append(f"payment notifications: submit handler missing marker: {marker}")
+        for marker in (
+            'PAYMENT_ADMIN_NOTIFICATION_EMAIL = "arslankhanwazir@gmail.com"',
+            "https://stitchlabai.space/payments-admin",
+            "Transaction reference",
+        ):
+            if marker not in payment_email:
+                ERRORS.append(f"payment notifications: email helper missing marker: {marker}")
+
     if "787999581A694DA497E4BFC80A5B1D13" in page:
         ERRORS.append("workplan-studio.html: the old $299 Payoneer payment destination must not be reused for the $249 Architect + Audit offer.")
     if "/api/service/session" not in page or 'id="audit-plan-card"' not in page:
