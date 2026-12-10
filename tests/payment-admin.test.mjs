@@ -49,32 +49,89 @@ test("stored access codes are encrypted and can be decrypted only with the confi
 });
 
 
-test("Resend delivery uses the configured sender and recipient with escaped HTML", async () => {
+test("Zoho Mail delivery refreshes OAuth, resolves the configured mailbox and sends escaped HTML", async () => {
   const previousFetch = globalThis.fetch;
-  let captured;
+  const calls = [];
   globalThis.fetch = async (url, options) => {
-    captured = { url, options, body: JSON.parse(options.body) };
-    return new Response(JSON.stringify({ id: "email_test_123" }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" }
-    });
+    const parsed = new URL(String(url));
+    calls.push({ url: parsed, options });
+    if (parsed.pathname === "/oauth/v2/token") {
+      return new Response(JSON.stringify({ access_token: "zoho_access_token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    if (parsed.pathname === "/api/accounts") {
+      return new Response(JSON.stringify({
+        status: { code: 200, description: "success" },
+        data: [{
+          accountId: "2560636000000008002",
+          primaryEmailAddress: "arslan@stitchlabai.space",
+          enabled: true
+        }]
+      }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    if (parsed.pathname === "/api/accounts/2560636000000008002/messages") {
+      return new Response(JSON.stringify({
+        status: { code: 200, description: "success" },
+        data: { messageId: "zoho_message_123" }
+      }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    throw new Error("Unexpected Zoho API request: " + parsed.pathname);
   };
+
   try {
     const id = await sendProAccessEmail({
-      RESEND_API_KEY: "re_test_api_key",
-      PAYMENT_FROM_EMAIL: "StitchLab AI <access@stitchlabai.space>"
+      ZOHO_ACCOUNTS_BASE_URL: "https://accounts.zoho.com",
+      ZOHO_MAIL_API_BASE_URL: "https://mail.zoho.com",
+      ZOHO_CLIENT_ID: "zoho-client-id",
+      ZOHO_CLIENT_SECRET: "zoho-client-secret",
+      ZOHO_REFRESH_TOKEN: "zoho-refresh-token",
+      PAYMENT_FROM_EMAIL: "arslan@stitchlabai.space"
     }, {
       id: "order-1",
       customer_name: '<img src=x onerror="alert(1)">',
       customer_email: "buyer@example.com"
-    }, "SLP-0123456789ABCDEF0123456789ABCDEF", "test-idempotency-1");
-    assert.equal(id, "email_test_123");
-    assert.equal(captured.url, "https://api.resend.com/emails");
-    assert.equal(captured.options.headers.Authorization, "Bearer re_test_api_key");
-    assert.equal(captured.options.headers["Idempotency-Key"], "test-idempotency-1");
-    assert.deepEqual(captured.body.to, ["buyer@example.com"]);
-    assert.match(captured.body.html, /&lt;img/);
-    assert.doesNotMatch(captured.body.html, /<img src=x/);
+    }, "SLP-0123456789ABCDEF0123456789ABCDEF", "test-delivery-1");
+
+    assert.equal(id, "zoho_message_123");
+    assert.equal(calls.length, 3);
+    assert.equal(calls[0].url.origin, "https://accounts.zoho.com");
+    assert.equal(calls[0].url.searchParams.get("grant_type"), "refresh_token");
+    assert.equal(calls[0].url.searchParams.get("client_id"), "zoho-client-id");
+    assert.equal(calls[1].url.toString(), "https://mail.zoho.com/api/accounts");
+    assert.equal(calls[1].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
+    assert.equal(calls[2].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
+    const message = JSON.parse(calls[2].options.body);
+    assert.equal(message.fromAddress, "arslan@stitchlabai.space");
+    assert.equal(message.toAddress, "buyer@example.com");
+    assert.equal(message.mailFormat, "html");
+    assert.match(message.content, /&lt;img/);
+    assert.doesNotMatch(message.content, /<img src=x/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("Zoho delivery fails closed when required credentials or sender mailbox are missing", async () => {
+  const previousFetch = globalThis.fetch;
+  let fetchCalled = false;
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    throw new Error("unexpected network request");
+  };
+  try {
+    await assert.rejects(
+      () => sendProAccessEmail({}, { customer_name: "Buyer", customer_email: "buyer@example.com" }, "SLP-test", "attempt"),
+      /ZOHO_MAIL_API_BASE_URL/
+    );
+    assert.equal(fetchCalled, false);
   } finally {
     globalThis.fetch = previousFetch;
   }
