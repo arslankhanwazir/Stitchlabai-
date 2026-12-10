@@ -278,3 +278,32 @@ test("HTML diagnostic summary redacts configured secrets and returns only a shor
     globalThis.fetch = previousFetch;
   }
 });
+
+
+test("real refresh is blocked when the durable ten-minute D1 budget is exhausted", async () => {
+  const previousFetch = globalThis.fetch;
+  let called = false;
+  const db = {
+    prepare() {
+      return {
+        bind() {
+          return {
+            async run() { return { meta: { changes: 0 } }; }
+          };
+        }
+      };
+    }
+  };
+  globalThis.fetch = async () => { called = true; throw new Error("Zoho request must be blocked"); };
+  try {
+    const response = await onRequestPost({
+      request: await request({ mode: "real", confirm: "SEND_ONE_REFRESH" }),
+      env: { ...adminEnv, PRO_ACCESS_DB: db }
+    });
+    assert.equal(response.status, 429);
+    assert.equal((await response.json()).error, "three_refreshes_per_ten_minutes_limit");
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
