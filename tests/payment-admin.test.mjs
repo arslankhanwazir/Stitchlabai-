@@ -162,6 +162,35 @@ test("Zoho OAuth failures expose the provider error code without exposing creden
   }
 });
 
+test("Zoho HTML OAuth failures expose only a sanitized diagnostic", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(
+    "<html><head><title>Access denied</title></head><body>Request blocked. refresh_token=1000.secretvalue</body></html>",
+    { status: 400, headers: { "Content-Type": "text/html;charset=UTF-8", "Server": "edge-test" } }
+  );
+  try {
+    await assert.rejects(
+      () => sendProAccessEmail({
+        ZOHO_ACCOUNTS_BASE_URL: "https://accounts.zoho.com",
+        ZOHO_MAIL_API_BASE_URL: "https://mail.zoho.com",
+        PAYMENT_FROM_EMAIL: "arslan@stitchlabai.space",
+        ZOHO_CLIENT_ID: "client",
+        ZOHO_CLIENT_SECRET: "secret",
+        ZOHO_REFRESH_TOKEN: "refresh"
+      }, { customer_name: "Buyer", customer_email: "buyer@example.com" }, "SLP-test", "attempt"),
+      error => {
+        assert.match(error.message, /Access denied/);
+        assert.match(error.message, /Request blocked/);
+        assert.match(error.message, /server: edge-test/);
+        assert.doesNotMatch(error.message, /1000\\.secretvalue/);
+        return true;
+      }
+    );
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("Zoho delivery fails closed if sender mailbox is missing", async () => {
   const previousFetch = globalThis.fetch;
   let fetchCalled = false;
