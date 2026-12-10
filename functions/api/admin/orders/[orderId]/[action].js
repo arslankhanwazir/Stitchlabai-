@@ -6,7 +6,7 @@ import {
   isSameOrigin,
   jsonResponse
 } from "../../../../_shared/payment-admin.js";
-import { sendAuditActivationEmail, sendProAccessEmail } from "../../../../_shared/payment-email.js";
+import { sendAuditActivationEmail, sendProAccessEmail, sendProActivationEmail } from "../../../../_shared/payment-email.js";
 
 function makeAccessCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -92,7 +92,7 @@ export async function onRequestPost({ request, env, params }) {
 
   const orderId = String(params.orderId || "");
   const action = String(params.action || "");
-  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["approve", "reject", "resend", "service-link"].includes(action)) {
+  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["approve", "reject", "resend", "service-link", "activation-email"].includes(action)) {
     return jsonResponse({ ok: false, error: "invalid_action" }, 400);
   }
 
@@ -103,6 +103,35 @@ export async function onRequestPost({ request, env, params }) {
     if (!order) return jsonResponse({ ok: false, error: "not_found" }, 404);
 
     const now = Math.floor(Date.now() / 1000);
+
+    if (action === "activation-email") {
+      if (order.status !== "approved" || order.plan_key !== "pro_studio_pass" || !order.pro_code_id) {
+        return jsonResponse({ ok: false, error: "activation_email_not_available" }, 409);
+      }
+      const details = await env.PRO_ACCESS_DB.prepare(
+        "SELECT o.id, o.customer_name, o.customer_email, c.redeemed_at AS activated_at, " +
+        "c.entitlement_expires_at AS expires_at FROM payment_orders o " +
+        "JOIN pro_access_codes c ON c.id = o.pro_code_id " +
+        "WHERE o.id = ? AND c.redeemed_at IS NOT NULL AND c.entitlement_expires_at IS NOT NULL LIMIT 1"
+      ).bind(orderId).first();
+      if (!details) return jsonResponse({ ok: false, error: "plan_not_activated_yet" }, 409);
+      await env.PRO_ACCESS_DB.prepare(
+        "UPDATE payment_orders SET activation_email_status = 'sending', activation_email_error = NULL, updated_at = ? WHERE id = ?"
+      ).bind(now, orderId).run();
+      try {
+        await sendProActivationEmail(env, details);
+        await env.PRO_ACCESS_DB.prepare(
+          "UPDATE payment_orders SET activation_email_status = 'sent', activation_email_sent_at = ?, activation_email_error = NULL, updated_at = ? WHERE id = ?"
+        ).bind(now, now, orderId).run();
+        return jsonResponse({ ok: true, emailSent: true, message: "Pro activation confirmation email sent again." });
+      } catch (error) {
+        const message = String(error && error.message ? error.message : "Activation email failed").slice(0, 240);
+        await env.PRO_ACCESS_DB.prepare(
+          "UPDATE payment_orders SET activation_email_status = 'failed', activation_email_error = ?, updated_at = ? WHERE id = ?"
+        ).bind(message, now, orderId).run();
+        return jsonResponse({ ok: false, emailSent: false, error: "activation_email_failed", message }, 502);
+      }
+    }
 
     if (action === "service-link") {
       if (order.status !== "approved" || order.plan_key !== "architect_audit") {
