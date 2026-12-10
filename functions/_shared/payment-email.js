@@ -19,6 +19,30 @@ function httpsBaseUrl(value, label) {
   return url.toString().replace(/\/+$/, "");
 }
 
+function safeErrorText(value) {
+  return String(value || "")
+    .replace(/1000\\.[A-Za-z0-9._-]{12,}/g, "[redacted Zoho credential]")
+    .replace(/(client_id|client_secret|refresh_token|authorization_code|code)=([^&\\s"'<>]+)/gi, "$1=[redacted]")
+    .replace(/\\s+/g, " ")
+    .trim()
+    .slice(0, 260);
+}
+
+function htmlErrorSummary(raw) {
+  const title = (String(raw).match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "";
+  const visible = String(raw)
+    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+  return safeErrorText([title, visible].filter(Boolean).join(" — "));
+}
+
 async function readJson(response, provider) {
   let raw = "";
   try { raw = await response.text(); } catch {}
@@ -31,10 +55,26 @@ async function readJson(response, provider) {
       (result.status && result.status.description) ||
       (result.data && (result.data.moreInfo || result.data.message));
     const contentType = response.headers.get("content-type") || "unknown content type";
-    const diagnostic = description
-      ? String(description)
-      : "Zoho returned no structured error details (content-type: " + contentType + ").";
-    throw new Error(provider + " returned HTTP " + response.status + ": " + diagnostic.slice(0, 180));
+    const endpoint = (() => {
+      try {
+        const url = new URL(response.url);
+        return url.origin + url.pathname;
+      } catch { return "unknown endpoint"; }
+    })();
+    const detail = description
+      ? safeErrorText(description)
+      : contentType.toLowerCase().includes("text/html")
+        ? htmlErrorSummary(raw) || "HTML error response contained no readable diagnostic."
+        : "Response contained no structured error details.";
+    const server = response.headers.get("server");
+    const ray = response.headers.get("cf-ray");
+    const metadata = [
+      "content-type: " + contentType,
+      "endpoint: " + endpoint,
+      server ? "server: " + safeErrorText(server) : "",
+      ray ? "request-id: " + safeErrorText(ray) : ""
+    ].filter(Boolean).join("; ");
+    throw new Error(provider + " returned HTTP " + response.status + ": " + detail + " (" + metadata + ")");
   }
   return result;
 }
