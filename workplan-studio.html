@@ -1236,7 +1236,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
     async function runSemanticReview() {
       const button = document.getElementById('btn-run-semantic-review');
       const status = document.getElementById('semantic-status');
-      const requirements = flattenRequirements(currentMilestones());
+      const requirements = [];
+      state.milestones.forEach(milestone => (milestone.tasks || []).forEach(task => {
+        if (task && task.trim()) requirements.push({ id: 'REQ-' + String(requirements.length + 1).padStart(3, '0'), milestone: milestone.title, requirement: task.trim() });
+      }));
       if (requirements.length < 2) {
         status.textContent = 'Add at least two requirements before running semantic comparison.';
         return;
@@ -1275,7 +1278,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
           }
         }
         semanticDuplicates.sort((a, b) => b.score - a.score);
-        renderReview();
+        if (window.WorkplanStudioReview && typeof window.WorkplanStudioReview.render === 'function') window.WorkplanStudioReview.render();
         status.textContent = 'Semantic comparison complete: ' + semanticDuplicates.length + ' possible overlaps. Review each pair; nothing was merged automatically.';
       } catch (error) {
         status.textContent = 'Semantic comparison could not load or run. Check the connection and retry. ' + (error && error.message ? error.message : '');
@@ -1965,7 +1968,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){if(typeof showToast==='function')showToast('Workplan review copied');}).catch(function(){fallbackCopy(text);});
       else fallbackCopy(text);
     }
-    window.WorkplanStudioReview={analyse:analyse,csv:csv,markdown:markdown};
+    window.WorkplanStudioReview={analyse:analyse,csv:csv,markdown:markdown,render:renderReview};
     document.addEventListener('DOMContentLoaded',function(){
       var run=document.getElementById('btn-run-review'),exportButton=document.getElementById('btn-export-traceability'),copyButton=document.getElementById('btn-copy-review');
       if(run)run.addEventListener('click',function(){
