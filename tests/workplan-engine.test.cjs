@@ -8,3 +8,20 @@ test("PDF coordinate reconstruction",()=>{const s=E.reconstructPdfLines([{str:"M
 test("EARS type classification",()=>{assert.equal(E.classifyRequirement("When a customer submits the form, validate the email"),"event-driven");assert.equal(E.classifyRequirement("While the device is offline, queue the update"),"state-driven");assert.equal(E.classifyRequirement("Where biometric login is enabled, allow fingerprint sign-in"),"optional-feature");assert.equal(E.classifyRequirement("If the OTP is invalid, reject the attempt"),"unwanted-behaviour");});
 test("requirement-specific acceptance and verification",()=>{const a=E.buildAcceptanceDraft("When a user submits a valid login form, authenticate the user"),b=E.buildAcceptanceDraft("Upload a PDF workplan and extract milestone headings");assert.match(a.criteria,/WHEN a user submits a valid login form/i);assert.match(a.criteria,/authenticate the user/i);assert.match(b.criteria,/THE SYSTEM SHALL upload a PDF/i);assert.notEqual(a.criteria,b.criteria);assert.match(b.verification,/unsupported/i);});
 test("fuzzy sign-in/login duplicate",()=>{const r=E.findPotentialDuplicates([{id:"1",requirement:"Allow users to sign in securely"},{id:"2",requirement:"Allow users to login securely"},{id:"3",requirement:"Display order history"}]);assert.equal(r.length,1);assert.equal(r[0].first.id,"1");assert.equal(r[0].duplicate.id,"2");assert.ok(r[0].score>=.76);});
+
+test("preserves the requirement's implementation verb in acceptance drafts",()=>{
+ const build=E.buildAcceptanceDraft("Build a biometric login screen");
+ const create=E.buildAcceptanceDraft("Create a payment confirmation flow");
+ assert.match(build.criteria,/THE SYSTEM SHALL build a biometric login screen/i);
+ assert.match(create.criteria,/THE SYSTEM SHALL create a payment confirmation flow/i);
+});
+test("keeps slightly offset text fragments on the same visual PDF row",()=>{
+ const s=E.reconstructPdfLines([
+  {str:"Milestone",transform:[1,0,0,10,10,700],width:45},
+  {str:"Feature",transform:[1,0,0,10,180,699],width:35},
+  {str:"1",transform:[1,0,0,10,10,680],width:5},
+  {str:"Login",transform:[1,0,0,10,180,681],width:25}
+ ]);
+ assert.match(s,/Milestone\s+\|\s+Feature/);
+ assert.match(s,/1\s+\|\s+Login/);
+});
