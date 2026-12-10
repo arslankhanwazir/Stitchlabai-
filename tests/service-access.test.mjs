@@ -44,7 +44,7 @@ test("Architect + Audit activation consumes a one-time magic link and sets an Ht
   assert.equal(db.calls.length, 1);
   assert.match(db.calls[0].sql, /service_access_token_used_at IS NULL/);
   assert.match(db.calls[0].sql, /plan_key = 'architect_audit'/);
-  assert.equal(db.calls[0].params[2] - db.calls[0].params[0], 365 * 86400);
+  assert.equal(db.calls[0].params[2] - db.calls[0].params[0], 10 * 365 * 86400);
 });
 
 test("Architect + Audit activation rejects foreign origins and malformed links", async () => {
