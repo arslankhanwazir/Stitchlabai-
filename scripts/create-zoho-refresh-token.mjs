@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { request as httpsRequest } from "node:https";
+import { randomBytes } from "node:crypto";
 
+const REDIRECT_URI = "https://stitchlabai.space/payments-admin.html";
+const SCOPES = "ZohoMail.accounts.READ,ZohoMail.messages.CREATE";
 const DATA_CENTERS = {
   "zoho.com": "https://accounts.zoho.com",
   "zoho.eu": "https://accounts.zoho.eu",
@@ -58,10 +61,7 @@ function queryDnsOverHttps(domain, resolver) {
       servername: resolver.host,
       method: "GET",
       path: "/dns-query?" + query.toString(),
-      headers: {
-        Host: resolver.host,
-        Accept: "application/dns-json"
-      }
+      headers: { Host: resolver.host, Accept: "application/dns-json" }
     };
     const request = httpsRequest(options, response => {
       let body = "";
@@ -94,22 +94,17 @@ function queryDnsOverHttps(domain, resolver) {
 }
 
 async function lookupMxWithoutLocalDns(domain) {
-  // Pin the public resolver IPs and set TLS SNI/Host explicitly so a broken
-  // local DNS resolver cannot prevent this helper from finding the Zoho region.
   const resolvers = [
     { ip: "1.1.1.1", host: "cloudflare-dns.com" },
     { ip: "8.8.8.8", host: "dns.google" }
   ];
   let lastError;
   for (const resolver of resolvers) {
-    try {
-      return await queryDnsOverHttps(domain, resolver);
-    } catch (error) {
-      lastError = error;
-    }
+    try { return await queryDnsOverHttps(domain, resolver); }
+    catch (error) { lastError = error; }
   }
   throw new Error(
-    "Could not reach public DNS-over-HTTPS resolvers directly. Check outbound HTTPS connectivity. " +
+    "Could not reach public DNS-over-HTTPS resolvers. Check outbound HTTPS connectivity. " +
     (lastError && lastError.message ? lastError.message : "")
   );
 }
@@ -126,28 +121,26 @@ function regionFromMx(records) {
   }
   if (regions.size !== 1) {
     throw new Error(regions.size
-      ? "The domain has conflicting Zoho MX regions. Check Zoho Admin Console before continuing."
+      ? "The domain has conflicting Zoho MX regions. Check the existing Zoho mail configuration."
       : "No supported Zoho MX record was found for this mailbox domain.");
   }
   return [...regions][0];
 }
 
 async function main() {
-  console.log("StitchLab AI — Zoho refresh-token helper");
-  console.log("Inputs are hidden where they are credentials. Nothing is saved to disk.\n");
+  console.log("StitchLab AI — Zoho Mail authorization helper");
+  console.log("Uses the Zoho Mail server-based OAuth flow. Credentials are hidden and nothing is saved to disk.\n");
 
   const email = await prompt("Existing Zoho sender mailbox (e.g. arslan@stitchlabai.space): ");
   const domain = email.split("@")[1]?.toLowerCase();
   if (!domain || !/^[a-z0-9.-]+$/.test(domain)) throw new Error("Enter a valid email address.");
 
-  // Use pinned-IP DNS-over-HTTPS so this still works when the PC/router
-  // refuses ordinary DNS queries (ECONNREFUSED).
+  console.log("Detecting Zoho region from the existing public MX records…");
   const dns = await lookupMxWithoutLocalDns(domain);
-
   const mx = (Array.isArray(dns.Answer) ? dns.Answer : [])
     .filter(answer => Number(answer.type) === 15)
     .map(answer => {
-      const match = String(answer.data || "").trim().match(/^\\d+\\s+([a-z0-9.-]+)\\.?$/i);
+      const match = String(answer.data || "").trim().match(/^\d+\s+([a-z0-9.-]+)\.?$/i);
       return match ? { exchange: match[1] } : null;
     })
     .filter(Boolean);
@@ -155,34 +148,78 @@ async function main() {
   const accountsBase = DATA_CENTERS[region];
   console.log("Detected Zoho data center: " + region);
 
-  const clientId = await prompt("Zoho Self Client ID: ", true);
-  const clientSecret = await prompt("Zoho Self Client Secret: ", true);
-  const authorizationCode = await prompt("Fresh authorization code from Zoho API Console (expires quickly): ", true);
-  if (!clientId || !clientSecret || !authorizationCode) throw new Error("All three Zoho credentials are required.");
+  const clientId = await prompt("Zoho Server-based Client ID: ", true);
+  const clientSecret = await prompt("Zoho Server-based Client Secret: ", true);
+  if (!clientId || !clientSecret) throw new Error("Client ID and Client Secret are required.");
+
+  const state = randomBytes(32).toString("base64url");
+  const authUrl = new URL(accountsBase + "/oauth/v2/auth");
+  authUrl.searchParams.set("scope", SCOPES);
+  authUrl.searchParams.set("client_id", clientId);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("access_type", "offline");
+  authUrl.searchParams.set("prompt", "consent");
+  authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
+  authUrl.searchParams.set("state", state);
+
+  console.log("\nSTEP 1 — Open this authorization link in Chrome:");
+  console.log(authUrl.toString());
+  console.log("\nSTEP 2 — Sign in to Zoho if prompted and click Accept.");
+  console.log("Zoho will redirect to the StitchLab payment dashboard. The redirect page must be deployed first.");
+  console.log("\nSTEP 3 — Copy the FULL URL from the browser address bar after the redirect.");
+  const callbackUrl = await prompt("Paste the full redirected URL here (input hidden): ", true);
+
+  let callback;
+  try { callback = new URL(callbackUrl); }
+  catch { throw new Error("The pasted value is not a valid redirected URL."); }
+  if (callback.origin + callback.pathname !== REDIRECT_URI) {
+    throw new Error("Redirect URL does not match the registered StitchLab callback URL.");
+  }
+  if (callback.searchParams.get("state") !== state) {
+    throw new Error("OAuth state did not match. Restart authorization; do not reuse this URL.");
+  }
+  if (callback.searchParams.get("error")) {
+    throw new Error("Zoho authorization failed: " + callback.searchParams.get("error"));
+  }
+  const code = callback.searchParams.get("code");
+  if (!code) throw new Error("Zoho did not return an authorization code.");
+  const responseAccounts = callback.searchParams.get("accounts-server");
+  if (responseAccounts) {
+    const returned = new URL(responseAccounts);
+    if (returned.origin !== accountsBase) {
+      throw new Error("Zoho callback data center did not match the detected region.");
+    }
+  }
 
   const tokenUrl = new URL(accountsBase + "/oauth/v2/token");
+  tokenUrl.searchParams.set("code", code);
+  tokenUrl.searchParams.set("grant_type", "authorization_code");
   tokenUrl.searchParams.set("client_id", clientId);
   tokenUrl.searchParams.set("client_secret", clientSecret);
-  tokenUrl.searchParams.set("grant_type", "authorization_code");
-  tokenUrl.searchParams.set("code", authorizationCode);
+  tokenUrl.searchParams.set("redirect_uri", REDIRECT_URI);
+  tokenUrl.searchParams.set("scope", SCOPES);
 
-  const response = await fetch(tokenUrl, { method: "POST", headers: { Accept: "application/json" } });
+  const tokenResponse = await fetch(tokenUrl, {
+    method: "POST",
+    headers: { Accept: "application/json" }
+  });
   let result = {};
-  try { result = await response.json(); } catch {}
-  if (!response.ok || !result.refresh_token) {
+  try { result = await tokenResponse.json(); } catch {}
+  if (!tokenResponse.ok || !result.refresh_token) {
     const reason = result.error || result.error_description || "Zoho did not return a refresh token.";
-    throw new Error("Token exchange failed: " + String(reason).slice(0, 180));
+    throw new Error("Token exchange failed: " + String(reason).slice(0, 180) + ". The code expires quickly; restart the authorization flow.");
   }
 
   console.log("\nZoho authorization succeeded.");
   console.log("Zoho Accounts endpoint: " + accountsBase);
+  console.log("Granted scopes: " + String(result.scope || SCOPES));
   console.log("\nCopy this value directly into Cloudflare Production secret ZOHO_REFRESH_TOKEN:");
   console.log(result.refresh_token);
-  console.log("\nAlso save the Client ID and Client Secret as their matching Cloudflare secrets.");
-  console.log("Do not paste any of these values into chat, GitHub, or source code.");
+  console.log("\nAlso save Client ID and Client Secret as their matching Cloudflare Production secrets.");
+  console.log("Do not paste credentials into chat, GitHub, or source code.");
 }
 
 main().catch(error => {
-  console.error("\n" + (error && error.message ? error.message : "Zoho token setup failed."));
+  console.error("\n" + (error && error.message ? error.message : "Zoho authorization failed."));
   process.exitCode = 1;
 });
