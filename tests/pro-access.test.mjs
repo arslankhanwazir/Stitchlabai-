@@ -152,6 +152,15 @@ test("refuses a non-Pro plan code at redemption and session validation", async (
   assert.equal(await access.redeemProCode(env, wrongPlanHash, now), null);
   assert.equal(await access.findActiveEntitlement(env, "audit-code", now), null);
 });
+test("supports a valid signed session when prepaid renewal balances are stacked", async () => {
+  const now = 1_800_000_000;
+  const expires = now + 4 * 365 * 86400;
+  const token = await access.signSession({ PRO_TOKEN_SECRET: SECRET }, "long-term-code", expires, now);
+  const claims = await access.verifySession({ PRO_TOKEN_SECRET: SECRET }, token, now + 1);
+  assert.equal(claims.cid, "long-term-code");
+  assert.equal(claims.exp, expires);
+});
+
 test("rejects expired, tampered, malformed and differently signed sessions", async () => {
   const now = 1_800_000_000, env = { PRO_TOKEN_SECRET: SECRET }, token = await access.signSession(env, "code-1", now + 30 * 86400, now);
   const parts = token.split(".");
