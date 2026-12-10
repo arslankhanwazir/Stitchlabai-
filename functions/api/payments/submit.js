@@ -37,18 +37,24 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse({ ok: false, error: "invalid_fields", message: "Enter your name, valid email, payment reference and payment method." }, 400);
     }
 
-    const planKey = /architect\s*\+\s*(vibe-code\s+)?audit/i.test(planLabel) || /\$299|83,000/i.test(planLabel)
-      ? "architect_audit"
-      : /pro studio pass/i.test(planLabel)
-        ? "pro_studio_pass"
-        : null;
-    if (!planKey) return jsonResponse({ ok: false, error: "invalid_plan" }, 400);
+    const plans = {
+      "Pro Studio Pass ($20 / PKR 5,600 mo)": {
+        key: "pro_studio_pass",
+        label: "Pro Studio Pass ($20 / PKR 5,600 mo)"
+      },
+      "Architect + Vibe-Code Audit ($299 / PKR 83,000)": {
+        key: "architect_audit",
+        label: "Architect + Vibe-Code Audit ($299 / PKR 83,000)"
+      }
+    };
+    const selectedPlan = plans[planLabel];
+    if (!selectedPlan) return jsonResponse({ ok: false, error: "invalid_plan" }, 400);
 
-    const paymentMethod = /Pakistan|JazzCash|U-Paisa/i.test(paymentRegion)
-      ? "jazzcash_upaisa"
-      : /International|Payoneer/i.test(paymentRegion)
-        ? "payoneer"
-        : null;
+    const paymentMethods = {
+      "Pakistan (JazzCash / U-Paisa 03358074323)": "jazzcash_upaisa",
+      "International (Payoneer USD Link)": "payoneer"
+    };
+    const paymentMethod = paymentMethods[paymentRegion];
     if (!paymentMethod) return jsonResponse({ ok: false, error: "invalid_payment_method" }, 400);
 
     const id = crypto.randomUUID();
@@ -57,7 +63,7 @@ export async function onRequestPost({ request, env }) {
       env.PRO_ACCESS_DB.prepare(
         "INSERT INTO payment_orders (id, customer_name, customer_email, customer_whatsapp, plan_key, plan_label, payment_method, transaction_ref, status, delivery_status, created_at, updated_at) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'not_issued', ?, ?)"
-      ).bind(id, name, email, whatsapp || null, planKey, planLabel, paymentMethod, transactionRef, now, now),
+      ).bind(id, name, email, whatsapp || null, selectedPlan.key, selectedPlan.label, paymentMethod, transactionRef, now, now),
       env.PRO_ACCESS_DB.prepare(
         "INSERT INTO payment_order_events (id, order_id, event_type, created_at) VALUES (?, ?, 'payment_submitted', ?)"
       ).bind(crypto.randomUUID(), id, now)
