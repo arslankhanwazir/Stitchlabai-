@@ -983,7 +983,7 @@
           <input id="cust-ref" name="transaction_ref" class="neu-input" type="text" required placeholder="e.g., TID-948271 or Payoneer email used" />
         </div>
 
-        <p style="font-size:12px;line-height:1.55;color:var(--mut);">Your request is recorded for review. A Pro code is generated and emailed only after we confirm the payment in our payment account.</p>
+        <p id="payment-submit-note" style="font-size:12px;line-height:1.55;color:var(--mut);">Your request is recorded for review. A Pro code is generated and emailed only after we confirm the payment in our payment account.</p>
         <button type="submit" class="btn" style="width:100%;">Submit Payment Proof for Review</button>
       </form>
 
@@ -1460,6 +1460,9 @@ Milestone 4: Accessibility & Fastlane CI/CD
     function openModal(planName, activePayTab = 'pk', tierKey = 'pro') {
       document.getElementById('modal-plan-title').textContent = planName;
       document.getElementById('form-plan-input').value = planName;
+      document.getElementById('payment-submit-note').textContent = tierKey === 'audit'
+        ? 'Your request is recorded for review. After payment verification, we will contact you to arrange your Architect + Audit project.'
+        : 'Your request is recorded for review. A one-time Pro code is generated and emailed only after we confirm payment.';
       const pLink = PAYONEER_LINKS[tierKey] || PAYONEER_LINKS.pro;
       const anchor = document.getElementById('payoneer-direct-link');
       anchor.href = pLink.url;
@@ -1924,7 +1927,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
             console.warn('Payment notification email could not be sent; order remains in the private dashboard.', notificationError);
           }
 
-          showToast('Request recorded: ' + order.reference + '. Code is emailed after payment approval.');
+          const isAuditOrder = /architect\s*\+/i.test(data.plan || '');
+          showToast(isAuditOrder
+            ? 'Request recorded: ' + order.reference + '. We will contact you after payment verification.'
+            : 'Request recorded: ' + order.reference + '. Pro code is emailed after payment approval.');
           if (!notificationSent) console.warn('Web3Forms notification was unavailable. Review the order in the private dashboard.');
           modal.classList.remove('open');
           form.reset();
