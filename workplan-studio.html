@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>PDF Workplan to Claude Code &amp; Codex Specs | StitchLab AI</title>
   <meta name="description" content="Convert PDF app workplans into Claude Code and Codex specs, EARS criteria, QA checks and traceable requirements—all in your browser." />
   <meta name="theme-color" content="#e8edf4" />
@@ -365,6 +366,25 @@
       background: rgba(34, 181, 115, .08);
     }
 
+    .account-plan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+    .account-plan-card{padding:18px 20px;border:1px solid rgba(47,111,224,.16);border-radius:16px;background:var(--bg);box-shadow:5px 5px 10px var(--sh1),-5px -5px 10px var(--sh2)}
+    .account-plan-card[hidden]{display:none!important}
+    .account-plan-card.expired{border-color:rgba(217,119,6,.35)}
+    .account-plan-card.service{border-color:rgba(34,181,115,.28)}
+    .account-plan-card .plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .account-plan-card .plan-card-name{font-size:15px;font-weight:800;color:var(--tx)}
+    .account-plan-card .plan-card-state{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.06em;background:rgba(34,181,115,.12);color:var(--ok)}
+    .account-plan-card.expired .plan-card-state{background:rgba(217,119,6,.12);color:var(--warn)}
+    .account-plan-card p{font-size:12px;line-height:1.6;color:var(--mut);margin:10px 0}
+    .plan-card-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+    .plan-card-date{padding:10px;border-radius:10px;background:rgba(255,255,255,.42)}
+    .plan-card-date span{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+    .plan-card-date strong{display:block;margin-top:4px;font-size:12px;color:var(--tx);font-weight:700}
+    .account-plan-card .plan-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .account-plan-card .plan-card-actions a{display:inline-flex;text-decoration:none}
+    @media(max-width:600px){.account-plan-cards{grid-template-columns:1fr}.plan-card-dates{grid-template-columns:1fr 1fr}}
+
+
     .locked-card {
       padding: 22px;
       border-radius: 18px;
@@ -724,6 +744,35 @@
           <a id="btn-unlock-pro" href="#pricing" class="btn btn-sm">Unlock Pro</a>
         </div>
       </div>
+
+      <section class="account-plan-cards" id="account-plan-cards" aria-label="Your active plans" hidden>
+        <article class="account-plan-card" id="pro-plan-card" hidden>
+          <div class="plan-card-top">
+            <span class="plan-card-name">Pro Studio Pass</span>
+            <span class="plan-card-state" id="pro-plan-state">ACTIVE</span>
+          </div>
+          <p id="pro-plan-summary">Your Pro Studio subscription status.</p>
+          <div class="plan-card-dates">
+            <div class="plan-card-date"><span>Activated</span><strong id="pro-plan-activated">—</strong></div>
+            <div class="plan-card-date"><span>Expires</span><strong id="pro-plan-expires">—</strong></div>
+          </div>
+          <div class="plan-card-actions">
+            <a class="btn btn-sm" href="#pricing">Renew Pro Studio</a>
+          </div>
+        </article>
+        <article class="account-plan-card service" id="audit-plan-card" hidden>
+          <div class="plan-card-top">
+            <span class="plan-card-name">Architect + Audit</span>
+            <span class="plan-card-state" id="audit-plan-state">ACTIVE</span>
+          </div>
+          <p id="audit-plan-summary">Your Architect + Audit project is activated.</p>
+          <div class="plan-card-dates">
+            <div class="plan-card-date"><span>Activated</span><strong id="audit-plan-activated">—</strong></div>
+            <div class="plan-card-date"><span>Project status</span><strong id="audit-project-status">—</strong></div>
+          </div>
+          <p id="audit-order-reference" style="margin-bottom:0;"></p>
+        </article>
+      </section>
 
       <div id="output-list" class="stack" style="gap:18px;"></div>
     </div>
