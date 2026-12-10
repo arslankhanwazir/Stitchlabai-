@@ -165,7 +165,7 @@ async function main() {
   console.log("\nSTEP 1 — Open this authorization link in Chrome:");
   console.log(authUrl.toString());
   console.log("\nSTEP 2 — Sign in to Zoho if prompted and click Accept.");
-  console.log("Zoho will redirect to the StitchLab payment dashboard. The redirect page must be deployed first.");
+  console.log("Zoho will redirect to the live StitchLab homepage. The authorization code and state will appear in that page's address bar.");
   console.log("\nSTEP 3 — Copy the FULL URL from the browser address bar after the redirect.");
   const callbackUrl = await prompt("Paste the full redirected URL here (input hidden): ", true);
 
