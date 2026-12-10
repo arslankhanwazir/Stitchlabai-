@@ -124,15 +124,15 @@ test("control mode uses fake credentials and sends a descriptive User-Agent", as
     const response = await onRequestPost({ request: await request({ mode: "control" }), env: adminEnv });
     const result = await response.json();
     assert.equal(response.status, 200);
-    assert.equal(result.probe.outcome.classification, "json_oauth_error");
-    assert.equal(result.probe.request.credentialSource, "fake_control_values");
+    assert.equal(result.outcome.classification, "json_oauth_error");
+    assert.equal(result.request.credentialSource, "fake_control_values");
     assert.match(captured.options.headers["User-Agent"], /StitchLabAI-MailDiagnostic/);
     const body = new URLSearchParams(captured.options.body);
     assert.notEqual(body.get("client_id"), credentials.ZOHO_CLIENT_ID);
     assert.notEqual(body.get("client_secret"), credentials.ZOHO_CLIENT_SECRET);
     assert.notEqual(body.get("refresh_token"), credentials.ZOHO_REFRESH_TOKEN);
     assert.equal(body.get("grant_type"), "refresh_token");
-    assert.equal(result.probe.response.headers["x-zoho-request-id"], "request-123");
+    assert.equal(result.response.headers["x-zoho-request-id"], "request-123");
   } finally {
     globalThis.fetch = previousFetch;
   }
@@ -163,8 +163,8 @@ test("real mode requires explicit confirmation, is D1 rate-limited, and never re
     });
     const result = await response.json();
     assert.equal(response.status, 200);
-    assert.equal(result.probe.outcome.classification, "token_issued");
-    assert.equal(result.probe.outcome.tokensMintedByThisCall, 1);
+    assert.equal(result.outcome.classification, "token_issued");
+    assert.equal(result.outcome.tokensMintedByThisCall, 1);
     assert.equal(result.baselineComparisonAllowed, true);
     assert.match(captured.options.headers["User-Agent"], /StitchLabAI-MailDiagnostic/);
     assert.equal(JSON.stringify(result).includes("ACCESS_TOKEN_SENTINEL_DO_NOT_RETURN"), false);
@@ -269,8 +269,8 @@ test("HTML diagnostic summary redacts configured secrets and returns only a shor
     });
     const result = await response.json();
     const serialized = JSON.stringify(result);
-    assert.equal(result.probe.outcome.classification, "html_error_page");
-    assert.equal(result.probe.response.htmlTitle, "Bad request");
+    assert.equal(result.outcome.classification, "html_error_page");
+    assert.equal(result.response.htmlTitle, "Bad request");
     assert.equal(serialized.includes(credentials.ZOHO_CLIENT_SECRET), false);
     assert.equal(serialized.includes(credentials.ZOHO_REFRESH_TOKEN), false);
     assert.equal(serialized.includes("secret-script-content"), false);
