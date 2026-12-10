@@ -1255,12 +1255,14 @@ Milestone 4: Accessibility & Fastlane CI/CD
           if (typeof page.cleanup === 'function') page.cleanup();
         }
         scannedPdfPages = scannedPdfPages.filter(number => !batch.includes(number));
+        invalidateSemanticReview('OCR changed the extracted workplan. Review findings are being refreshed.');
         state.workplanText = lastPdfPageTexts.filter(Boolean).join('\n\n').trim();
         document.getElementById('workplan-text').value = state.workplanText;
         status.textContent = scannedPdfPages.length
           ? 'Recognized ' + batch.length + ' scanned pages. ' + scannedPdfPages.length + ' remain; run OCR again.'
           : 'OCR complete. All detected scanned pages were processed in this browser.';
         render();
+        refreshWorkplanReview();
         showToast('Scanned PDF text extracted locally');
       } catch (error) {
         status.textContent = error && error.message ? error.message : 'OCR could not complete. You can still paste extracted text.';
@@ -1360,6 +1362,18 @@ Milestone 4: Accessibility & Fastlane CI/CD
     let tesseractLoadPromise = null;
     let semanticPipelinePromise = null;
     let semanticDuplicates = [];
+
+    function invalidateSemanticReview(message) {
+      semanticDuplicates = [];
+      const status = document.getElementById('semantic-status');
+      if (status) status.textContent = message || 'Workplan changed. Run semantic comparison again to refresh possible overlaps.';
+    }
+
+    function refreshWorkplanReview() {
+      if (window.WorkplanStudioReview && typeof window.WorkplanStudioReview.render === 'function') {
+        window.WorkplanStudioReview.render();
+      }
+    }
 
     function parseWorkplan(text) {
       return window.WorkplanEngine.parseWorkplan(text || '');
@@ -1682,12 +1696,14 @@ Milestone 4: Accessibility & Fastlane CI/CD
       document.querySelectorAll('.tpl-card').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = TEMPLATES[btn.dataset.tpl];
+          invalidateSemanticReview('Template changed. Review findings are being refreshed.');
           state.projectName = t.name;
           state.workplanText = t.text;
           document.getElementById('project-name').value = t.name;
           document.getElementById('workplan-text').value = t.text;
           showToast(`Loaded ${t.name}`);
           render();
+          refreshWorkplanReview();
         });
       });
 
@@ -1701,7 +1717,12 @@ Milestone 4: Accessibility & Fastlane CI/CD
 
       document.getElementById('agent-select').addEventListener('change', e => { state.agent = e.target.value; render(); });
       document.getElementById('project-name').addEventListener('input', e => { state.projectName = e.target.value; render(); });
-      document.getElementById('workplan-text').addEventListener('input', e => { state.workplanText = e.target.value; render(); });
+      document.getElementById('workplan-text').addEventListener('input', e => {
+        state.workplanText = e.target.value;
+        invalidateSemanticReview();
+        render();
+        refreshWorkplanReview();
+      });
       document.getElementById('opt-ears').addEventListener('change', e => { state.ears = e.target.checked; render(); });
       document.getElementById('opt-security').addEventListener('change', e => { state.security = e.target.checked; render(); });
       document.getElementById('opt-nongoals').addEventListener('change', e => { state.nongoals = e.target.checked; render(); });
@@ -1713,9 +1734,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
         lastPdfPageTexts = [];
         scannedPdfPages = [];
         document.getElementById('ocr-panel').style.display = 'none';
-        semanticDuplicates = [];
+        invalidateSemanticReview('Workplan cleared. Add a new workplan to run the review.');
         document.getElementById('workplan-text').value = '';
         render();
+        refreshWorkplanReview();
       });
 
       document.getElementById('pdf-input').addEventListener('change', async e => {
@@ -1754,6 +1776,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
             const ocrPanel = document.getElementById('ocr-panel');
             ocrPanel.style.display = scannedPdfPages.length ? 'flex' : 'none';
             document.getElementById('ocr-status').textContent = scannedPdfPages.length + ' scanned page(s) detected. OCR processes up to 20 pages per run.';
+            invalidateSemanticReview('PDF changed. Review findings are being refreshed.');
             state.workplanText = extracted.trim();
             document.getElementById('workplan-text').value = state.workplanText;
             if (!state.workplanText) {
@@ -1763,6 +1786,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
               showToast('Loaded ' + file.name);
             }
             render();
+            refreshWorkplanReview();
           } catch (err) {
             status.textContent = err && err.message ? err.message : 'Could not parse this PDF. Try a text-based PDF or paste the extracted text.';
           } finally {
@@ -1776,10 +1800,12 @@ Milestone 4: Accessibility & Fastlane CI/CD
           scannedPdfPages = [];
           document.getElementById('ocr-panel').style.display = 'none';
           try {
+            invalidateSemanticReview('Text file changed. Review findings are being refreshed.');
             state.workplanText = (await file.text()).trim();
             document.getElementById('workplan-text').value = state.workplanText;
             status.textContent = 'Loaded ' + file.name + ' locally in your browser.';
             render();
+            refreshWorkplanReview();
           } catch (err) {
             status.textContent = 'Could not read this file. Paste the workplan text instead.';
           }
@@ -1872,6 +1898,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       });
 
       render();
+      refreshWorkplanReview();
       restoreProSession();
     });
   </script>
