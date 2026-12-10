@@ -49,12 +49,22 @@ test("stored access codes are encrypted and can be decrypted only with the confi
 });
 
 
-test("Zoho Mail delivery refreshes OAuth, resolves the configured mailbox and sends escaped HTML", async () => {
+test("Zoho Mail delivery detects its region from MX, refreshes OAuth and sends escaped HTML", async () => {
   const previousFetch = globalThis.fetch;
   const calls = [];
-  globalThis.fetch = async (url, options) => {
+  globalThis.fetch = async (url, options = {}) => {
     const parsed = new URL(String(url));
     calls.push({ url: parsed, options });
+    if (parsed.hostname === "cloudflare-dns.com") {
+      return new Response(JSON.stringify({
+        Status: 0,
+        Answer: [
+          { type: 15, data: "10 mx.zoho.in." },
+          { type: 15, data: "20 mx2.zoho.in." },
+          { type: 15, data: "50 mx3.zoho.in." }
+        ]
+      }), { status: 200, headers: { "Content-Type": "application/dns-json" } });
+    }
     if (parsed.pathname === "/oauth/v2/token") {
       return new Response(JSON.stringify({ access_token: "zoho_access_token" }), {
         status: 200,
@@ -83,13 +93,11 @@ test("Zoho Mail delivery refreshes OAuth, resolves the configured mailbox and se
         headers: { "Content-Type": "application/json" }
       });
     }
-    throw new Error("Unexpected Zoho API request: " + parsed.pathname);
+    throw new Error("Unexpected Zoho API request: " + parsed.href);
   };
 
   try {
     const id = await sendProAccessEmail({
-      ZOHO_ACCOUNTS_BASE_URL: "https://accounts.zoho.com",
-      ZOHO_MAIL_API_BASE_URL: "https://mail.zoho.com",
       ZOHO_CLIENT_ID: "zoho-client-id",
       ZOHO_CLIENT_SECRET: "zoho-client-secret",
       ZOHO_REFRESH_TOKEN: "zoho-refresh-token",
@@ -101,14 +109,22 @@ test("Zoho Mail delivery refreshes OAuth, resolves the configured mailbox and se
     }, "SLP-0123456789ABCDEF0123456789ABCDEF", "test-delivery-1");
 
     assert.equal(id, "zoho_message_123");
-    assert.equal(calls.length, 3);
-    assert.equal(calls[0].url.origin, "https://accounts.zoho.com");
-    assert.equal(calls[0].url.searchParams.get("grant_type"), "refresh_token");
-    assert.equal(calls[0].url.searchParams.get("client_id"), "zoho-client-id");
-    assert.equal(calls[1].url.toString(), "https://mail.zoho.com/api/accounts");
-    assert.equal(calls[1].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
+    assert.equal(calls.length, 4);
+    assert.equal(calls[0].url.hostname, "cloudflare-dns.com");
+    assert.equal(calls[0].url.searchParams.get("name"), "stitchlabai.space");
+    assert.equal(calls[1].url.origin, "https://accounts.zoho.in");
+    assert.equal(calls[1].url.pathname, "/oauth/v2/token");
+    assert.equal(calls[1].url.search, "", "OAuth credentials must not be exposed in the request URL");
+    const tokenForm = new URLSearchParams(calls[1].options.body);
+    assert.equal(tokenForm.get("grant_type"), "refresh_token");
+    assert.equal(tokenForm.get("client_id"), "zoho-client-id");
+    assert.equal(tokenForm.get("client_secret"), "zoho-client-secret");
+    assert.equal(tokenForm.get("refresh_token"), "zoho-refresh-token");
+    assert.equal(calls[2].url.toString(), "https://mail.zoho.in/api/accounts");
     assert.equal(calls[2].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
-    const message = JSON.parse(calls[2].options.body);
+    assert.equal(calls[3].url.toString(), "https://mail.zoho.in/api/accounts/2560636000000008002/messages");
+    assert.equal(calls[3].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
+    const message = JSON.parse(calls[3].options.body);
     assert.equal(message.fromAddress, "arslan@stitchlabai.space");
     assert.equal(message.toAddress, "buyer@example.com");
     assert.equal(message.mailFormat, "html");
@@ -119,7 +135,7 @@ test("Zoho Mail delivery refreshes OAuth, resolves the configured mailbox and se
   }
 });
 
-test("Zoho delivery fails closed when required credentials or sender mailbox are missing", async () => {
+test("Zoho delivery fails closed if sender mailbox is missing", async () => {
   const previousFetch = globalThis.fetch;
   let fetchCalled = false;
   globalThis.fetch = async () => {
@@ -129,9 +145,33 @@ test("Zoho delivery fails closed when required credentials or sender mailbox are
   try {
     await assert.rejects(
       () => sendProAccessEmail({}, { customer_name: "Buyer", customer_email: "buyer@example.com" }, "SLP-test", "attempt"),
-      /ZOHO_MAIL_API_BASE_URL/
+      /PAYMENT_FROM_EMAIL/
     );
     assert.equal(fetchCalled, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("Zoho region auto-detection rejects unknown or mixed MX configurations", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    Status: 0,
+    Answer: [
+      { type: 15, data: "10 mx.zoho.com." },
+      { type: 15, data: "20 mx2.zoho.in." }
+    ]
+  }), { status: 200, headers: { "Content-Type": "application/dns-json" } });
+  try {
+    await assert.rejects(
+      () => sendProAccessEmail({
+        PAYMENT_FROM_EMAIL: "arslan@stitchlabai.space",
+        ZOHO_CLIENT_ID: "client",
+        ZOHO_CLIENT_SECRET: "secret",
+        ZOHO_REFRESH_TOKEN: "refresh"
+      }, { customer_name: "Buyer", customer_email: "buyer@example.com" }, "SLP-test", "attempt"),
+      /conflicting Zoho MX regions/
+    );
   } finally {
     globalThis.fetch = previousFetch;
   }
