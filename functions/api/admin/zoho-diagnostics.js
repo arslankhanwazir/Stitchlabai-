@@ -143,6 +143,160 @@ async function recentUaSuccess(env, now) {
   return Boolean(row && Number(row.created_at) >= now - 900);
 }
 
+
+const SELF_TEST_EVENT = "internal_zoho_diag_self_test_attempt";
+
+async function selfTestBudget(env, now) {
+  if (!env.PRO_ACCESS_DB) return false;
+  const event = await env.PRO_ACCESS_DB.prepare(
+    "INSERT INTO payment_order_events (id, order_id, event_type, created_at) " +
+    "SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM payment_order_events WHERE event_type = ? AND created_at > ?) < 1"
+  ).bind(crypto.randomUUID(), SENTINEL, SELF_TEST_EVENT, now, SELF_TEST_EVENT, now - 600).run();
+  return Boolean(event.meta && event.meta.changes === 1);
+}
+
+async function readProviderJson(response) {
+  let raw = "";
+  try { raw = await response.text(); } catch {}
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch {}
+  return { data: data && typeof data === "object" ? data : {}, raw };
+}
+
+function providerError(data, secrets) {
+  const status = data && data.status && data.status.description;
+  const message = data && (data.message || data.error_description || data.error);
+  const nested = data && data.data && (data.data.message || data.data.moreInfo);
+  return safe(status || message || nested || "Zoho returned no structured error details.", secrets, 160);
+}
+
+async function runZohoMailSelfTest(env, secrets) {
+  const fromAddress = trimmed(env.PAYMENT_FROM_EMAIL);
+  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(fromAddress)) {
+    return { ok: false, stage: "configuration", error: "PAYMENT_FROM_EMAIL is missing or invalid." };
+  }
+
+  const accountsBase = trimmed(env.ZOHO_ACCOUNTS_BASE_URL);
+  const mailBase = trimmed(env.ZOHO_MAIL_API_BASE_URL);
+  const accountShape = baseShape(accountsBase, "https://accounts.zoho.com");
+  const mailShape = baseShape(mailBase, "https://mail.zoho.com");
+  if (!accountShape.validUrl || !accountShape.isHttps || accountShape.hasPath ||
+      accountShape.hasQueryOrHash || accountShape.hasEmbeddedCredentials ||
+      !mailShape.validUrl || !mailShape.isHttps || mailShape.hasPath ||
+      mailShape.hasQueryOrHash || mailShape.hasEmbeddedCredentials) {
+    return { ok: false, stage: "configuration", error: "Zoho Accounts and Mail API base URLs must be clean HTTPS base URLs." };
+  }
+
+  const credentials = {
+    client_id: trimmed(env.ZOHO_CLIENT_ID),
+    client_secret: trimmed(env.ZOHO_CLIENT_SECRET),
+    refresh_token: trimmed(env.ZOHO_REFRESH_TOKEN)
+  };
+  const built = makeZohoRefreshRequest(accountsBase, credentials, true);
+  let oauthResponse;
+  let oauthBody;
+  try {
+    oauthResponse = await fetch(built.endpoint, built.options);
+    oauthBody = await readProviderJson(oauthResponse);
+  } catch (error) {
+    return { ok: false, stage: "oauth", error: safe(error && error.message, secrets, 160) };
+  }
+  const accessToken = oauthBody.data && oauthBody.data.access_token;
+  if (!oauthResponse.ok || typeof accessToken !== "string" || !accessToken) {
+    return {
+      ok: false, stage: "oauth", httpStatus: oauthResponse.status,
+      contentType: oauthResponse.headers.get("content-type") || "",
+      error: providerError(oauthBody.data, secrets)
+    };
+  }
+
+  let accountsResponse;
+  let accountsBody;
+  try {
+    accountsResponse = await fetch(mailBase.replace(/\/+$/, "") + "/api/accounts", {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: "Zoho-oauthtoken " + accessToken
+      }
+    });
+    accountsBody = await readProviderJson(accountsResponse);
+  } catch (error) {
+    return { ok: false, stage: "account_lookup", error: safe(error && error.message, secrets, 160) };
+  }
+  const accountData = accountsBody.data;
+  if (!accountsResponse.ok ||
+      (accountData.status && Number(accountData.status.code) !== 200) ||
+      !Array.isArray(accountData.data)) {
+    return {
+      ok: false, stage: "account_lookup", httpStatus: accountsResponse.status,
+      contentType: accountsResponse.headers.get("content-type") || "",
+      error: providerError(accountData, secrets)
+    };
+  }
+
+  const account = accountData.data.find(item => {
+    if (!item || !item.accountId || item.enabled === false) return false;
+    const candidates = [
+      item.primaryEmailAddress,
+      item.mailboxAddress,
+      item.incomingUserName,
+      ...(Array.isArray(item.emailAddress) ? item.emailAddress.map(address => address && address.mailId) : [])
+    ];
+    return candidates.some(address => String(address || "").toLowerCase() === fromAddress.toLowerCase());
+  });
+  if (!account) {
+    return {
+      ok: false, stage: "account_lookup", httpStatus: accountsResponse.status,
+      error: "The configured PAYMENT_FROM_EMAIL was not found in the authorised Zoho Mail accounts."
+    };
+  }
+
+  const testMessage = {
+    fromAddress,
+    toAddress: fromAddress,
+    subject: "StitchLab AI — Zoho Mail connection test",
+    content: "<div><p>This is a test message confirming that StitchLab AI can send mail through your Zoho mailbox.</p><p>No customer order or access code was involved.</p></div>",
+    mailFormat: "html"
+  };
+  let sendResponse;
+  let sendBody;
+  try {
+    sendResponse = await fetch(
+      mailBase.replace(/\/+$/, "") + "/api/accounts/" + encodeURIComponent(String(account.accountId)) + "/messages",
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: "Zoho-oauthtoken " + accessToken
+        },
+        body: JSON.stringify(testMessage)
+      }
+    );
+    sendBody = await readProviderJson(sendResponse);
+  } catch (error) {
+    return { ok: false, stage: "message_send", accountFound: true, error: safe(error && error.message, secrets, 160) };
+  }
+
+  const messageId = sendBody.data && sendBody.data.data &&
+    (sendBody.data.data.messageId || sendBody.data.data.mailId);
+  if (!sendResponse.ok ||
+      (sendBody.data.status && Number(sendBody.data.status.code) !== 200) ||
+      !messageId) {
+    return {
+      ok: false, stage: "message_send", accountFound: true,
+      httpStatus: sendResponse.status,
+      contentType: sendResponse.headers.get("content-type") || "",
+      error: providerError(sendBody.data, secrets)
+    };
+  }
+  return {
+    ok: true, stage: "complete", accountFound: true,
+    testEmailAccepted: true, recipient: fromAddress
+  };
+}
+
 export async function onRequestPost({ request, env }) {
   if (!isSameOrigin(request)) return jsonResponse({ ok: false, error: "origin_not_allowed" }, 403);
   if (!await isAdminAuthenticated(request, env)) return jsonResponse({ ok: false, error: "unauthorized" }, 401);
@@ -154,7 +308,7 @@ export async function onRequestPost({ request, env }) {
 
   const mode = input.mode || "shape";
   const variant = input.variant || "with_ua";
-  if (!["shape","control","real"].includes(mode) || !["with_ua","baseline"].includes(variant) || (mode === "control" && variant !== "with_ua")) {
+  if (!["shape","control","real","mail_test"].includes(mode) || !["with_ua","baseline"].includes(variant) || (mode === "control" && variant !== "with_ua")) {
     return jsonResponse({ ok: false, error: "invalid_mode" }, 400);
   }
   const clientId = trimmed(env.ZOHO_CLIENT_ID), clientSecret = trimmed(env.ZOHO_CLIENT_SECRET), refreshToken = trimmed(env.ZOHO_REFRESH_TOKEN);
@@ -190,6 +344,25 @@ export async function onRequestPost({ request, env }) {
     try { allowed = await budget(env, now); }
     catch { return jsonResponse({ ...report, ok: false, error: "diagnostic_budget_unavailable" }, 503); }
     if (!allowed) return jsonResponse({ ...report, ok: false, error: "three_refreshes_per_ten_minutes_limit" }, 429);
+  }
+
+  if (mode === "mail_test") {
+    if (input.confirm !== "SEND_ONE_SELF_TEST") return jsonResponse({ ok: false, error: "confirmation_required" }, 400);
+    if (!secrets.every(Boolean)) return jsonResponse({ ...report, ok: false, error: "credentials_missing" }, 422);
+    const now = Math.floor(Date.now() / 1000);
+    let allowed = false;
+    try { allowed = await selfTestBudget(env, now); }
+    catch { return jsonResponse({ ...report, ok: false, error: "diagnostic_budget_unavailable" }, 503); }
+    if (!allowed) return jsonResponse({ ...report, ok: false, error: "one_self_test_per_ten_minutes_limit" }, 429);
+    try {
+      report.mailTest = await runZohoMailSelfTest(env, secrets);
+      report.ok = report.mailTest.ok;
+      return jsonResponse(report, report.mailTest.ok ? 200 : 502);
+    } catch (error) {
+      report.ok = false;
+      report.mailTest = { ok: false, stage: "unexpected", error: safe(error && error.message, secrets, 160) };
+      return jsonResponse(report, 502);
+    }
   }
 
   const credentials = mode === "control" ? FAKE : {
