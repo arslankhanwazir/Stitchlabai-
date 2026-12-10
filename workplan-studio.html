@@ -32,7 +32,7 @@
   "@graph":[
     {"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/","email":"arslan@stitchlabai.space"},
     {"@type":"WebPage","@id":"https://stitchlabai.space/workplan-studio#webpage","url":"https://stitchlabai.space/workplan-studio","name":"PDF Workplan to Claude Code and Codex Specs | StitchLab AI","description":"Convert mobile-app PDF workplans into coding-agent instructions, requirement-specific EARS drafts, QA checks and traceable handoffs.","publisher":{"@id":"https://stitchlabai.space/#organization"},"inLanguage":"en"},
-    {"@type":"SoftwareApplication","@id":"https://stitchlabai.space/workplan-studio#software","name":"StitchLab AI Workplan Studio","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://stitchlabai.space/workplan-studio","description":"A browser-based compiler that turns mobile app PDF workplans into milestone specs and coding-agent project instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor.","featureList":["PDF, TXT and Markdown workplan import","Coordinate-aware PDF text extraction and table reconstruction","Optional browser-side OCR for scanned PDF pages","Requirement-specific EARS acceptance-criteria drafts","Lexical duplicate candidates and optional local semantic similarity review","Requirement traceability CSV with verification guidance","CLAUDE.md, AGENTS.md and Cursor project instruction exports"],"creator":{"@id":"https://stitchlabai.space/#organization"},"offers":[{"@type":"Offer","name":"Free Builder","price":"0","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing"},{"@type":"Offer","name":"Pro Studio Pass","price":"20","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"20","priceCurrency":"USD","unitText":"MONTH"}}]},
+    {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#workplan-service","name":"StitchLab AI Workplan Studio","serviceType":"PDF workplan conversion to mobile engineering specifications and AI coding-agent project instructions","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio","description":"A browser-based workflow that extracts mobile app milestones from PDF workplans, drafts requirement-specific acceptance criteria, reviews requirement overlap and exports instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor.","offers":[{"@type":"Offer","name":"Free Builder","price":"0","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing"},{"@type":"Offer","name":"Pro Studio Pass","price":"20","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"20","priceCurrency":"USD","unitText":"MONTH"}}]},
     {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#architect-audit","name":"Architect + Workplan Audit","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio#pricing","offers":{"@type":"Offer","price":"299","priceCurrency":"USD"}},
     {"@type":"BreadcrumbList","@id":"https://stitchlabai.space/workplan-studio#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},{"@type":"ListItem","position":2,"name":"Workplan Studio","item":"https://stitchlabai.space/workplan-studio"}]}
   ]
@@ -866,16 +866,16 @@
       </div>
       <div class="g3">
         <article class="raised card faq-item">
-          <h3>How do I convert a PDF workplan for Claude Code or Codex?</h3>
-          <p>Drop your client SOW or milestone PDF into the studio above. It extracts every phase and compiles a repo-ready <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>ANTIGRAVITY_PLAN.md</code> with strict architecture rules.</p>
+          <h3>How do I convert a PDF workplan into Claude Code or Codex instructions?</h3>
+          <p>Upload a selectable-text mobile app workplan PDF, choose the target platform and coding agent, then review the extracted milestones. Workplan Studio generates a <code>CLAUDE.md</code> or <code>AGENTS.md</code> starter, milestone specifications, client handoff content and a traceability register. Review the generated requirements before implementation.</p>
         </article>
         <article class="raised card faq-item">
-          <h3>What makes this better than pasting a PDF into ChatGPT?</h3>
-          <p>Raw PDFs miss EARS behavioral acceptance criteria, non-goals, and iOS Keychain / Android Keystore security gates—causing coding agents to hallucinate features or ship broken builds.</p>
+          <h3>How is a PDF workplan compiler different from a basic AGENTS.md generator?</h3>
+          <p>A basic instruction-file generator starts from project details entered into a form. Workplan Studio starts with the delivery plan itself: it reconstructs PDF text and table layout, groups tasks into milestones, drafts acceptance criteria, flags possible requirement overlap and exports project handoff files.</p>
         </article>
         <article class="raised card faq-item">
-          <h3>How do I get my Pro Access Code after paying?</h3>
-          <p>Pay via JazzCash/U-Paisa (<code>03358074323</code>) or our instant Payoneer Card link, submit your Transaction ID in the checkout form, and receive your Access Code via email or WhatsApp.</p>
+          <h3>How do I receive Pro access after paying?</h3>
+          <p>Pay through JazzCash or U-Paisa at <code>03358074323</code>, or use the relevant Payoneer payment link. Submit the transaction ID or payer details in the payment form. Pro access is issued after the payment is checked and the code is sent to your submitted email or WhatsApp contact.</p>
         </article>
         <article class="raised card faq-item">
           <h3>Does Workplan Studio send my PDF to Gemini, Grok or another AI model?</h3>
