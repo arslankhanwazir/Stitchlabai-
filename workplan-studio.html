@@ -1248,6 +1248,8 @@ Milestone 4: Accessibility & Fastlane CI/CD
       nongoals: true,
       tests: true,
       isPro: false,
+      proSubscription: null,
+      auditService: null,
       milestones: []
     };
 
@@ -1387,27 +1389,116 @@ Milestone 4: Accessibility & Fastlane CI/CD
       }
     }
 
-    async function checkProSession() {
+    function planDate(value) {
+      return value ? new Intl.DateTimeFormat('en-PK', {
+        dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi'
+      }).format(new Date(Number(value) * 1000)) + ' PKT' : '—';
+    }
+
+    async function fetchProSubscription() {
       try {
         const response = await fetch('/api/pro/session', {
           method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' }, body: '{}'
         });
         const data = await response.json();
-        return response.ok && data.ok === true;
-      } catch (error) { return false; }
+        return response.ok && data.validSession === true ? data : null;
+      } catch (error) { return null; }
     }
 
-    async function restoreProSession() {
-      state.isPro = await checkProSession();
+    async function fetchAuditService() {
+      try {
+        const response = await fetch('/api/service/session', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }, body: '{}'
+        });
+        const data = await response.json();
+        return response.ok && data.ok === true ? data.service : null;
+      } catch (error) { return null; }
+    }
+
+    function renderPlanCards() {
+      const wrapper = document.getElementById('account-plan-cards');
+      const proCard = document.getElementById('pro-plan-card');
+      const auditCard = document.getElementById('audit-plan-card');
+      const pro = state.proSubscription;
+      const audit = state.auditService;
+      proCard.hidden = !pro;
+      auditCard.hidden = !audit;
+      wrapper.hidden = !pro && !audit;
+
+      if (pro) {
+        const status = pro.status || (pro.ok ? 'active' : 'expired');
+        const active = status === 'active';
+        proCard.classList.toggle('expired', !active);
+        document.getElementById('pro-plan-state').textContent =
+          status === 'revoked' ? 'REVOKED' : active ? 'ACTIVE' : 'EXPIRED';
+        document.getElementById('pro-plan-activated').textContent = planDate(pro.activatedAt);
+        document.getElementById('pro-plan-expires').textContent = planDate(pro.expiresAt);
+        const remaining = active ? Math.max(0, Math.ceil((Number(pro.expiresAt) * 1000 - Date.now()) / 86400000)) : 0;
+        document.getElementById('pro-plan-summary').textContent = active
+          ? 'Your Pro Studio Pass is active on this browser. ' + remaining + ' day(s) remain. Renewing before expiry adds 30 days to your current balance.'
+          : status === 'revoked'
+            ? 'This Pro Studio Pass was revoked. Contact StitchLab AI support if you believe this is an error.'
+            : 'Your Pro Studio Pass expired. Pro features are locked. Renew to restore full access.';
+      }
+
+      if (audit) {
+        document.getElementById('audit-plan-state').textContent = 'ACTIVE';
+        document.getElementById('audit-plan-activated').textContent = planDate(audit.activatedAt);
+        document.getElementById('audit-project-status').textContent = audit.projectStatus || 'Awaiting kickoff';
+        document.getElementById('audit-plan-summary').textContent =
+          'Your Architect + Audit project is activated. This is a one-time project service, not a Pro subscription.';
+        document.getElementById('audit-order-reference').textContent =
+          'Project reference: ' + (audit.orderReference || '—') + ' · No subscription expiry';
+      }
+    }
+
+    async function consumeAuditActivationLink() {
+      const match = String(window.location.hash || '').match(/^#service-access=([A-Za-z0-9_-]{40,60})$/);
+      if (!match) return false;
+      const token = match[1];
+      history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      try {
+        const response = await fetch('/api/service/activate', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) {
+          showToast(data.message || 'Project activation link is invalid or expired. Contact support.');
+          return false;
+        }
+        showToast('Architect + Audit project activated in this browser');
+        return true;
+      } catch (error) {
+        showToast('Project activation could not be completed. Please reopen the email link.');
+        return false;
+      }
+    }
+
+    async function restorePlanSessions() {
+      await consumeAuditActivationLink();
+      const [pro, audit] = await Promise.all([fetchProSubscription(), fetchAuditService()]);
+      state.proSubscription = pro;
+      state.isPro = Boolean(pro && pro.status === 'active' && pro.ok === true);
+      state.auditService = audit;
+      renderPlanCards();
       render();
     }
 
     async function ensureProSession() {
-      state.isPro = await checkProSession();
+      state.proSubscription = await fetchProSubscription();
+      state.isPro = Boolean(state.proSubscription && state.proSubscription.status === 'active' && state.proSubscription.ok === true);
+      renderPlanCards();
       if (!state.isPro) {
         openModal('Activate Pro Studio', 'unlock', 'pro');
-        showToast('Verify your Pro access code to continue');
+        showToast(state.proSubscription && state.proSubscription.status === 'expired'
+          ? 'Your Pro Studio Pass has expired. Activate a renewal code to restore access.'
+          : state.proSubscription && state.proSubscription.status === 'revoked'
+            ? 'Your Pro Studio Pass is revoked. Contact support.'
+            : 'Verify your Pro access code to continue');
       }
       return state.isPro;
     }
@@ -1928,9 +2019,21 @@ Milestone 4: Accessibility & Fastlane CI/CD
           const result = await response.json();
           if (response.ok && result.ok === true) {
             state.isPro = true;
+            state.proSubscription = {
+              ok: true,
+              validSession: true,
+              plan: 'pro_studio_pass',
+              planLabel: 'Pro Studio Pass',
+              status: 'active',
+              activatedAt: result.activatedAt,
+              expiresAt: result.expiresAt
+            };
             document.getElementById('access-code-input').value = '';
             modal.classList.remove('open');
-            showToast('Pro access verified for this browser');
+            renderPlanCards();
+            showToast(result.activationEmailSent === false
+              ? 'Pro is active. Activation email could not be sent; support can retry it.'
+              : 'Pro Studio activated. Your plan dates are shown below.');
             render();
           } else {
             showToast(result && result.message ? result.message : 'Access code could not be verified');
@@ -2002,7 +2105,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
 
       render();
       refreshWorkplanReview();
-      restoreProSession();
+      restorePlanSessions();
     });
   </script>
 
