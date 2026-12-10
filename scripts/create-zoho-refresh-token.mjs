@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { request as httpsRequest } from "node:https";
 
 const DATA_CENTERS = {
   "zoho.com": "https://accounts.zoho.com",
@@ -48,6 +49,71 @@ function prompt(label, hidden = false) {
   });
 }
 
+function queryDnsOverHttps(domain, resolver) {
+  return new Promise((resolve, reject) => {
+    const query = new URLSearchParams({ name: domain, type: "MX" });
+    const options = {
+      hostname: resolver.ip,
+      port: 443,
+      servername: resolver.host,
+      method: "GET",
+      path: "/dns-query?" + query.toString(),
+      headers: {
+        Host: resolver.host,
+        Accept: "application/dns-json"
+      }
+    };
+    const request = httpsRequest(options, response => {
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", chunk => {
+        body += chunk;
+        if (body.length > 100000) request.destroy(new Error("DNS response was unexpectedly large."));
+      });
+      response.on("end", () => {
+        if (response.statusCode !== 200) {
+          reject(new Error("Public DNS resolver returned HTTP " + response.statusCode + "."));
+          return;
+        }
+        try {
+          const result = JSON.parse(body);
+          if (Number(result.Status) !== 0) {
+            reject(new Error("Public DNS resolver returned DNS status " + result.Status + "."));
+            return;
+          }
+          resolve(result);
+        } catch {
+          reject(new Error("Public DNS resolver returned an invalid response."));
+        }
+      });
+    });
+    request.setTimeout(8000, () => request.destroy(new Error("Public DNS resolver timed out.")));
+    request.on("error", reject);
+    request.end();
+  });
+}
+
+async function lookupMxWithoutLocalDns(domain) {
+  // Pin the public resolver IPs and set TLS SNI/Host explicitly so a broken
+  // local DNS resolver cannot prevent this helper from finding the Zoho region.
+  const resolvers = [
+    { ip: "1.1.1.1", host: "cloudflare-dns.com" },
+    { ip: "8.8.8.8", host: "dns.google" }
+  ];
+  let lastError;
+  for (const resolver of resolvers) {
+    try {
+      return await queryDnsOverHttps(domain, resolver);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(
+    "Could not reach public DNS-over-HTTPS resolvers directly. Check outbound HTTPS connectivity. " +
+    (lastError && lastError.message ? lastError.message : "")
+  );
+}
+
 function regionFromMx(records) {
   const regions = new Set();
   for (const record of records) {
@@ -74,24 +140,9 @@ async function main() {
   const domain = email.split("@")[1]?.toLowerCase();
   if (!domain || !/^[a-z0-9.-]+$/.test(domain)) throw new Error("Enter a valid email address.");
 
-  // Use DNS-over-HTTPS so this works even when the PC/router blocks direct DNS.
-  // This matches the production Pages Function's public MX lookup.
-  const dnsUrl = new URL("https://cloudflare-dns.com/dns-query");
-  dnsUrl.searchParams.set("name", domain);
-  dnsUrl.searchParams.set("type", "MX");
-  let dnsResponse;
-  try {
-    dnsResponse = await fetch(dnsUrl, {
-      headers: { Accept: "application/dns-json" }
-    });
-  } catch {
-    throw new Error("Could not reach public DNS over HTTPS. Check that this PC can open HTTPS websites.");
-  }
-  let dns = {};
-  try { dns = await dnsResponse.json(); } catch {}
-  if (!dnsResponse.ok || Number(dns.Status) !== 0) {
-    throw new Error("Public DNS could not return MX records for the sender domain.");
-  }
+  // Use pinned-IP DNS-over-HTTPS so this still works when the PC/router
+  // refuses ordinary DNS queries (ECONNREFUSED).
+  const dns = await lookupMxWithoutLocalDns(domain);
 
   const mx = (Array.isArray(dns.Answer) ? dns.Answer : [])
     .filter(answer => Number(answer.type) === 15)
