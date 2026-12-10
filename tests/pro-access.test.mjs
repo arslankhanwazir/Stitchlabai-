@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash, webcrypto } from "node:crypto";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-globalThis.crypto = webcrypto;
 const source = await readFile(new URL("../functions/_shared/pro-access.js", import.meta.url), "utf8");
 const moduleUrl = "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64");
 const access = await import(moduleUrl);
