@@ -97,20 +97,15 @@ async function createZohoAccessToken(env, accountsBase) {
   const clientSecret = requiredSetting(env, "ZOHO_CLIENT_SECRET");
   const refreshToken = requiredSetting(env, "ZOHO_REFRESH_TOKEN");
 
-  const form = new URLSearchParams({
-    refresh_token: refreshToken,
-    client_id: clientId,
-    client_secret: clientSecret,
-    grant_type: "refresh_token"
-  });
+  const tokenUrl = new URL(accountsBase + "/oauth/v2/token");
+  tokenUrl.searchParams.set("refresh_token", refreshToken);
+  tokenUrl.searchParams.set("client_id", clientId);
+  tokenUrl.searchParams.set("client_secret", clientSecret);
+  tokenUrl.searchParams.set("grant_type", "refresh_token");
 
-  const response = await fetch(accountsBase + "/oauth/v2/token", {
+  const response = await fetch(tokenUrl.toString(), {
     method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/x-www-form-urlencoded"
-    },
-    body: form.toString()
+    headers: { Accept: "application/json" }
   });
   const result = await readJson(response, "Zoho OAuth");
   if (!result.access_token) {
