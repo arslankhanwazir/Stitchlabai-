@@ -6,6 +6,7 @@ on:
       - "functions/**"
       - "migrations/**"
       - "scripts/generate-pro-credentials.mjs"
+      - "scripts/test_pro_access_migration.py"
       - "tests/**"
       - ".github/workflows/workplan-engine-tests.yml"
   push:
@@ -26,5 +27,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: node --check scripts/generate-pro-credentials.mjs
       - run: node --test tests/*.test.cjs tests/*.test.mjs
       - run: python scripts/test_pro_access_migration.py
