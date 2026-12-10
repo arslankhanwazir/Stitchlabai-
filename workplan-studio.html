@@ -1461,7 +1461,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       const modal = document.getElementById('payment-modal');
       modal.dataset.planTier = tierKey;
       const unlockTab = document.querySelector('.pay-tab-btn[data-paytab="unlock"]');
-      if (unlockTab) unlockTab.hidden = isAuditTier;
+      if (unlockTab) { unlockTab.hidden = isAuditTier; unlockTab.style.display = isAuditTier ? 'none' : ''; }
       if (isAuditTier && activePayTab === 'unlock') activePayTab = 'pk';
       const emailLabel = document.querySelector('label[for="cust-email"]');
       if (emailLabel) emailLabel.textContent = isAuditTier ? 'Email for project coordination' : 'Email for Pro code delivery';
