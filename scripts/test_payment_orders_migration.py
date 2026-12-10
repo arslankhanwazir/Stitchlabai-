@@ -7,11 +7,16 @@ ROOT = Path(__file__).resolve().parents[1]
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys = ON")
 
-for name in ("0001_pro_access.sql", "0002_payment_orders.sql"):
+for name in ("0001_pro_access.sql", "0002_payment_orders.sql", "0003_pro_subscription_lifecycle.sql"):
     db.executescript((ROOT / "migrations" / name).read_text(encoding="utf-8"))
 
 tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 assert {"pro_access_codes", "pro_access_attempts", "payment_orders", "payment_order_events"} <= tables
+
+code_columns = {row[1] for row in db.execute("PRAGMA table_info(pro_access_codes)")}
+order_columns = {row[1] for row in db.execute("PRAGMA table_info(payment_orders)")}
+assert {"expiry_reminder_status", "expiry_reminder_sent_at", "expiry_email_status", "expiry_email_sent_at"} <= code_columns
+assert {"activation_email_status", "activation_email_sent_at", "service_access_token_hash", "service_session_token_hash", "service_email_status"} <= order_columns
 
 now = 1_800_000_000
 order_id = "11111111-1111-4111-8111-111111111111"
