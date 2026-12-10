@@ -1,5 +1,6 @@
 import { rateLimitExceeded } from "../../_shared/pro-access.js";
 import { isSameOrigin, jsonResponse } from "../../_shared/payment-admin.js";
+import { sendPaymentOrderNotificationEmail } from "../../_shared/payment-email.js";
 
 function clean(value, maxLength) {
   return String(value || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, maxLength);
@@ -69,10 +70,31 @@ export async function onRequestPost({ request, env }) {
       ).bind(crypto.randomUUID(), id, now)
     ]);
 
+    const reference = "SL-" + id.slice(0, 8).toUpperCase();
+    try {
+      const messageId = await sendPaymentOrderNotificationEmail(env, {
+        reference,
+        customer_name: name,
+        customer_email: email,
+        customer_whatsapp: whatsapp,
+        plan_label: selectedPlan.label,
+        plan_key: selectedPlan.key,
+        payment_method: paymentMethod,
+        transaction_ref: transactionRef,
+        created_at: now
+      });
+      console.info("Payment admin notification sent", { reference, messageId });
+    } catch (notificationError) {
+      console.error("Payment admin notification failed", {
+        reference,
+        error: notificationError instanceof Error ? notificationError.message : String(notificationError)
+      });
+    }
+
     return jsonResponse({
       ok: true,
       orderId: id,
-      reference: "SL-" + id.slice(0, 8).toUpperCase(),
+      reference,
       status: "pending",
       message: "Payment details received. Access is issued after manual payment verification."
     }, 201);
