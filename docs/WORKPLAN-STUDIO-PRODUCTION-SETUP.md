@@ -1,40 +1,46 @@
 # Workplan Studio production setup
 
-Workplan Studio uses Cloudflare Pages Functions and Cloudflare D1. It does not require Supabase, Gemini, Grok or an external AI inference API. The existing website stays static apart from the small /api/pro/* endpoints.
+Workplan Studio uses Cloudflare Pages Functions and Cloudflare D1. It does not require Supabase, Gemini, Grok or an external AI inference API. The main site remains static; only the two Pro API routes invoke Pages Functions.
 
-## Pro activation setup (free Cloudflare plan)
+## Pro activation setup
 
-1. In Cloudflare Dashboard, open **Workers & Pages → D1 SQL Database** and create a database named \`stitchlabai-pro-access\`.
-2. Open the database Console and execute \`migrations/0001_pro_access.sql\`.
-3. Open **Workers & Pages → Pages → stitchlabai → Settings → Bindings**. Add a D1 database binding named exactly \`PRO_ACCESS_DB\` and select \`stitchlabai-pro-access\`. Save and redeploy.
-4. On a trusted machine, run \`node scripts/generate-pro-credentials.mjs\`. This creates a Git-ignored \`private-pro-credentials/\` directory.
-5. Execute the generated \`private-pro-credentials/seed.sql\` in the D1 database Console. It contains only SHA-256 hashes, not plaintext access codes.
-6. Add the contents of \`private-pro-credentials/token-secret.txt\` as the Cloudflare Pages **Production secret** named \`PRO_TOKEN_SECRET\`.
-7. Redeploy the branch after binding and secret configuration. Verify one valid activation, a second attempt with the same code (must fail), an invalid code, session refresh, expiry and revocation.
+1. In Cloudflare Dashboard, open Workers & Pages, then D1 SQL Database. Create a database named **stitchlabai-pro-access**.
+2. Execute the contents of migrations/0001_pro_access.sql in that D1 database.
+3. Open Workers & Pages, select the Pages project stitchlabai, then Settings → Bindings. Add a D1 binding named **PRO_ACCESS_DB** and select the new database. Configure this for Production, then redeploy.
+4. On a trusted machine, run **node scripts/generate-pro-credentials.mjs** from the repository root. It creates a private-pro-credentials directory that Git ignores.
+5. Execute private-pro-credentials/seed.sql in the D1 database. It contains record IDs and SHA-256 hashes, not plaintext codes.
+6. Add the contents of private-pro-credentials/token-secret.txt as the Cloudflare Pages Production secret named **PRO_TOKEN_SECRET**.
+7. Redeploy and test a first redemption, a second attempt with the same code (must fail), an invalid code, session refresh, expiry and revocation.
 
-Cloudflare's current D1 Free allowance includes 5 million rows read per day, 100,000 rows written per day, 5 GB total storage and up to 10 databases. The verifier uses one conditional atomic database update to redeem a code, avoiding the read-then-write race. It also uses a D1-backed per-client attempt counter. See Cloudflare's [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [atomic update guidance](https://developers.cloudflare.com/d1/best-practices/query-d1/).
+Do not put the Production token secret or Production D1 binding into an untrusted Preview environment. Preview Pro access should remain fail-closed unless a separate Preview D1 database and Preview-only secret are configured.
 
-## Access-code lifecycle
+Cloudflare documents Pages D1 bindings and the requirement to redeploy after adding a binding in its official [Bindings guide](https://developers.cloudflare.com/pages/functions/bindings/).
 
-- The generator creates 32 random 128-bit access codes by default.
-- Codes are redeemable once and expire if not activated within 90 days.
-- Successful redemption creates a 30-day Pro entitlement and a signed HttpOnly session cookie.
-- The session endpoint checks the D1 entitlement on every refresh. Revoking a customer is done by setting their \`revoked_at\` value in \`pro_access_codes\`; expiry is enforced against the database record.
-- When a paid month is renewed, generate a fresh code batch or an individual replacement code and insert its hash into D1. Do not reuse an already redeemed code.
-- The old 32 codes were exposed in public HTML/Git history and must be treated as compromised. Generate and privately distribute replacement codes to verified paid customers.
+## Access-code lifecycle and customer support
 
-Keep \`codes-to-issue.txt\`, \`seed.sql\` and \`token-secret.txt\` outside Git and public hosting. The script refuses to overwrite private output unless \`--force\` is passed.
+- The generator creates 32 random 128-bit Pro codes by default. Codes expire if not activated within 90 days.
+- Each successful one-time redemption creates a 30-day Pro entitlement and a signed HttpOnly, Secure, SameSite cookie.
+- The D1 table stores only code hashes. The private customer-register.csv maps the plaintext code to its D1 record ID for customer support and revocation.
+- To revoke a customer, find their code_id in the private customer-register.csv and run this statement in the D1 Console, replacing the placeholder with that ID:
+
+  UPDATE pro_access_codes SET revoked_at = unixepoch() WHERE id = 'CUSTOMER_CODE_ID';
+
+- To issue an additional code for a renewal without rotating the live signing secret, run the generator from a fresh temporary working directory, apply that run's seed.sql to the existing D1 database and privately send the new code. Keep the already-configured Production PRO_TOKEN_SECRET unchanged.
+- Do not use the generator's --force option for routine renewals. It replaces the complete local code batch and creates a new signing secret; changing the Production secret invalidates existing sessions.
+- The original 32 codes were exposed in public HTML/Git history and must be treated as compromised. Do not reuse them. Privately issue replacement codes only to verified paid customers.
+
+Keep codes-to-issue.txt, customer-register.csv, seed.sql and token-secret.txt outside Git and public hosting. All four are generated in the Git-ignored private directory. The generator refuses to overwrite existing output unless --force is explicitly supplied.
 
 ## Security boundary
 
-This backend removes reusable access codes from browser source and prevents a localStorage flag from granting Pro. It supports one-time code redemption, 30-day entitlements and database-backed revocation.
+The new backend removes reusable codes from browser source and prevents a localStorage flag from granting Pro. It supports one-time redemption, 30-day entitlements, attempt throttling and database-backed revocation.
 
-However, the premium spec, PDF and ZIP outputs are still generated in the visitor's browser. A determined user can modify client-side JavaScript in DevTools and bypass presentation gates or reconstruct the generated formats. This implementation is not DRM or tamper-proof licensing. Strong enforcement of premium deliverables requires moving premium compilation/export behind authenticated server endpoints. The Pro activation mechanism itself is server-verified.
+The premium specifications, PDFs and ZIP bundles are still assembled in the visitor's browser. A determined user can modify client-side JavaScript and bypass presentation gates or reconstruct generated formats. This is not DRM or tamper-proof licensing. Full enforcement of premium deliverables requires moving premium compilation/export behind authenticated server endpoints.
 
 ## PDF and requirement analysis
 
-PDF text extraction, table reconstruction, OCR and semantic similarity run in the visitor's browser. The workplan itself is not sent to StitchLab AI or an AI provider. OCR/semantic code and model assets are downloaded on demand. Semantic matches are review candidates, not automatic merges. EARS criteria are requirement-specific drafts derived from provided text and heuristic classification; owners must confirm measurable outcomes, boundaries and failure behaviour.
+PDF text extraction, table reconstruction, OCR and semantic similarity run in the visitor's browser. Workplan content is not sent to StitchLab AI or an AI inference API. OCR and semantic libraries/model assets download on demand. Similarity matches are review candidates, not automatic merges. EARS criteria are requirement-specific drafts derived from supplied text and heuristic classification; owners must confirm measurable outcomes, boundaries and failure behaviour.
 
 ## Commercial flow preservation
 
-The Free Builder, Pro Studio Pass and Architect + Audit prices, JazzCash/U-Paisa details, both Payoneer destinations, Web3Forms key, payment form and submission endpoint remain unchanged. The owner confirmed that payment inbox delivery and Payoneer transactions work; no payment integration changes were made.
+The Free Builder, Pro Studio Pass and Architect + Audit pricing, JazzCash/U-Paisa details, both Payoneer destinations, Web3Forms key, payment form and submission endpoint remain unchanged. The site owner confirmed payment inbox delivery and Payoneer transactions work; no payment integration changes were made.
