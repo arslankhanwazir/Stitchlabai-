@@ -14,24 +14,16 @@ function makeAccessCode() {
   return "SLP-" + hex;
 }
 
-async function sendOrderCode(env, order, code) {
-  const attemptId = crypto.randomUUID();
+async function sendOrderCode(env, order, code, reuseAttemptId = null) {
+  const attemptId = reuseAttemptId || crypto.randomUUID();
   const now = Math.floor(Date.now() / 1000);
   await env.PRO_ACCESS_DB.prepare(
     "UPDATE payment_orders SET delivery_status = 'sending', email_attempt_id = ?, email_error = NULL, updated_at = ? WHERE id = ? AND status = 'approved'"
   ).bind(attemptId, now, order.id).run();
 
+  let providerId;
   try {
-    const providerId = await sendProAccessEmail(env, order, code, "workplan-pro-" + order.id + "-" + attemptId);
-    await env.PRO_ACCESS_DB.batch([
-      env.PRO_ACCESS_DB.prepare(
-        "UPDATE payment_orders SET delivery_status = 'sent', email_provider_id = ?, email_error = NULL, updated_at = ? WHERE id = ? AND email_attempt_id = ?"
-      ).bind(providerId, Math.floor(Date.now() / 1000), order.id, attemptId),
-      env.PRO_ACCESS_DB.prepare(
-        "INSERT INTO payment_order_events (id, order_id, event_type, created_at) VALUES (?, ?, 'access_code_email_sent', ?)"
-      ).bind(crypto.randomUUID(), order.id, Math.floor(Date.now() / 1000))
-    ]);
-    return { sent: true };
+    providerId = await sendProAccessEmail(env, order, code, "workplan-pro-" + order.id + "-" + attemptId);
   } catch (error) {
     const safeMessage = String(error && error.message ? error.message : "Email provider error").slice(0, 300);
     await env.PRO_ACCESS_DB.batch([
@@ -44,6 +36,21 @@ async function sendOrderCode(env, order, code) {
     ]);
     return { sent: false, message: safeMessage };
   }
+
+  try {
+    await env.PRO_ACCESS_DB.batch([
+      env.PRO_ACCESS_DB.prepare(
+        "UPDATE payment_orders SET delivery_status = 'sent', email_provider_id = ?, email_error = NULL, updated_at = ? WHERE id = ? AND email_attempt_id = ?"
+      ).bind(providerId, Math.floor(Date.now() / 1000), order.id, attemptId),
+      env.PRO_ACCESS_DB.prepare(
+        "INSERT INTO payment_order_events (id, order_id, event_type, created_at) VALUES (?, ?, 'access_code_email_sent', ?)"
+      ).bind(crypto.randomUUID(), order.id, Math.floor(Date.now() / 1000))
+    ]);
+  } catch {
+    // The provider accepted this idempotent attempt; keep its attempt ID for a safe retry.
+    return { sent: false, message: "Email provider accepted the message, but the delivery status could not be saved. Refresh and retry safely." };
+  }
+  return { sent: true };
 }
 
 export async function onRequestPost({ request, env, params }) {
@@ -142,7 +149,8 @@ export async function onRequestPost({ request, env, params }) {
     }
 
     const code = await decryptProCode(env.PRO_TOKEN_SECRET, order.encrypted_access_code);
-    const delivery = await sendOrderCode(env, order, code);
+    const reuseAttemptId = order.delivery_status === "sending" ? order.email_attempt_id : null;
+    const delivery = await sendOrderCode(env, order, code, reuseAttemptId);
     return jsonResponse({
       ok: true,
       emailSent: delivery.sent,
