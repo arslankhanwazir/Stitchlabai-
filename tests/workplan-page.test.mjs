@@ -105,6 +105,5 @@ test("private payment dashboard has valid inline JavaScript and unique IDs", asy
   const inline = scripts.filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
   assert.equal(inline.length, 1);
   for (const script of inline) new vm.Script(script[2]);
-  assert.match(dashboard, /HttpOnly|/); // Admin session security is enforced by the API, not page markup.
   assert.match(dashboard, /Private workspace/);
 });
