@@ -182,7 +182,7 @@ def validate_workplan_studio_contract() -> None:
             ERRORS.append(f"workplan-studio.html: required product/payment marker missing: {marker}")
     if "787999581A694DA497E4BFC80A5B1D13" in page:
         ERRORS.append("workplan-studio.html: the old $299 Payoneer payment destination must not be reused for the $249 Architect + Audit offer.")
-    if "/api/service/session" not in page or "id=\\"audit-plan-card\\"" not in page:
+    if "/api/service/session" not in page or 'id="audit-plan-card"' not in page:
         ERRORS.append("workplan-studio.html: separate Architect + Audit customer plan card is missing.")
 
     for relative in (
