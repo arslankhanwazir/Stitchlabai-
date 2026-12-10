@@ -18,6 +18,14 @@ npx wrangler@latest d1 execute stitchlabai-pro-access --remote --file=migrations
 
 This is additive: it adds activation/expiry notification state and one-time Architect + Audit portal-token fields. It does not modify existing orders, access codes, prices paid, or existing entitlements.
 
+Verify the migration after execution:
+
+```powershell
+npx wrangler@latest d1 execute stitchlabai-pro-access --remote --command="PRAGMA table_info(payment_orders);"
+npx wrangler@latest d1 execute stitchlabai-pro-access --remote --command="PRAGMA table_info(pro_access_codes);"
+```
+
+Confirm that the new `activation_email_*`, `service_*`, `expiry_reminder_*`, and `expiry_email_*` columns are present before deploying the new Pages version.
 ## Scheduled expiry notifications
 
 The Pages Function `/api/internal/pro-expiry-notifications` accepts only a bearer secret and processes:
