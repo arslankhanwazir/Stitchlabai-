@@ -29,24 +29,88 @@ async function readJson(response, provider) {
   return result;
 }
 
-async function createZohoAccessToken(env) {
-  const accountsBase = httpsBaseUrl(
-    requiredSetting(env, "ZOHO_ACCOUNTS_BASE_URL"),
-    "ZOHO_ACCOUNTS_BASE_URL"
-  );
+const ZOHO_DATA_CENTERS = {
+  "zoho.com": { accounts: "https://accounts.zoho.com", mail: "https://mail.zoho.com" },
+  "zoho.eu": { accounts: "https://accounts.zoho.eu", mail: "https://mail.zoho.eu" },
+  "zoho.in": { accounts: "https://accounts.zoho.in", mail: "https://mail.zoho.in" },
+  "zoho.com.au": { accounts: "https://accounts.zoho.com.au", mail: "https://mail.zoho.com.au" },
+  "zoho.jp": { accounts: "https://accounts.zoho.jp", mail: "https://mail.zoho.jp" },
+  "zoho.com.cn": { accounts: "https://accounts.zoho.com.cn", mail: "https://mail.zoho.com.cn" },
+  "zoho.ae": { accounts: "https://accounts.zoho.ae", mail: "https://mail.zoho.ae" },
+  "zoho.sa": { accounts: "https://accounts.zoho.sa", mail: "https://mail.zoho.sa" },
+  "zohocloud.ca": { accounts: "https://accounts.zohocloud.ca", mail: "https://mail.zohocloud.ca" }
+};
+
+async function resolveZohoEndpoints(env, senderAddress) {
+  const configuredAccounts = String(env.ZOHO_ACCOUNTS_BASE_URL || "").trim();
+  const configuredMail = String(env.ZOHO_MAIL_API_BASE_URL || "").trim();
+  if (configuredAccounts || configuredMail) {
+    if (!configuredAccounts || !configuredMail) {
+      throw new Error("Set both optional Zoho API base URLs, or leave both unset for automatic region detection.");
+    }
+    return {
+      accounts: httpsBaseUrl(configuredAccounts, "ZOHO_ACCOUNTS_BASE_URL"),
+      mail: httpsBaseUrl(configuredMail, "ZOHO_MAIL_API_BASE_URL")
+    };
+  }
+
+  const senderDomain = String(senderAddress).split("@")[1].toLowerCase();
+  if (!senderDomain || !/^[a-z0-9.-]+$/.test(senderDomain)) {
+    throw new Error("PAYMENT_FROM_EMAIL must contain a valid mailbox domain.");
+  }
+
+  const dnsUrl = new URL("https://cloudflare-dns.com/dns-query");
+  dnsUrl.searchParams.set("name", senderDomain);
+  dnsUrl.searchParams.set("type", "MX");
+  const dnsResponse = await fetch(dnsUrl.toString(), {
+    method: "GET",
+    headers: { Accept: "application/dns-json" }
+  });
+  const dns = await readJson(dnsResponse, "Zoho region MX lookup");
+  if (Number(dns.Status) !== 0) {
+    throw new Error("Could not resolve the sender domain's MX records to identify the Zoho region.");
+  }
+
+  const regions = new Set();
+  for (const answer of Array.isArray(dns.Answer) ? dns.Answer : []) {
+    if (Number(answer.type) !== 15) continue;
+    const match = String(answer.data || "").trim().match(/^\d+\s+([a-z0-9.-]+)\.?$/i);
+    if (!match) continue;
+    const hostname = match[1].toLowerCase().replace(/\.$/, "");
+    for (const suffix of Object.keys(ZOHO_DATA_CENTERS)) {
+      if (hostname === "mx." + suffix || hostname === "mx2." + suffix || hostname === "mx3." + suffix) {
+        regions.add(suffix);
+      }
+    }
+  }
+
+  if (regions.size !== 1) {
+    throw new Error(regions.size
+      ? "The sender domain has conflicting Zoho MX regions. Check its existing Zoho mail configuration."
+      : "Could not identify a Zoho data center from the sender domain's MX records. Set both optional Zoho API base URLs explicitly.");
+  }
+  return ZOHO_DATA_CENTERS[[...regions][0]];
+}
+
+async function createZohoAccessToken(env, accountsBase) {
   const clientId = requiredSetting(env, "ZOHO_CLIENT_ID");
   const clientSecret = requiredSetting(env, "ZOHO_CLIENT_SECRET");
   const refreshToken = requiredSetting(env, "ZOHO_REFRESH_TOKEN");
 
-  const tokenUrl = new URL(accountsBase + "/oauth/v2/token");
-  tokenUrl.searchParams.set("refresh_token", refreshToken);
-  tokenUrl.searchParams.set("client_id", clientId);
-  tokenUrl.searchParams.set("client_secret", clientSecret);
-  tokenUrl.searchParams.set("grant_type", "refresh_token");
+  const form = new URLSearchParams({
+    refresh_token: refreshToken,
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "refresh_token"
+  });
 
-  const response = await fetch(tokenUrl.toString(), {
+  const response = await fetch(accountsBase + "/oauth/v2/token", {
     method: "POST",
-    headers: { Accept: "application/json" }
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: form.toString()
   });
   const result = await readJson(response, "Zoho OAuth");
   if (!result.access_token) {
@@ -87,15 +151,12 @@ async function findZohoAccountId(mailBase, accessToken, fromAddress) {
 }
 
 export async function sendProAccessEmail(env, order, code, idempotencyKey) {
-  const mailBase = httpsBaseUrl(
-    requiredSetting(env, "ZOHO_MAIL_API_BASE_URL"),
-    "ZOHO_MAIL_API_BASE_URL"
-  );
   const fromAddress = requiredSetting(env, "PAYMENT_FROM_EMAIL");
   if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(fromAddress)) {
     throw new Error("PAYMENT_FROM_EMAIL must be the exact Zoho mailbox email address.");
   }
 
+  const endpoints = await resolveZohoEndpoints(env, fromAddress);
   const name = escapeHtml(order.customer_name);
   const safeCode = escapeHtml(code);
   const html = [
@@ -115,14 +176,14 @@ export async function sendProAccessEmail(env, order, code, idempotencyKey) {
     '<p style="max-width:560px;margin:14px auto;color:#8793a4;font-size:11px;text-align:center">This message was sent because your Workplan Studio payment was approved.</p></div>'
   ].join("");
 
-  // Zoho Mail does not provide a provider-side Idempotency-Key. A retry reuses the
-  // same issued code; it can repeat the email after a network timeout, but cannot
-  // create another Pro entitlement.
+  // Zoho Mail has no provider-side Idempotency-Key. A retry reuses the same
+  // one-time code, so an uncertain timeout can duplicate the message but cannot
+  // mint another entitlement.
   void idempotencyKey;
 
-  const accessToken = await createZohoAccessToken(env);
-  const accountId = await findZohoAccountId(mailBase, accessToken, fromAddress);
-  const response = await fetch(mailBase + "/api/accounts/" + encodeURIComponent(accountId) + "/messages", {
+  const accessToken = await createZohoAccessToken(env, endpoints.accounts);
+  const accountId = await findZohoAccountId(endpoints.mail, accessToken, fromAddress);
+  const response = await fetch(endpoints.mail + "/api/accounts/" + encodeURIComponent(accountId) + "/messages", {
     method: "POST",
     headers: {
       Accept: "application/json",
