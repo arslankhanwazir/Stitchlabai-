@@ -142,7 +142,7 @@ export async function onRequestPost({ request, env, params }) {
       const expires = now + 14 * 24 * 60 * 60;
       await env.PRO_ACCESS_DB.prepare(
         "UPDATE payment_orders SET service_access_token_hash = ?, service_access_token_expires_at = ?, " +
-        "service_access_token_used_at = NULL, service_email_status = 'not_sent', service_email_error = NULL, updated_at = ? " +
+        "service_access_token_used_at = NULL, service_email_status = 'not_sent', service_email_sent_at = NULL, service_email_error = NULL, updated_at = ? " +
         "WHERE id = ? AND status = 'approved' AND plan_key = 'architect_audit'"
       ).bind(serviceTokenHash, expires, now, orderId).run();
       const refreshed = { ...order, reviewed_at: order.reviewed_at || now };
