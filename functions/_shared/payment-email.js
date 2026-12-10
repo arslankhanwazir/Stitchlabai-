@@ -4,9 +4,96 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function requiredSetting(env, key) {
+  const value = String(env[key] || "").trim();
+  if (!value) throw new Error("Email delivery is not configured. Missing " + key + ".");
+  return value;
+}
+
+function httpsBaseUrl(value, label) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error(label + " must be a valid HTTPS URL."); }
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+    throw new Error(label + " must be a clean HTTPS base URL.");
+  }
+  return url.toString().replace(/\/+$/, "");
+}
+
+async function readJson(response, provider) {
+  let result = {};
+  try { result = await response.json(); } catch {}
+  if (!response.ok) {
+    const description = result.error_description || result.message || result.error;
+    throw new Error(provider + " returned HTTP " + response.status + (description ? ": " + String(description).slice(0, 180) : "."));
+  }
+  return result;
+}
+
+async function createZohoAccessToken(env) {
+  const accountsBase = httpsBaseUrl(
+    requiredSetting(env, "ZOHO_ACCOUNTS_BASE_URL"),
+    "ZOHO_ACCOUNTS_BASE_URL"
+  );
+  const clientId = requiredSetting(env, "ZOHO_CLIENT_ID");
+  const clientSecret = requiredSetting(env, "ZOHO_CLIENT_SECRET");
+  const refreshToken = requiredSetting(env, "ZOHO_REFRESH_TOKEN");
+
+  const tokenUrl = new URL(accountsBase + "/oauth/v2/token");
+  tokenUrl.searchParams.set("refresh_token", refreshToken);
+  tokenUrl.searchParams.set("client_id", clientId);
+  tokenUrl.searchParams.set("client_secret", clientSecret);
+  tokenUrl.searchParams.set("grant_type", "refresh_token");
+
+  const response = await fetch(tokenUrl.toString(), {
+    method: "POST",
+    headers: { Accept: "application/json" }
+  });
+  const result = await readJson(response, "Zoho OAuth");
+  if (!result.access_token) {
+    throw new Error("Zoho OAuth did not return an access token. Check the Zoho refresh token and data center.");
+  }
+  return result.access_token;
+}
+
+async function findZohoAccountId(mailBase, accessToken, fromAddress) {
+  const response = await fetch(mailBase + "/api/accounts", {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      Authorization: "Zoho-oauthtoken " + accessToken
+    }
+  });
+  const result = await readJson(response, "Zoho Mail account lookup");
+  if (result.status && Number(result.status.code) !== 200) {
+    throw new Error("Zoho Mail could not list the authorised mailbox accounts.");
+  }
+
+  const accounts = Array.isArray(result.data) ? result.data : [];
+  const expected = fromAddress.toLowerCase();
+  const account = accounts.find(item => {
+    if (!item || !item.accountId || item.enabled === false) return false;
+    const candidates = [
+      item.primaryEmailAddress,
+      item.mailboxAddress,
+      item.incomingUserName,
+      ...(Array.isArray(item.emailAddress) ? item.emailAddress.map(address => address && address.mailId) : [])
+    ];
+    return candidates.some(address => String(address || "").toLowerCase() === expected);
+  });
+  if (!account) {
+    throw new Error("The configured PAYMENT_FROM_EMAIL was not found in the authorised Zoho Mail account.");
+  }
+  return String(account.accountId);
+}
+
 export async function sendProAccessEmail(env, order, code, idempotencyKey) {
-  if (!env.RESEND_API_KEY || !env.PAYMENT_FROM_EMAIL) {
-    throw new Error("Email delivery is not configured. Add RESEND_API_KEY and PAYMENT_FROM_EMAIL.");
+  const mailBase = httpsBaseUrl(
+    requiredSetting(env, "ZOHO_MAIL_API_BASE_URL"),
+    "ZOHO_MAIL_API_BASE_URL"
+  );
+  const fromAddress = requiredSetting(env, "PAYMENT_FROM_EMAIL");
+  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(fromAddress)) {
+    throw new Error("PAYMENT_FROM_EMAIL must be the exact Zoho mailbox email address.");
   }
 
   const name = escapeHtml(order.customer_name);
@@ -28,41 +115,37 @@ export async function sendProAccessEmail(env, order, code, idempotencyKey) {
     '<p style="max-width:560px;margin:14px auto;color:#8793a4;font-size:11px;text-align:center">This message was sent because your Workplan Studio payment was approved.</p></div>'
   ].join("");
 
-  const text = [
-    "Hi " + order.customer_name + ",",
-    "",
-    "Your StitchLab AI Workplan Studio Pro Studio Pass payment has been approved.",
-    "Your one-time access code: " + code,
-    "",
-    "Activate it at https://stitchlabai.space/workplan-studio using Enter Access Code.",
-    "The code must be redeemed within 90 days. Activation grants 30 days of Pro access.",
-    "",
-    "Support WhatsApp: 03358074323",
-    "StitchLab AI"
-  ].join("\n");
+  // Zoho Mail does not provide a provider-side Idempotency-Key. A retry reuses the
+  // same issued code; it can repeat the email after a network timeout, but cannot
+  // create another Pro entitlement.
+  void idempotencyKey;
 
-  const response = await fetch("https://api.resend.com/emails", {
+  const accessToken = await createZohoAccessToken(env);
+  const accountId = await findZohoAccountId(mailBase, accessToken, fromAddress);
+  const response = await fetch(mailBase + "/api/accounts/" + encodeURIComponent(accountId) + "/messages", {
     method: "POST",
     headers: {
-      "Authorization": "Bearer " + env.RESEND_API_KEY,
+      Accept: "application/json",
       "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey
+      Authorization: "Zoho-oauthtoken " + accessToken
     },
     body: JSON.stringify({
-      from: env.PAYMENT_FROM_EMAIL,
-      to: [order.customer_email],
-      reply_to: ["arslan@stitchlabai.space"],
+      fromAddress,
+      toAddress: order.customer_email,
       subject: "Your StitchLab AI Pro Studio Pass access code",
-      html,
-      text
+      content: html,
+      mailFormat: "html"
     })
   });
 
-  let result = {};
-  try { result = await response.json(); } catch {}
-  if (!response.ok || !result.id) {
-    const message = result.message || result.error || ("Email provider returned HTTP " + response.status);
-    throw new Error(String(message).slice(0, 300));
+  const result = await readJson(response, "Zoho Mail");
+  if (result.status && Number(result.status.code) !== 200) {
+    const description = result.status.description || "message rejected";
+    throw new Error("Zoho Mail rejected the message: " + String(description).slice(0, 180));
   }
-  return result.id;
+  const messageId = result.data && (result.data.messageId || result.data.mailId);
+  if (!messageId) {
+    throw new Error("Zoho Mail did not return a message ID. Check the mailbox send permission and provider response.");
+  }
+  return String(messageId);
 }
