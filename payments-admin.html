@@ -89,7 +89,7 @@
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const error = new Error(body.message || body.error || "Request failed");
+        const error = new Error(body.message || (body.ownerNotificationTest && body.ownerNotificationTest.error) || body.error || "Request failed");
         error.status = response.status;
         throw error;
       }
@@ -191,6 +191,30 @@
       try { await loadOrders(); flash("Orders refreshed."); }
       catch (error) { if (error.status === 401) setView(false); else flash(error.message, true); }
       finally { $("#refresh").disabled = false; }
+    });
+
+    $("#test-owner-email").addEventListener("click", async () => {
+      if (!window.confirm("Send one clearly labelled test alert to arslankhanwazir@gmail.com? This will not create, approve or change any customer order.")) return;
+      const button = $("#test-owner-email");
+      button.disabled = true;
+      const originalLabel = button.textContent;
+      button.textContent = "Sending test…";
+      try {
+        await api("/api/admin/zoho-diagnostics", {
+          method: "POST",
+          body: JSON.stringify({
+            mode: "owner_notification_test",
+            confirm: "SEND_ONE_OWNER_NOTIFICATION_TEST"
+          })
+        });
+        flash("Zoho accepted the test alert for arslankhanwazir@gmail.com. Check Inbox and Spam/Junk.");
+      } catch (error) {
+        if (error.status === 401) setView(false);
+        flash(error.message, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
     });
     document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
       state.filter = button.dataset.filter;
