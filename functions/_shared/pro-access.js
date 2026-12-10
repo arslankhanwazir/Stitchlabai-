@@ -138,6 +138,14 @@ export async function redeemProCode(env, codeHash, now = Math.floor(Date.now() /
   ).bind(now, now + SESSION_SECONDS, now, now, codeHash, now).first();
 }
 
+export async function findProCodeByHash(env, codeHash) {
+  if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
+  return env.PRO_ACCESS_DB.prepare(
+    "SELECT plan, activation_expires_at, redeemed_at, revoked_at " +
+    "FROM pro_access_codes WHERE code_hash = ? LIMIT 1"
+  ).bind(codeHash).first();
+}
+
 export async function findProEntitlement(env, codeId) {
   if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
   return env.PRO_ACCESS_DB.prepare(
