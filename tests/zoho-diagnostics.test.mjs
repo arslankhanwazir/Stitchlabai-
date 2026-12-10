@@ -351,6 +351,7 @@ test("mail self-test refreshes OAuth, finds only the configured mailbox, and sen
     });
     assert.equal(calls.length, 3);
     assert.equal(calls[0].options.method, "POST");
+    assert.equal(calls[0].options.headers["User-Agent"], undefined);
     assert.equal(calls[1].options.method, "GET");
     assert.equal(calls[1].options.headers.Authorization, "Zoho-oauthtoken ACCESS_TOKEN_SELF_TEST_SENTINEL");
     assert.equal(calls[2].options.method, "POST");
