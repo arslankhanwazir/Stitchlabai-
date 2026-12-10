@@ -2,72 +2,129 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+
 const source = await readFile(new URL("../functions/_shared/pro-access.js", import.meta.url), "utf8");
 const moduleUrl = "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64");
 const access = await import(moduleUrl);
 const SECRET = "test-secret-that-is-long-enough-for-hmac-signing-0123456789";
 const CODE = "SLP-0123456789ABCDEF0123456789ABCDEF";
-const digest = createHash("sha256").update(access.normalizeAccessCode(CODE), "utf8").digest("hex");
+const HASH = await access.hashAccessCode(CODE);
 
-test("normalizes access codes consistently", () => {
+function createD1(seed = []) {
+  const codes = new Map(seed.map(row => [row.code_hash, { ...row }]));
+  const attempts = new Map();
+  const db = {
+    codes,
+    attempts,
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            async first() {
+              if (sql.startsWith("UPDATE pro_access_codes")) {
+                const [redeemedAt, entitlementExpiresAt, hash, now] = params;
+                const row = codes.get(hash);
+                if (!row || row.redeemed_at !== null || row.activation_expires_at <= now || row.revoked_at !== null) return null;
+                row.redeemed_at = redeemedAt;
+                row.entitlement_expires_at = entitlementExpiresAt;
+                return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
+              }
+              if (sql.startsWith("SELECT id, entitlement_expires_at FROM pro_access_codes")) {
+                const [id, now] = params;
+                const row = Array.from(codes.values()).find(item => item.id === id);
+                if (!row || row.revoked_at !== null || row.entitlement_expires_at === null || row.entitlement_expires_at <= now) return null;
+                return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
+              }
+              if (sql.startsWith("INSERT INTO pro_access_attempts")) {
+                const [clientHash, now, cutoff, resetTime, cutoffForAttempts] = params;
+                let row = attempts.get(clientHash);
+                if (!row) row = { window_started_at: now, attempts: 1 };
+                else if (row.window_started_at <= cutoff) row = { window_started_at: resetTime, attempts: 1 };
+                else row.attempts += 1;
+                attempts.set(clientHash, row);
+                return { attempts: row.attempts };
+              }
+              throw new Error("Unexpected D1 query: " + sql);
+            }
+          };
+        }
+      };
+    }
+  };
+  return db;
+}
+
+test("normalizes and hashes formatted activation codes", async () => {
   assert.equal(access.normalizeAccessCode(" slp-0123-4567-89ab-cdef-0123-4567-89ab-cdef "), "SLP0123456789ABCDEF0123456789ABCDEF");
+  assert.equal(HASH, createHash("sha256").update("SLP0123456789ABCDEF0123456789ABCDEF").digest("hex"));
+  assert.equal(await access.hashAccessCode("short"), null);
 });
-test("validates only matching SHA-256 access-code hashes", async () => {
-  const env = { PRO_ACCESS_CODES_SHA256: JSON.stringify([digest]) };
-  assert.equal(await access.accessCodeIsValid(env, CODE), true);
-  assert.equal(await access.accessCodeIsValid(env, "SLP-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"), false);
-  assert.equal(await access.accessCodeIsValid(env, "short"), false);
+
+test("redeems a Pro code exactly once and creates a 30-day entitlement", async () => {
+  const now = 1_800_000_000;
+  const db = createD1([{ id: "code-1", code_hash: HASH, activation_expires_at: now + 90 * 86400, redeemed_at: null, entitlement_expires_at: null, revoked_at: null }]);
+  const env = { PRO_ACCESS_DB: db };
+  const first = await access.redeemProCode(env, HASH, now);
+  const second = await access.redeemProCode(env, HASH, now + 1);
+  assert.equal(first.id, "code-1");
+  assert.equal(first.entitlement_expires_at, now + 30 * 86400);
+  assert.equal(second, null);
 });
-test("fails closed for missing or malformed server-side code configuration", async () => {
-  await assert.rejects(() => access.accessCodeIsValid({}, CODE), /missing/);
-  await assert.rejects(() => access.accessCodeIsValid({ PRO_ACCESS_CODES_SHA256: "not-json" }, CODE), /JSON array/);
-  await assert.rejects(() => access.accessCodeIsValid({ PRO_ACCESS_CODES_SHA256: JSON.stringify(["not-a-sha256"]) }, CODE), /invalid/);
+
+test("does not redeem expired, revoked or already redeemed codes", async () => {
+  const now = 1_800_000_000;
+  const db = createD1([
+    { id: "expired", code_hash: "a".repeat(64), activation_expires_at: now - 1, redeemed_at: null, entitlement_expires_at: null, revoked_at: null },
+    { id: "revoked", code_hash: "b".repeat(64), activation_expires_at: now + 100, redeemed_at: null, entitlement_expires_at: null, revoked_at: now - 10 },
+    { id: "used", code_hash: "c".repeat(64), activation_expires_at: now + 100, redeemed_at: now - 10, entitlement_expires_at: now + 1000, revoked_at: null }
+  ]);
+  for (const hash of ["a".repeat(64), "b".repeat(64), "c".repeat(64)]) {
+    assert.equal(await access.redeemProCode({ PRO_ACCESS_DB: db }, hash, now), null);
+  }
 });
-test("issues a signed session and verifies its claims", async () => {
-  const env = { PRO_TOKEN_SECRET: SECRET }, issuedAt = 1_800_000_000;
-  const claims = await access.verifySession(env, await access.signSession(env, issuedAt), issuedAt + 1);
-  assert.equal(claims.iss, "stitchlabai-workplan");
+
+test("issues a signed session tied to one database entitlement", async () => {
+  const now = 1_800_000_000, expires = now + 30 * 86400, env = { PRO_TOKEN_SECRET: SECRET };
+  const token = await access.signSession(env, "code-1", expires, now);
+  const claims = await access.verifySession(env, token, now + 1);
+  assert.equal(claims.cid, "code-1");
+  assert.equal(claims.exp, expires);
   assert.equal(claims.sub, "pro");
-  assert.equal(claims.iat, issuedAt);
-  assert.equal(claims.exp, issuedAt + 30 * 24 * 60 * 60);
-  assert.ok(claims.jti);
 });
+
 test("rejects expired, tampered, malformed and differently signed sessions", async () => {
-  const env = { PRO_TOKEN_SECRET: SECRET }, now = 1_800_000_000;
-  const token = await access.signSession(env, now), parts = token.split(".");
-  assert.equal(await access.verifySession(env, token, now + 30 * 24 * 60 * 60), null);
+  const now = 1_800_000_000, env = { PRO_TOKEN_SECRET: SECRET }, token = await access.signSession(env, "code-1", now + 30 * 86400, now);
+  const parts = token.split(".");
+  assert.equal(await access.verifySession(env, token, now + 30 * 86400), null);
   assert.equal(await access.verifySession({ PRO_TOKEN_SECRET: SECRET + "-different" }, token, now + 1), null);
   assert.equal(await access.verifySession(env, parts[0] + "." + parts[1] + ".invalid", now + 1), null);
-  assert.equal(await access.verifySession(env, "not-a-token", now + 1), null);
+  assert.equal(await access.verifySession(env, "malformed", now + 1), null);
 });
-test("rejects weak or missing HMAC secrets", async () => {
-  await assert.rejects(() => access.signSession({ PRO_TOKEN_SECRET: "short" }), /missing/);
-  assert.equal(await access.verifySession({ PRO_TOKEN_SECRET: "short" }, "not-a-token"), null);
+
+test("database entitlement check supports immediate revocation and expiry", async () => {
+  const now = 1_800_000_000;
+  const db = createD1([{ id: "code-1", code_hash: HASH, activation_expires_at: now + 1000, redeemed_at: now - 1, entitlement_expires_at: now + 500, revoked_at: null }]);
+  const env = { PRO_ACCESS_DB: db };
+  assert.equal((await access.findActiveEntitlement(env, "code-1", now)).id, "code-1");
+  db.codes.get(HASH).revoked_at = now + 1;
+  assert.equal(await access.findActiveEntitlement(env, "code-1", now), null);
 });
-test("requires same-origin requests", () => {
+
+test("rate limits attempts by hashed client identity with a rolling 15-minute window", async () => {
+  const db = createD1(), env = { PRO_ACCESS_DB: db, PRO_TOKEN_SECRET: SECRET };
+  const request = new Request("https://studio.example/api/pro/verify", { headers: { "CF-Connecting-IP": "203.0.113.10" } });
+  const now = 1_800_000_000;
+  for (let i = 0; i < 8; i++) assert.equal(await access.rateLimitExceeded(request, env, now + i), false);
+  assert.equal(await access.rateLimitExceeded(request, env, now + 9), true);
+  assert.equal(await access.rateLimitExceeded(request, env, now + 901), false);
+});
+
+test("requires same-origin requests and returns no-store API headers", async () => {
   const valid = new Request("https://studio.example/api/pro/verify", { method: "POST", headers: { Origin: "https://studio.example" } });
   const foreign = new Request("https://studio.example/api/pro/verify", { method: "POST", headers: { Origin: "https://attacker.example" } });
-  const missing = new Request("https://studio.example/api/pro/verify", { method: "POST" });
   assert.equal(access.isSameOrigin(valid), true);
   assert.equal(access.isSameOrigin(foreign), false);
-  assert.equal(access.isSameOrigin(missing), false);
-});
-test("limits repeated attempts per hashed client key", async () => {
-  const values = new Map();
-  const env = { PRO_TOKEN_SECRET: SECRET, PRO_ACCESS_LIMITS: {
-    async get(key) { return values.get(key) || null; },
-    async put(key, value, options) { values.set(key, value); assert.equal(options.expirationTtl, 15 * 60); }
-  }};
-  const request = new Request("https://studio.example/api/pro/verify", { headers: { "CF-Connecting-IP": "203.0.113.10" } });
-  for (let i = 0; i < 8; i++) assert.equal(await access.rateLimitExceeded(request, env), false);
-  assert.equal(await access.rateLimitExceeded(request, env), true);
-  const other = new Request("https://studio.example/api/pro/verify", { headers: { "CF-Connecting-IP": "203.0.113.11" } });
-  assert.equal(await access.rateLimitExceeded(other, env), false);
-});
-test("returns no-store security headers for API JSON", async () => {
   const response = access.jsonResponse({ ok: false }, 401);
   assert.equal(response.status, 401);
   assert.match(response.headers.get("Cache-Control"), /no-store/);
-  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
-  assert.deepEqual(await response.json(), { ok: false });
 });

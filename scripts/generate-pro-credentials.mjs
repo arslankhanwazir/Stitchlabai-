@@ -1,18 +1,52 @@
 #!/usr/bin/env node
-import {createHash,randomBytes} from "node:crypto";
-import {mkdir,readFile,writeFile} from "node:fs/promises";
-import {resolve} from "node:path";
-const output=resolve(process.cwd(),"private-pro-credentials"),force=process.argv.includes("--force"),arg=process.argv.find(v=>v.startsWith("--count=")),count=arg?Number(arg.split("=")[1]):32;
-if(!Number.isInteger(count)||count<1||count>200)throw new Error("Use --count=1..200.");
-try{await readFile(resolve(output,"codes-to-issue.txt"));if(!force)throw new Error("private-pro-credentials already exists. Use --force only when intentionally rotating all codes.");}catch(e){if(e.code!=="ENOENT")throw e;}
-const normalize=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,"");
-const codes=Array.from({length:count},()=>"SLP-"+randomBytes(16).toString("hex").toUpperCase());
-const hashes=codes.map(code=>createHash("sha256").update(normalize(code),"utf8").digest("hex"));
-const tokenSecret=randomBytes(48).toString("base64url");
-await mkdir(output,{recursive:true});
-await writeFile(resolve(output,"codes-to-issue.txt"),codes.join("\n")+"\n",{mode:0o600});
-await writeFile(resolve(output,"hashes.json"),JSON.stringify(hashes,null,2)+"\n",{mode:0o600});
-await writeFile(resolve(output,"token-secret.txt"),tokenSecret+"\n",{mode:0o600});
-console.log("Generated "+count+" new Pro access codes in the Git-ignored private-pro-credentials/ directory.");
-console.log("Set hashes.json as PRO_ACCESS_CODES_SHA256 and token-secret.txt as PRO_TOKEN_SECRET in Cloudflare Pages.");
-console.log("Send codes-to-issue.txt only to verified paid customers. Never commit or host the plaintext file.");
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const output = resolve(process.cwd(), "private-pro-credentials");
+const force = process.argv.includes("--force");
+const countArg = process.argv.find(value => value.startsWith("--count="));
+const activationDaysArg = process.argv.find(value => value.startsWith("--activation-days="));
+const termDaysArg = process.argv.find(value => value.startsWith("--term-days="));
+const count = countArg ? Number(countArg.split("=")[1]) : 32;
+const activationDays = activationDaysArg ? Number(activationDaysArg.split("=")[1]) : 90;
+const termDays = termDaysArg ? Number(termDaysArg.split("=")[1]) : 30;
+
+if (!Number.isInteger(count) || count < 1 || count > 200) throw new Error("Use --count=1..200.");
+if (!Number.isInteger(activationDays) || activationDays < 1 || activationDays > 365) throw new Error("Use --activation-days=1..365.");
+if (!Number.isInteger(termDays) || termDays < 1 || termDays > 366) throw new Error("Use --term-days=1..366.");
+
+try {
+  await readFile(resolve(output, "codes-to-issue.txt"));
+  if (!force) throw new Error("private-pro-credentials already exists. Use --force only when intentionally rotating all codes.");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+
+const now = Math.floor(Date.now() / 1000);
+const activationExpiresAt = now + activationDays * 24 * 60 * 60;
+const codes = [];
+const inserts = [];
+
+for (let index = 0; index < count; index += 1) {
+  const code = "SLP-" + randomBytes(16).toString("hex").toUpperCase();
+  const normalized = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const hash = createHash("sha256").update(normalized, "utf8").digest("hex");
+  codes.push(code);
+  inserts.push(
+    "INSERT INTO pro_access_codes (id, code_hash, plan, created_at, activation_expires_at) VALUES (" +
+    "'" + randomUUID() + "', '" + hash + "', 'pro_studio_pass', " + now + ", " + activationExpiresAt + ");"
+  );
+}
+
+const tokenSecret = randomBytes(48).toString("base64url");
+await mkdir(output, { recursive: true });
+await writeFile(resolve(output, "codes-to-issue.txt"), codes.join("\n") + "\n", { mode: 0o600 });
+await writeFile(resolve(output, "seed.sql"), inserts.join("\n") + "\n", { mode: 0o600 });
+await writeFile(resolve(output, "token-secret.txt"), tokenSecret + "\n", { mode: 0o600 });
+
+console.log("Generated " + count + " Pro Studio Pass codes.");
+console.log("Activation codes expire in " + activationDays + " days; each redeems into a " + termDays + "-day session.");
+console.log("Apply private-pro-credentials/seed.sql to the PRO_ACCESS_DB database.");
+console.log("Set private-pro-credentials/token-secret.txt as the Cloudflare Pages PRO_TOKEN_SECRET secret.");
+console.log("Send codes-to-issue.txt only to verified paid customers. Never commit or publicly host the private directory.");
