@@ -145,9 +145,11 @@
     }
     async function login(secret) {
       await api("/api/admin/login", { method: "POST", body: JSON.stringify({ secret }) });
+      const result = await api("/api/admin/orders?status=all", { method: "GET", headers: {} });
+      state.orders = result.orders || [];
       $("#admin-secret").value = "";
       setView(true);
-      await loadOrders();
+      renderOrders();
     }
 
     $("#login-form").addEventListener("submit", async event => {
