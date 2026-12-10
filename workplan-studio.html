@@ -628,6 +628,11 @@
           <p id="pdf-status" style="font-size:11px;color:var(--mut);margin-top:4px;">Extracts milestones locally in your browser via PDF.js</p>
         </div>
 
+        <div id="ocr-panel" class="raised card stack" style="gap:8px;display:none;" aria-live="polite">
+          <strong style="font-size:13px;">Scanned pages detected</strong>
+          <p id="ocr-status" style="font-size:11px;color:var(--mut);">Run optional browser OCR to recognize image-only pages. The PDF itself stays in this browser.</p>
+          <button id="btn-run-ocr" class="btn alt btn-sm" type="button">Run OCR on scanned pages</button>
+        </div>
         <div>
           <label class="field-label" for="project-name">App / Project Name</label>
           <input id="project-name" class="neu-input" type="text" value="NovaPay Mobile Wallet" />
@@ -735,8 +740,10 @@
           <button id="btn-run-review" class="btn" type="button">Review my workplan</button>
           <button id="btn-export-traceability" class="btn alt btn-sm" type="button">Export requirements CSV</button>
           <button id="btn-copy-review" class="btn alt btn-sm" type="button">Copy review</button>
+          <button id="btn-run-semantic-review" class="btn alt btn-sm" type="button">Find semantic overlaps</button>
         </div>
       </div>
+      <p id="semantic-status" class="review-note" aria-live="polite">Optional semantic comparison downloads a compact model only when requested. Requirement text remains in this browser; matches are suggestions, not automatic merges.</p>
       <div class="review-grid">
         <div class="raised card review-score-card">
           <div class="review-ring" id="review-ring" style="--coverage:0deg;" role="img" aria-label="No review run yet"><div class="review-ring-inner"><strong id="review-score">—</strong><small>signals found</small></div></div>
@@ -836,7 +843,22 @@
     </div>
   </section>
 
-  <!-- SEO FAQ Section for Google Search Console & Rich Results -->
+  <section class="guide-sec" id="generated-engineering-outputs" aria-labelledby="outputs-title">
+    <div class="wrap">
+      <div class="guide-head">
+        <span class="eyebrow">WHAT YOUR WORKPLAN BECOMES</span>
+        <h2 id="outputs-title">From PDF workplan to a reviewable engineering specification.</h2>
+        <p class="lead">A structured handoff helps a team and its coding agent agree on what must be built, how it should behave and how completion will be checked.</p>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card"><div class="guide-index">01 / AGENT INSTRUCTIONS</div><h3>Claude Code and Codex project files</h3><p>Generate CLAUDE.md or AGENTS.md instructions with the chosen mobile stack, architecture boundaries, secret-handling rules and verification commands.</p></article>
+        <article class="guide-card"><div class="guide-index">02 / ACCEPTANCE</div><h3>Requirement-specific EARS criteria</h3><p>Draft ubiquitous, event-driven, state-driven, optional-feature or unwanted-behaviour statements, with tailored verification hints and owner-review flags.</p></article>
+        <article class="guide-card"><div class="guide-index">03 / TRACEABILITY</div><h3>Requirement register and overlap review</h3><p>Assign REQ identifiers, connect requirements to milestones, export acceptance and verification details as CSV, and review likely overlaps before merging anything.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workplan Studio FAQ -->
   <section class="faq-sec" aria-label="Frequently Asked Questions">
     <div class="wrap">
       <div style="text-align:center;max-width:680px;margin:0 auto 30px;">
@@ -858,11 +880,11 @@
         </article>
         <article class="raised card faq-item">
           <h3>Does Workplan Studio send my PDF to Gemini, Grok or another AI model?</h3>
-          <p>No. The current PDF text extraction and readiness review run in your browser. The page does not send your workplan to an AI provider. An optional AI review would require a separate, clearly disclosed server-side feature.</p>
+          <p>No. PDF extraction, OCR and optional semantic comparison run in your browser. The semantic model is downloaded on demand, but the workplan text is not sent to Gemini, Grok or an external AI inference API.</p>
         </article>
         <article class="raised card faq-item">
           <h3>Can I use a scanned PDF or image-only workplan?</h3>
-          <p>The current PDF importer extracts selectable text. If a PDF is a scan with no text layer, run OCR separately and paste the resulting text into the workplan editor.</p>
+          <p>The importer extracts selectable PDF text and reconstructs table rows from page coordinates. For image-only pages, run optional browser OCR; scanned pages are processed in batches of up to 20.</p>
         </article>
       </div>
     </div>
@@ -1133,6 +1155,134 @@ Milestone 4: Accessibility & Fastlane CI/CD
       isPro: false,
       milestones: []
     };
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (!tesseractLoadPromise) {
+        tesseractLoadPromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+          script.async = true;
+          script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR engine did not initialize'));
+          script.onerror = () => { tesseractLoadPromise = null; reject(new Error('Could not load the OCR engine')); };
+          document.head.appendChild(script);
+        });
+      }
+      return tesseractLoadPromise;
+    }
+
+    async function runPdfOcr() {
+      const button = document.getElementById('btn-run-ocr');
+      const status = document.getElementById('ocr-status');
+      if (!lastUploadedPdf || !scannedPdfPages.length) {
+        status.textContent = 'No scanned pages are waiting for OCR.';
+        return;
+      }
+      button.disabled = true;
+      const batch = scannedPdfPages.slice(0, 20);
+      let worker = null;
+      let pdf = null;
+      try {
+        status.textContent = 'Loading the browser OCR engine and English language data…';
+        const Tesseract = await loadTesseract();
+        worker = await Tesseract.createWorker('eng', 1, {
+          logger: message => {
+            if (message && message.status) {
+              const progress = typeof message.progress === 'number' ? ' ' + Math.round(message.progress * 100) + '%' : '';
+              status.textContent = 'OCR: ' + message.status + progress;
+            }
+          }
+        });
+        const pdfjsLib = await loadPdfJs();
+        pdf = await pdfjsLib.getDocument({ data: await lastUploadedPdf.arrayBuffer(), isEvalSupported: false, useSystemFonts: true }).promise;
+        for (let index = 0; index < batch.length; index++) {
+          const pageNumber = batch[index];
+          status.textContent = 'Recognizing scanned page ' + pageNumber + ' (' + (index + 1) + ' of ' + batch.length + ')…';
+          const page = await pdf.getPage(pageNumber);
+          const viewport = page.getViewport({ scale: 1.45 });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          const context = canvas.getContext('2d', { alpha: false });
+          await page.render({ canvasContext: context, viewport }).promise;
+          const result = await worker.recognize(canvas);
+          const recognized = result && result.data && result.data.text ? result.data.text.trim() : '';
+          if (recognized) lastPdfPageTexts[pageNumber - 1] = recognized;
+          canvas.width = 0;
+          canvas.height = 0;
+          if (typeof page.cleanup === 'function') page.cleanup();
+        }
+        scannedPdfPages = scannedPdfPages.filter(number => !batch.includes(number));
+        state.workplanText = lastPdfPageTexts.filter(Boolean).join('\n\n').trim();
+        document.getElementById('workplan-text').value = state.workplanText;
+        status.textContent = scannedPdfPages.length
+          ? 'Recognized ' + batch.length + ' scanned pages. ' + scannedPdfPages.length + ' remain; run OCR again.'
+          : 'OCR complete. All detected scanned pages were processed in this browser.';
+        render();
+        showToast('Scanned PDF text extracted locally');
+      } catch (error) {
+        status.textContent = error && error.message ? error.message : 'OCR could not complete. You can still paste extracted text.';
+      } finally {
+        if (worker) {
+          try { await worker.terminate(); } catch (error) {}
+        }
+        if (pdf && typeof pdf.destroy === 'function') {
+          try { await pdf.destroy(); } catch (error) {}
+        }
+        button.disabled = false;
+      }
+    }
+
+    async function runSemanticReview() {
+      const button = document.getElementById('btn-run-semantic-review');
+      const status = document.getElementById('semantic-status');
+      const requirements = flattenRequirements(currentMilestones());
+      if (requirements.length < 2) {
+        status.textContent = 'Add at least two requirements before running semantic comparison.';
+        return;
+      }
+      if (requirements.length > 120) {
+        status.textContent = 'This browser run is limited to 120 requirements. Export the full register, then narrow the workplan for semantic review.';
+        return;
+      }
+      button.disabled = true;
+      semanticDuplicates = [];
+      try {
+        status.textContent = 'Loading the compact semantic model on demand. Your workplan remains in this browser…';
+        if (!semanticPipelinePromise) {
+          semanticPipelinePromise = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2')
+            .then(module => module.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2'))
+            .catch(error => { semanticPipelinePromise = null; throw error; });
+        }
+        const extractor = await semanticPipelinePromise;
+        const vectors = [];
+        for (let start = 0; start < requirements.length; start += 16) {
+          const batch = requirements.slice(start, start + 16);
+          status.textContent = 'Comparing requirement meaning: ' + Math.min(start + batch.length, requirements.length) + ' of ' + requirements.length + '…';
+          const tensor = await extractor(batch.map(row => row.requirement), { pooling: 'mean', normalize: true });
+          tensor.tolist().forEach(vector => vectors.push(Array.from(vector, Number)));
+        }
+        for (let left = 0; left < requirements.length; left++) {
+          for (let right = left + 1; right < requirements.length; right++) {
+            const a = vectors[left], b = vectors[right];
+            let similarity = 0;
+            for (let dimension = 0; dimension < Math.min(a.length, b.length); dimension++) similarity += a[dimension] * b[dimension];
+            if (similarity >= 0.82) semanticDuplicates.push({
+              first: requirements[left],
+              duplicate: requirements[right],
+              score: Number(similarity.toFixed(3))
+            });
+          }
+        }
+        semanticDuplicates.sort((a, b) => b.score - a.score);
+        renderReview();
+        status.textContent = 'Semantic comparison complete: ' + semanticDuplicates.length + ' possible overlaps. Review each pair; nothing was merged automatically.';
+      } catch (error) {
+        status.textContent = 'Semantic comparison could not load or run. Check the connection and retry. ' + (error && error.message ? error.message : '');
+      } finally {
+        button.disabled = false;
+      }
+    }
 
     async function checkProSession() {
       try {
@@ -1539,6 +1689,11 @@ Milestone 4: Accessibility & Fastlane CI/CD
 
       document.getElementById('btn-clear').addEventListener('click', () => {
         state.workplanText = '';
+        lastUploadedPdf = null;
+        lastPdfPageTexts = [];
+        scannedPdfPages = [];
+        document.getElementById('ocr-panel').style.display = 'none';
+        semanticDuplicates = [];
         document.getElementById('workplan-text').value = '';
         render();
       });
@@ -1555,6 +1710,9 @@ Milestone 4: Accessibility & Fastlane CI/CD
           return;
         }
         if (isPdf) {
+          lastPdfPageTexts = [];
+          scannedPdfPages = [];
+          document.getElementById('ocr-panel').style.display = 'none';
           status.textContent = 'Loading the PDF text engine…';
           let pdf = null;
           try {
@@ -1566,16 +1724,22 @@ Milestone 4: Accessibility & Fastlane CI/CD
             for (let i = 1; i <= pdf.numPages; i++) {
               const page = await pdf.getPage(i);
               const textContent = await page.getTextContent();
-              const pageText = textContent.items.map(item => item.str + (item.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+\n/g, '\n');
+              const pageText = window.WorkplanEngine.reconstructPdfLines(textContent.items);
+              lastPdfPageTexts[i - 1] = pageText;
+              if (pageText.replace(/\s/g, '').length < 32) scannedPdfPages.push(i);
               extracted += pageText + '\n\n';
               if (typeof page.cleanup === 'function') page.cleanup();
             }
+            lastUploadedPdf = file;
+            const ocrPanel = document.getElementById('ocr-panel');
+            ocrPanel.style.display = scannedPdfPages.length ? 'flex' : 'none';
+            document.getElementById('ocr-status').textContent = scannedPdfPages.length + ' scanned page(s) detected. OCR processes up to 20 pages per run.';
             state.workplanText = extracted.trim();
             document.getElementById('workplan-text').value = state.workplanText;
             if (!state.workplanText) {
-              status.textContent = 'No selectable text was found. This may be a scanned PDF; run OCR separately, then paste the extracted text.';
+              status.textContent = 'No selectable text found. Run optional OCR below to recognize scanned pages.';
             } else {
-              status.textContent = 'Extracted text from ' + pdf.numPages + ' page(s). The PDF was processed in this browser.';
+              status.textContent = 'Extracted text from ' + pdf.numPages + ' page(s), preserving column gaps for table reconstruction.' + (scannedPdfPages.length ? ' Scanned pages were detected; optional OCR is available below.' : '');
               showToast('Loaded ' + file.name);
             }
             render();
@@ -1587,6 +1751,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
             }
           }
         } else {
+          lastUploadedPdf = null;
+          lastPdfPageTexts = [];
+          scannedPdfPages = [];
+          document.getElementById('ocr-panel').style.display = 'none';
           try {
             state.workplanText = (await file.text()).trim();
             document.getElementById('workplan-text').value = state.workplanText;
@@ -1700,7 +1868,17 @@ Milestone 4: Accessibility & Fastlane CI/CD
       var rows = [];
       milestones.forEach(function (milestone) {
         (milestone.tasks || []).forEach(function (task) {
-          if (task && task.trim()) rows.push({ id:'REQ-'+String(rows.length+1).padStart(3,'0'), milestone:milestone.title, requirement:task.trim() });
+          if (!task || !task.trim()) return;
+          var draft = window.WorkplanEngine.buildAcceptanceDraft(task.trim());
+          rows.push({
+            id: 'REQ-' + String(rows.length + 1).padStart(3, '0'),
+            milestone: milestone.title,
+            requirement: task.trim(),
+            acceptance: draft.criteria,
+            type: draft.type,
+            verification: draft.verification,
+            needsOwnerReview: draft.needsOwnerReview
+          });
         });
       });
       return rows;
@@ -1722,11 +1900,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       ];
       var vaguePattern=/\b(improve|enhance|optimi[sz]e|support|handle|manage|robust|seamless|user.friendly|fast|easy|properly|as needed|etc)\b/i;
       var vague=requirements.filter(function(r){return vaguePattern.test(r.requirement);});
-      var normalized={},duplicates=[];
-      requirements.forEach(function(r){
-        var key=r.requirement.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-        if(normalized[key])duplicates.push({first:normalized[key],duplicate:r});else normalized[key]=r;
-      });
+      var duplicates = window.WorkplanEngine.findPotentialDuplicates(requirements);
       var riskTerms=[
         {re:/payment|billing|subscription|checkout|refund/i,label:'Payments or billing'},
         {re:/login|authentication|authorization|role|permission|account/i,label:'Identity and access'},
@@ -1736,7 +1910,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         {re:/offline|background sync|push notification|realtime/i,label:'Offline or background processing'}
       ];
       var risks=riskTerms.filter(function(term){return term.re.test(source);}).map(function(term){return term.label;});
-      return {source:source,milestones:milestones,requirements:requirements,checks:checks,found:checks.filter(function(c){return c.ok;}).length,total:checks.length,vague:vague,duplicates:duplicates,risks:risks};
+      return {source:source,milestones:milestones,requirements:requirements,checks:checks,found:checks.filter(function(c){return c.ok;}).length,total:checks.length,vague:vague,duplicates:duplicates,semanticDuplicates:semanticDuplicates,risks:risks};
     }
     function csvCell(value){
       var text=String(value==null?'':value);
@@ -1745,9 +1919,9 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
     function csv(){
       var data=analyse();
-      var rows=[['Requirement ID','Milestone','Requirement','Acceptance Criteria Draft','Verification','Risk Signals']];
+      var rows=[['Requirement ID','Milestone','Requirement','EARS Pattern','Acceptance Criteria Draft','Verification','Owner Review Required','Risk Signals']];
       data.requirements.forEach(function(r){
-        rows.push([r.id,r.milestone,r.requirement,'WHEN the workflow "'+r.requirement+'" is initiated, THE SYSTEM SHALL complete the specified outcome; confirm details with the requirement owner.','Add a test or observable review step for this requirement.',data.risks.join('; ')]);
+        rows.push([r.id,r.milestone,r.requirement,r.type,r.acceptance,r.verification,r.needsOwnerReview?'Yes':'Confirm with owner',data.risks.join('; ')]);
       });
       return '\uFEFF'+rows.map(function(row){return row.map(csvCell).join(',');}).join('\r\n');
     }
@@ -1756,9 +1930,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
       var lines=['# Workplan Quality Review — '+((document.getElementById('project-name')||{}).value||'Untitled Project'),'','- Review type: Local rules-based checklist (not an AI review)','- Evidence signals found: '+data.found+' / '+data.total,'- Milestones detected: '+data.milestones.length,'- Requirement rows: '+data.requirements.length,'','## Coverage checks'];
       data.checks.forEach(function(c){lines.push('- ['+(c.ok?'x':' ')+'] '+c.title+(c.ok?'':' — '+c.fix));});
       lines.push('','## Clarity issues');
-      if(!data.vague.length&&!data.duplicates.length)lines.push('- No vague-phrase or duplicate signals were detected by the basic rules.');
+      if(!data.vague.length&&!data.duplicates.length&&!data.semanticDuplicates.length)lines.push('- No vague-phrase or likely overlap signals were detected. This is not proof that requirements are distinct.');
       data.vague.forEach(function(r){lines.push('- Vague wording in '+r.id+': '+r.requirement);});
-      data.duplicates.forEach(function(r){lines.push('- Possible duplicate: '+r.duplicate.id+' resembles '+r.first.id+'.');});
+      data.duplicates.forEach(function(r){lines.push('- Lexical overlap candidate ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' resembles '+r.first.id+'. Review before merging.');});
+      data.semanticDuplicates.forEach(function(r){lines.push('- Semantic overlap candidate ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may overlap '+r.first.id+'. Similarity is a review signal, not proof of duplication.');});
       lines.push('','## Risk signals to review');
       if(!data.risks.length)lines.push('- No keyword-based risk signals detected. This does not mean the project is risk-free.');
       data.risks.forEach(function(r){lines.push('- '+r);});
@@ -1793,7 +1968,8 @@ Milestone 4: Accessibility & Fastlane CI/CD
       });
       var clarity=[];
       data.vague.forEach(function(r){clarity.push(r.id+': specify what "'+r.requirement+'" means in observable terms.');});
-      data.duplicates.forEach(function(r){clarity.push('Possible duplicate: '+r.duplicate.id+' overlaps '+r.first.id+'.');});
+      data.duplicates.forEach(function(r){clarity.push('Lexical overlap ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may overlap '+r.first.id+'. Review before merging.');});
+      data.semanticDuplicates.forEach(function(r){clarity.push('Semantic overlap ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may express a similar intent to '+r.first.id+'. Human review required.');});
       renderList('review-clarity',clarity,'No obvious vague phrases or duplicates were detected by this basic text check.');
       var riskNotes=data.risks.slice();
       if(riskNotes.length&&!data.checks.find(function(c){return c.key==='security';}).ok)riskNotes.push('Risk terms appear, but no security/privacy controls were detected. Add explicit controls and tests.');
@@ -1825,8 +2001,12 @@ Milestone 4: Accessibility & Fastlane CI/CD
         if(window.__stitchlabAnalyticsAllowed===true&&typeof window.gtag==='function')window.gtag('event','workplan_traceability_export');
       });
       if(copyButton)copyButton.addEventListener('click',copyReview);
+      var semanticButton=document.getElementById('btn-run-semantic-review');
+      if(semanticButton)semanticButton.addEventListener('click',runSemanticReview);
+      var ocrButton=document.getElementById('btn-run-ocr');
+      if(ocrButton)ocrButton.addEventListener('click',runPdfOcr);
       var input=document.getElementById('workplan-text');
-      if(input)input.addEventListener('input',function(){if(reviewResult)window.setTimeout(renderReview,180);});
+      if(input)input.addEventListener('input',function(){semanticDuplicates=[];var status=document.getElementById('semantic-status');if(status)status.textContent='Workplan changed. Run semantic comparison again to refresh possible overlaps.';if(reviewResult)window.setTimeout(renderReview,180);});
       var menu=document.getElementById('btn-menu');
       if(menu){menu.setAttribute('aria-expanded','false');menu.addEventListener('click',function(){var links=document.getElementById('nav-links');menu.setAttribute('aria-expanded',links&&links.classList.contains('open')?'true':'false');});}
       if('IntersectionObserver'in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
