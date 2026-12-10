@@ -180,9 +180,9 @@ async function runZohoMailSelfTest(env, secrets) {
   const mailBase = trimmed(env.ZOHO_MAIL_API_BASE_URL);
   const accountShape = baseShape(accountsBase, "https://accounts.zoho.com");
   const mailShape = baseShape(mailBase, "https://mail.zoho.com");
-  if (!accountShape.validUrl || !accountShape.isHttps || accountShape.hasPath ||
+  if (!accountShape.validUrl || !accountShape.isHttps || !accountShape.matchesExpectedOrigin || accountShape.hasPath ||
       accountShape.hasQueryOrHash || accountShape.hasEmbeddedCredentials ||
-      !mailShape.validUrl || !mailShape.isHttps || mailShape.hasPath ||
+      !mailShape.validUrl || !mailShape.isHttps || !mailShape.matchesExpectedOrigin || mailShape.hasPath ||
       mailShape.hasQueryOrHash || mailShape.hasEmbeddedCredentials) {
     return { ok: false, stage: "configuration", error: "Zoho Accounts and Mail API base URLs must be clean HTTPS base URLs." };
   }
@@ -192,7 +192,7 @@ async function runZohoMailSelfTest(env, secrets) {
     client_secret: trimmed(env.ZOHO_CLIENT_SECRET),
     refresh_token: trimmed(env.ZOHO_REFRESH_TOKEN)
   };
-  const built = makeZohoRefreshRequest(accountsBase, credentials, true);
+  const built = makeZohoRefreshRequest(accountsBase, credentials, false);
   let oauthResponse;
   let oauthBody;
   try {
