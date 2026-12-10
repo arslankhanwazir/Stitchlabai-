@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
     const accessHash = await hashToken(accessToken);
     const sessionToken = makeSessionToken();
     const sessionHash = await hashToken(sessionToken);
-    const sessionExpiresAt = now + 365 * 24 * 60 * 60;
+    const sessionExpiresAt = now + 10 * 365 * 24 * 60 * 60;
 
     const consumed = await env.PRO_ACCESS_DB.prepare(
       "UPDATE payment_orders SET service_access_token_used_at = ?, " +
@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const cookie = "stitchlab_audit_session=" + sessionToken +
-      "; Path=/api/service; HttpOnly; Secure; SameSite=Strict; Max-Age=" + (365 * 24 * 60 * 60);
+      "; Path=/api/service; HttpOnly; Secure; SameSite=Strict; Max-Age=" + (10 * 365 * 24 * 60 * 60);
     return new Response(JSON.stringify({ ok: true, status: "active" }), {
       status: 200,
       headers: {
