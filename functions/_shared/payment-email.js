@@ -51,6 +51,7 @@ export async function sendProAccessEmail(env, order, code, idempotencyKey) {
     body: JSON.stringify({
       from: env.PAYMENT_FROM_EMAIL,
       to: [order.customer_email],
+      reply_to: ["arslan@stitchlabai.space"],
       subject: "Your StitchLab AI Pro Studio Pass access code",
       html,
       text
