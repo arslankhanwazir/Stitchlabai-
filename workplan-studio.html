@@ -33,7 +33,7 @@
     {"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/","email":"arslan@stitchlabai.space"},
     {"@type":"WebPage","@id":"https://stitchlabai.space/workplan-studio#webpage","url":"https://stitchlabai.space/workplan-studio","name":"PDF Workplan to Claude Code and Codex Specs | StitchLab AI","description":"Convert mobile-app PDF workplans into coding-agent instructions, requirement-specific EARS drafts, QA checks and traceable handoffs.","publisher":{"@id":"https://stitchlabai.space/#organization"},"inLanguage":"en"},
     {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#workplan-service","name":"StitchLab AI Workplan Studio","serviceType":"PDF workplan conversion to mobile engineering specifications and AI coding-agent project instructions","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio","description":"A browser-based workflow that extracts mobile app milestones from PDF workplans, drafts requirement-specific acceptance criteria, reviews requirement overlap and exports instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor.","offers":[{"@type":"Offer","name":"Free Builder","price":"0","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing"},{"@type":"Offer","name":"Pro Studio Pass","price":"20","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"20","priceCurrency":"USD","unitText":"MONTH"}}]},
-    {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#architect-audit","name":"Architect + Workplan Audit","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio#pricing","offers":{"@type":"Offer","price":"299","priceCurrency":"USD"}},
+    {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#architect-audit","name":"Architect + Workplan Audit","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio#pricing","offers":{"@type":"Offer","price":"249","priceCurrency":"USD"}},
     {"@type":"BreadcrumbList","@id":"https://stitchlabai.space/workplan-studio#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},{"@type":"ListItem","position":2,"name":"Workplan Studio","item":"https://stitchlabai.space/workplan-studio"}]}
   ]
 }
@@ -819,14 +819,14 @@
           <button type="button" class="btn select-plan-btn" data-tier="pro" data-plan="Pro Studio Pass ($20 / PKR 5,600 mo)" style="width:100%;">Get Pro Access ($20)</button>
         </div>
 
-        <!-- Tier 3: Architect + Audit ($299 / PKR 83,000) -->
+        <!-- Tier 3: Architect + Audit ($249 / PKR 69,000) -->
         <div class="raised card pricing-card">
           <div>
             <span class="label">Permanent Client Retainer</span>
             <h3 style="margin-top:6px;">Architect + Audit</h3>
             <div class="price-row" style="margin:14px 0;">
-              <span class="price-big">$299<span style="font-size:14px;font-weight:500;color:var(--mut);">/proj</span></span>
-              <span class="price-pkr">/ PKR 83,000</span>
+              <span class="price-big">$249<span style="font-size:14px;font-weight:500;color:var(--mut);">/proj</span></span>
+              <span class="price-pkr">/ PKR 69,000</span>
             </div>
             <ul class="feat-list">
               <li>Senior Architect reviews your PDF workplan</li>
@@ -835,7 +835,7 @@
               <li>1-on-1 handoff call with your dev/client</li>
             </ul>
           </div>
-          <button type="button" class="btn alt select-plan-btn" data-tier="audit" data-plan="Architect + Vibe-Code Audit ($299 / PKR 83,000)" style="width:100%;">Book &amp; Pay ($299)</button>
+          <button type="button" class="btn alt select-plan-btn" data-tier="audit" data-plan="Architect + Vibe-Code Audit ($249 / PKR 69,000)" style="width:100%;">Book &amp; Pay ($249)</button>
         </div>
       </div>
     </div>
@@ -1071,8 +1071,8 @@
         label: 'Pay $20.00 USD via Payoneer →'
       },
       audit: {
-        url: 'https://link.payoneer.com/Token?t=787999581A694DA497E4BFC80A5B1D13&src=pl',
-        label: 'Pay $299.00 USD via Payoneer →'
+        url: 'https://wa.me/923358074323?text=Please%20send%20me%20the%20Payoneer%20payment%20link%20for%20the%20%24249%20Architect%20%2B%20Audit%20plan.',
+        label: 'Request $249 USD Payoneer link →'
       }
     };
 
@@ -1852,7 +1852,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         btn.addEventListener('click', () => openModal(btn.dataset.plan, 'pk', btn.dataset.tier || 'pro'));
       });
       document.getElementById('btn-open-audit').addEventListener('click', () => {
-        openModal('Architect + Vibe-Code Audit ($299 / PKR 83,000)', 'pk', 'audit');
+        openModal('Architect + Vibe-Code Audit ($249 / PKR 69,000)', 'pk', 'audit');
       });
       document.getElementById('btn-have-code').addEventListener('click', () => {
         openModal('Activate Pro Studio', 'unlock', 'pro');
