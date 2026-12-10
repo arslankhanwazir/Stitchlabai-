@@ -1222,6 +1222,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       }
       button.disabled = true;
       const batch = scannedPdfPages.slice(0, 20);
+      const failedPages = [];
       let worker = null;
       let pdf = null;
       try {
@@ -1250,6 +1251,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
           const result = await worker.recognize(canvas);
           const recognized = result && result.data && result.data.text ? result.data.text.trim() : '';
           if (recognized) lastPdfPageTexts[pageNumber - 1] = recognized;
+          else failedPages.push(pageNumber);
           canvas.width = 0;
           canvas.height = 0;
           if (typeof page.cleanup === 'function') page.cleanup();
@@ -1258,9 +1260,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
         invalidateSemanticReview('OCR changed the extracted workplan. Review findings are being refreshed.');
         state.workplanText = lastPdfPageTexts.filter(Boolean).join('\n\n').trim();
         document.getElementById('workplan-text').value = state.workplanText;
-        status.textContent = scannedPdfPages.length
-          ? 'Recognized ' + batch.length + ' scanned pages. ' + scannedPdfPages.length + ' remain; run OCR again.'
-          : 'OCR complete. All detected scanned pages were processed in this browser.';
+        const failedNote = failedPages.length ? ' OCR returned no text for page(s): ' + failedPages.join(', ') + '. Review these pages manually.' : '';
+        status.textContent = (scannedPdfPages.length
+          ? 'Processed ' + batch.length + ' scanned pages. ' + scannedPdfPages.length + ' remain; run OCR again.'
+          : 'OCR pass complete for all detected scanned pages.') + failedNote;
         render();
         refreshWorkplanReview();
         showToast('Scanned PDF text extracted locally');
@@ -1362,6 +1365,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
     let tesseractLoadPromise = null;
     let semanticPipelinePromise = null;
     let semanticDuplicates = [];
+    let workplanReviewRefreshTimer = null;
 
     function invalidateSemanticReview(message) {
       semanticDuplicates = [];
@@ -1370,9 +1374,13 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
 
     function refreshWorkplanReview() {
-      if (window.WorkplanStudioReview && typeof window.WorkplanStudioReview.render === 'function') {
-        window.WorkplanStudioReview.render();
-      }
+      if (workplanReviewRefreshTimer !== null) window.clearTimeout(workplanReviewRefreshTimer);
+      workplanReviewRefreshTimer = window.setTimeout(() => {
+        workplanReviewRefreshTimer = null;
+        if (window.WorkplanStudioReview && typeof window.WorkplanStudioReview.render === 'function') {
+          window.WorkplanStudioReview.render();
+        }
+      }, 220);
     }
 
     function parseWorkplan(text) {
@@ -1947,7 +1955,8 @@ Milestone 4: Accessibility & Fastlane CI/CD
       ];
       var vaguePattern=/\b(improve|enhance|optimi[sz]e|support|handle|manage|robust|seamless|user.friendly|fast|easy|properly|as needed|etc)\b/i;
       var vague=requirements.filter(function(r){return vaguePattern.test(r.requirement);});
-      var duplicates = window.WorkplanEngine.findPotentialDuplicates(requirements);
+      var duplicateAnalysisSkipped = requirements.length > 600;
+      var duplicates = duplicateAnalysisSkipped ? [] : window.WorkplanEngine.findPotentialDuplicates(requirements);
       var riskTerms=[
         {re:/payment|billing|subscription|checkout|refund/i,label:'Payments or billing'},
         {re:/login|authentication|authorization|role|permission|account/i,label:'Identity and access'},
@@ -1957,7 +1966,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         {re:/offline|background sync|push notification|realtime/i,label:'Offline or background processing'}
       ];
       var risks=riskTerms.filter(function(term){return term.re.test(source);}).map(function(term){return term.label;});
-      return {source:source,milestones:milestones,requirements:requirements,checks:checks,found:checks.filter(function(c){return c.ok;}).length,total:checks.length,vague:vague,duplicates:duplicates,semanticDuplicates:semanticDuplicates,risks:risks};
+      return {source:source,milestones:milestones,requirements:requirements,checks:checks,found:checks.filter(function(c){return c.ok;}).length,total:checks.length,vague:vague,duplicates:duplicates,semanticDuplicates:semanticDuplicates,duplicateAnalysisSkipped:duplicateAnalysisSkipped,risks:risks};
     }
     function csvCell(value){
       var text=String(value==null?'':value);
@@ -1977,6 +1986,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       var lines=['# Workplan Quality Review — '+((document.getElementById('project-name')||{}).value||'Untitled Project'),'','- Review type: Deterministic engineering checks plus optional local embedding similarity (not a generative AI review)','- Evidence signals found: '+data.found+' / '+data.total,'- Milestones detected: '+data.milestones.length,'- Requirement rows: '+data.requirements.length,'','## Coverage checks'];
       data.checks.forEach(function(c){lines.push('- ['+(c.ok?'x':' ')+'] '+c.title+(c.ok?'':' — '+c.fix));});
       lines.push('','## Clarity issues');
+      if(data.duplicateAnalysisSkipped)lines.push('- Lexical overlap scan skipped because the workplan contains more than 600 requirement rows. Reduce the document for overlap analysis; the requirements register remains exportable.');
       if(!data.vague.length&&!data.duplicates.length&&!data.semanticDuplicates.length)lines.push('- No vague-phrase or likely overlap signals were detected. This is not proof that requirements are distinct.');
       data.vague.forEach(function(r){lines.push('- Vague wording in '+r.id+': '+r.requirement);});
       data.duplicates.forEach(function(r){lines.push('- Lexical overlap candidate ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' resembles '+r.first.id+'. Review before merging.');});
@@ -2014,6 +2024,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         body.appendChild(title);body.appendChild(detail);card.appendChild(dot);card.appendChild(body);checks.appendChild(card);
       });
       var clarity=[];
+      if(data.duplicateAnalysisSkipped)clarity.push('Lexical overlap scan skipped: more than 600 requirements. Export the full register and analyse a smaller section.');
       data.vague.forEach(function(r){clarity.push(r.id+': specify what "'+r.requirement+'" means in observable terms.');});
       data.duplicates.forEach(function(r){clarity.push('Lexical overlap ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may overlap '+r.first.id+'. Review before merging.');});
       data.semanticDuplicates.forEach(function(r){clarity.push('Semantic overlap ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may express a similar intent to '+r.first.id+'. Human review required.');});
@@ -2021,7 +2032,6 @@ Milestone 4: Accessibility & Fastlane CI/CD
       var riskNotes=data.risks.slice();
       if(riskNotes.length&&!data.checks.find(function(c){return c.key==='security';}).ok)riskNotes.push('Risk terms appear, but no security/privacy controls were detected. Add explicit controls and tests.');
       renderList('review-risks',riskNotes,'No keyword-based risk categories were detected. Review the actual system context before treating this as low risk.');
-      if(window.__stitchlabAnalyticsAllowed===true&&typeof window.gtag==='function')window.gtag('event','workplan_review_run',{requirement_count:data.requirements.length,milestone_count:data.milestones.length,evidence_signals:data.found});
       return data;
     }
     function fallbackCopy(text){
@@ -2053,7 +2063,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       var ocrButton=document.getElementById('btn-run-ocr');
       if(ocrButton)ocrButton.addEventListener('click',runPdfOcr);
       var input=document.getElementById('workplan-text');
-      if(input)input.addEventListener('input',function(){semanticDuplicates=[];var status=document.getElementById('semantic-status');if(status)status.textContent='Workplan changed. Run semantic comparison again to refresh possible overlaps.';if(reviewResult)window.setTimeout(renderReview,180);});
+      
       var menu=document.getElementById('btn-menu');
       if(menu){menu.setAttribute('aria-expanded','false');menu.addEventListener('click',function(){var links=document.getElementById('nav-links');menu.setAttribute('aria-expanded',links&&links.classList.contains('open')?'true':'false');});}
       if('IntersectionObserver'in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
