@@ -133,8 +133,12 @@
   nav.top .wrap{display:flex; align-items:center; justify-content:space-between; height:70px;}
   .brand{display:inline-flex; align-items:center; justify-content:center; flex:none; width:54px; height:54px; padding:4px; background:#fff; border:1px solid rgba(42,52,70,.12); border-radius:14px; box-shadow:4px 4px 8px var(--sh1), -4px -4px 8px var(--sh2); line-height:0;}
   .brand img{display:block; width:100%; height:100%; object-fit:contain;}
-  .links{display:flex; gap:26px; font-size:14px; font-weight:500; color:var(--mut);}
-  .links a:hover{color:var(--acc);}
+  .links{display:flex; align-items:center; gap:12px; font-size:13px; font-weight:600; color:var(--mut);}
+  .links a{display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:8px 11px; border:1px solid rgba(42,52,70,.06); border-radius:12px; background:var(--bg); box-shadow:4px 4px 8px var(--sh1), -4px -4px 8px var(--sh2); transition:color .18s ease, transform .18s ease, box-shadow .18s ease, background .18s ease;}
+  .links a:hover{color:var(--acc); transform:translateY(-2px); box-shadow:6px 6px 11px var(--sh1), -5px -5px 11px var(--sh2);}
+  .links a:active{transform:translateY(1px); box-shadow:inset 3px 3px 6px var(--sh1), inset -3px -3px 6px var(--sh2);}
+  .links a.active{background:var(--acc); border-color:transparent; color:#fff; box-shadow:0 6px 14px rgba(47,111,224,.28), inset 0 1px 1px rgba(255,255,255,.18); transform:translateY(-1px);}
+  .links a.active:hover{background:var(--acc); color:#fff;}
   .menu-btn{display:none; width:44px; height:44px; border:none; border-radius:12px; background:var(--bg); box-shadow:6px 6px 12px var(--sh1), -6px -6px 12px var(--sh2); padding:0; cursor:pointer; align-items:center; justify-content:center; flex-direction:column; gap:5px; flex:none;}
   .menu-btn span{display:block; width:18px; height:2px; background:var(--tx); border-radius:2px;}
   @media(max-width:760px){
@@ -867,8 +871,33 @@
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
     }
+    var navItems = Array.prototype.slice.call(navLinks.querySelectorAll('a'));
+    function setActive(link){
+      navItems.forEach(function(item){
+        var active = item === link;
+        item.classList.toggle('active', active);
+        if(active) item.setAttribute('aria-current', 'location');
+        else item.removeAttribute('aria-current');
+      });
+    }
+    function syncActiveFromLocation(){
+      var current = null;
+      navItems.forEach(function(item){
+        var target = new URL(item.href, window.location.href);
+        if(target.origin === window.location.origin && target.pathname === window.location.pathname &&
+           target.hash && target.hash === window.location.hash) current = item;
+      });
+      if(current) setActive(current);
+    }
     menuBtn.addEventListener('click', function(){ setMenu(!navLinks.classList.contains('open')); });
-    navLinks.addEventListener('click', function(e){ if(e.target.closest('a')) setMenu(false); });
+    navLinks.addEventListener('click', function(e){
+      var link = e.target.closest('a');
+      if(!link) return;
+      setActive(link);
+      setMenu(false);
+    });
+    window.addEventListener('hashchange', syncActiveFromLocation);
+    syncActiveFromLocation();
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
   })();
 
