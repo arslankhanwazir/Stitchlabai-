@@ -1,5 +1,6 @@
 const TOKEN_ISSUER = "stitchlabai-workplan";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const MAX_SESSION_SECONDS = 10 * 365 * 24 * 60 * 60;
 const RATE_WINDOW_SECONDS = 15 * 60;
 const RATE_LIMIT = 8;
 
@@ -98,7 +99,7 @@ export async function verifySession(env, token, now = Math.floor(Date.now() / 10
     if (payload.iss !== TOKEN_ISSUER || payload.sub !== "pro" || payload.v !== 1) return null;
     if (typeof payload.cid !== "string" || !payload.cid) return null;
     if (!Number.isInteger(payload.exp) || (!allowExpired && payload.exp <= now) || !Number.isInteger(payload.iat) || payload.iat > now + 60) return null;
-    if (payload.exp - payload.iat > SESSION_SECONDS + 60) return null;
+    if (payload.exp - payload.iat > MAX_SESSION_SECONDS + 60) return null;
     const signatureText = parts[2].replace(/-/g, "+").replace(/_/g, "/");
     const padded = signatureText + "=".repeat((4 - signatureText.length % 4) % 4);
     const signature = Uint8Array.from(atob(padded), character => character.charCodeAt(0));
