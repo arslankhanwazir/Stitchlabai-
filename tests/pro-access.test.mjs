@@ -200,3 +200,16 @@ test("Architect + Audit checkout cannot present the Pro access-code entry tab", 
   assert.match(workplanHtml, /unlockTab\.style\.display = isAuditTier \? 'none' : ''/);
   assert.match(workplanHtml, /if \(isAuditTier && tabKey === 'unlock'\) tabKey = 'pk'/);
 });
+
+
+test("customer plan cards show Pro expiry and separate Architect Audit service status", () => {
+  assert.match(workplanHtml, /id="pro-plan-card"/);
+  assert.match(workplanHtml, /id="pro-plan-activated"/);
+  assert.match(workplanHtml, /id="pro-plan-expires"/);
+  assert.match(workplanHtml, /id="audit-plan-card"/);
+  assert.match(workplanHtml, /id="audit-project-status"/);
+  assert.match(workplanHtml, /restorePlanSessions/);
+  assert.match(workplanHtml, /window\.setInterval\(restorePlanSessions, 60 \* 1000\)/);
+  assert.match(workplanHtml, /Architect \+ Audit \(\$249 \/ PKR 69,000\)/);
+  assert.match(workplanHtml, /Request \$249 USD Payoneer link/);
+});
