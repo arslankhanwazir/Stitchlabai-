@@ -66,8 +66,7 @@ test("client no longer contains reusable Pro codes or a localStorage entitlement
 test("commercial prices and payment destinations are preserved", () => {
   for (const marker of [
     "Free Builder", "$0", "Pro Studio Pass", "$20", "Architect + Audit", "$249",
-    "03358074323", "eff91843-cd5a-483b-8914-91ec196fdc7e",
-    "https://api.web3forms.com/submit",
+    "03358074323",
     "https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl",
     "Request $249 USD Payoneer link", "wa.me/923358074323?text=Please%20send%20me%20the%20Payoneer%20payment%20link%20for%20the%20%24249%20Architect%20%2B%20Audit%20plan."
   ]) assert.ok(html.includes(marker), "missing " + marker);
@@ -83,13 +82,28 @@ test("PDF, OCR and semantic privacy claims are disclosed", () => {
 });
 
 
-test("payment submission requires email and enters a private review queue before notification", async () => {
+test("payment submission is stored first and sends the owner a server-side Zoho notification", async () => {
   assert.match(html, /name="email"[^>]*type="email"[^>]*required/);
   assert.match(html, /name="whatsapp"/);
   assert.match(html, /fetch\('\/api\/payments\/submit'/);
-  assert.match(html, /order_reference: order\.reference/);
   assert.match(html, /code is emailed after payment approval/i);
   assert.doesNotMatch(html, /You will receive your Access Code shortly/);
+  assert.doesNotMatch(html, /api\.web3forms\.com\/submit/);
+  assert.doesNotMatch(html, /name="access_key"/);
+
+  const submitApi = await readFile(resolve(ROOT, "functions/api/payments/submit.js"), "utf8");
+  const paymentEmail = await readFile(resolve(ROOT, "functions/_shared/payment-email.js"), "utf8");
+  assert.match(submitApi, /sendPaymentOrderNotificationEmail\(env,/);
+  assert.ok(
+    submitApi.indexOf("await env.PRO_ACCESS_DB.batch") < submitApi.indexOf("await sendPaymentOrderNotificationEmail"),
+    "the order must be committed before the notification is sent"
+  );
+  assert.match(submitApi, /catch\s*\(notificationError\)/);
+  assert.match(paymentEmail, /PAYMENT_ADMIN_NOTIFICATION_EMAIL = "arslankhanwazir@gmail\.com"/);
+  for (const field of ["Order reference", "Customer name", "Customer email", "WhatsApp", "Requested plan", "Payment method", "Transaction reference"]) {
+    assert.ok(paymentEmail.includes(field), "missing notification field: " + field);
+  }
+  assert.match(paymentEmail, /https:\/\/stitchlabai\.space\/payments-admin/);
 
   const dashboard = await readFile(resolve(ROOT, "payments-admin.html"), "utf8");
   assert.match(dashboard, /name="robots" content="noindex,nofollow"/);

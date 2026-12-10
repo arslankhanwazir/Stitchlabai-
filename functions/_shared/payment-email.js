@@ -217,6 +217,39 @@ function datePanel(label, value) {
     '<div style="margin-top:5px;font-size:15px;font-weight:700;color:#172943">' + escapeHtml(value) + '</div></div>';
 }
 
+const PAYMENT_ADMIN_NOTIFICATION_EMAIL = "arslankhanwazir@gmail.com";
+const PAYMENT_ADMIN_DASHBOARD_URL = "https://stitchlabai.space/payments-admin";
+
+export async function sendPaymentOrderNotificationEmail(env, order) {
+  const paymentMethodLabels = {
+    jazzcash_upaisa: "Pakistan · JazzCash / U-Paisa",
+    payoneer: "International · Payoneer"
+  };
+  const reference = String(order.reference || "");
+  const createdAt = Number(order.created_at) || Math.floor(Date.now() / 1000);
+  const body = [
+    '<p style="line-height:1.65">A new plan request has been recorded in the StitchLab AI payment queue. It is waiting for manual payment verification.</p>',
+    datePanel("Order reference", reference),
+    datePanel("Requested plan", order.plan_label || order.plan_key || "Not provided"),
+    datePanel("Customer name", order.customer_name || "Not provided"),
+    datePanel("Customer email", order.customer_email || "Not provided"),
+    datePanel("WhatsApp", order.customer_whatsapp || "Not provided"),
+    datePanel("Payment method", paymentMethodLabels[order.payment_method] || order.payment_method || "Not provided"),
+    datePanel("Transaction reference", order.transaction_ref || "Not provided"),
+    datePanel("Request received", formatPkrDate(createdAt)),
+    '<div style="margin:18px 0;padding:14px 16px;border-radius:10px;background:#edf3ff;color:#244f9a;font-size:13px"><strong>Status: Pending verification.</strong> No plan access has been issued by this request.</div>',
+    '<p style="margin:22px 0"><a href="' + PAYMENT_ADMIN_DASHBOARD_URL + '" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#2f6fe0;color:#fff;text-decoration:none;font-weight:700">Open Payments Admin</a></p>',
+    '<p style="font-size:12px;line-height:1.6;color:#63748a">Verify the payment in your account before approving the request. This notification does not mean payment has been confirmed.</p>'
+  ].join("");
+  const subject = "New plan request [" + reference + "] — " + String(order.plan_label || order.plan_key || "StitchLab AI");
+  return sendZohoHtmlEmail(
+    env,
+    PAYMENT_ADMIN_NOTIFICATION_EMAIL,
+    subject,
+    lifecycleEmailShell("New plan request received", body)
+  );
+}
+
 const renewalLink = "https://stitchlabai.space/workplan-studio#pricing";
 
 export async function sendProActivationEmail(env, details) {
