@@ -134,13 +134,14 @@ export async function findActiveEntitlement(env, codeId, now = Math.floor(Date.n
   ).bind(codeId, now).first();
 }
 
-export async function rateLimitExceeded(request, env, now = Math.floor(Date.now() / 1000)) {
+export async function rateLimitExceeded(request, env, scope = "pro-verify", now = Math.floor(Date.now() / 1000)) {
   if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
   if (!env.PRO_TOKEN_SECRET || env.PRO_TOKEN_SECRET.length < 32) throw new Error("PRO_TOKEN_SECRET is not configured");
+  const normalizedScope = /^[a-z0-9_-]{1,40}$/.test(scope) ? scope : "default";
   const ip = request.headers.get("CF-Connecting-IP") || "unknown-client";
   const digest = await crypto.subtle.digest(
     "SHA-256",
-    new TextEncoder().encode("pro-rate-limit|" + ip + "|" + env.PRO_TOKEN_SECRET)
+    new TextEncoder().encode("rate-limit|" + normalizedScope + "|" + ip + "|" + env.PRO_TOKEN_SECRET)
   );
   const clientHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   const cutoff = now - RATE_WINDOW_SECONDS;
