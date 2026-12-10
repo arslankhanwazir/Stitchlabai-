@@ -121,4 +121,8 @@ test("private payment dashboard has valid inline JavaScript and unique IDs", asy
   assert.equal(inline.length, 1);
   for (const script of inline) new vm.Script(script[2]);
   assert.match(dashboard, /Private workspace/);
+  assert.match(dashboard, /id="test-owner-email"/);
+  assert.match(dashboard, /mode:\s*"owner_notification_test"/);
+  assert.match(dashboard, /SEND_ONE_OWNER_NOTIFICATION_TEST/);
+  assert.match(dashboard, /arslankhanwazir@gmail\.com/);
 });
