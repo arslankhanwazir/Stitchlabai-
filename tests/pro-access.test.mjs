@@ -222,3 +222,17 @@ test("customer plan cards show Pro expiry and separate Architect Audit service s
   assert.match(workplanHtml, /Architect \+ Audit \(\$249 \/ PKR 69,000\)/);
   assert.match(workplanHtml, /Request \$249 USD Payoneer link/);
 });
+
+
+test("pricing cards identify the active plan and keep the other plan available", () => {
+  assert.match(workplanHtml, /data-plan-card="pro"/);
+  assert.match(workplanHtml, /data-plan-card="audit"/);
+  assert.match(workplanHtml, /id="pro-pricing-state"/);
+  assert.match(workplanHtml, /id="audit-pricing-state"/);
+  assert.match(workplanHtml, /function renderPricingPlanStates\(\)/);
+  assert.match(workplanHtml, /button\.disabled = plan\.active/);
+  assert.match(workplanHtml, /button\.textContent = plan\.active/);
+  assert.match(workplanHtml, /renderPricingPlanStates\(\);/);
+  assert.match(workplanHtml, /Renew Pro Access \(\$20\)/);
+  assert.match(workplanHtml, /YOUR PROJECT IS ACTIVE/);
+});
