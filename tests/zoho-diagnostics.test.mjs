@@ -307,3 +307,113 @@ test("real refresh is blocked when the durable ten-minute D1 budget is exhausted
     globalThis.fetch = previousFetch;
   }
 });
+
+
+test("mail self-test refreshes OAuth, finds only the configured mailbox, and sends only to that same address", async () => {
+  const previousFetch = globalThis.fetch;
+  const db = fakeD1();
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const parsed = new URL(String(url));
+    calls.push({ url: parsed.toString(), options });
+    if (parsed.pathname === "/oauth/v2/token") {
+      return new Response(JSON.stringify({
+        access_token: "ACCESS_TOKEN_SELF_TEST_SENTINEL",
+        token_type: "Bearer",
+        expires_in: 3600
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (parsed.pathname === "/api/accounts") {
+      return new Response(JSON.stringify({
+        status: { code: 200 },
+        data: [{ accountId: "account-1", primaryEmailAddress: "owner@example.com", enabled: true }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response(JSON.stringify({
+      status: { code: 200 },
+      data: { messageId: "self-test-message-1" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: await request({ mode: "mail_test", confirm: "SEND_ONE_SELF_TEST" }),
+      env: { ...adminEnv, PRO_ACCESS_DB: db }
+    });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.mailTest, {
+      ok: true,
+      stage: "complete",
+      accountFound: true,
+      testEmailAccepted: true,
+      recipient: "owner@example.com"
+    });
+    assert.equal(calls.length, 3);
+    assert.equal(calls[0].options.method, "POST");
+    assert.equal(calls[1].options.method, "GET");
+    assert.equal(calls[1].options.headers.Authorization, "Zoho-oauthtoken ACCESS_TOKEN_SELF_TEST_SENTINEL");
+    assert.equal(calls[2].options.method, "POST");
+    const message = JSON.parse(calls[2].options.body);
+    assert.equal(message.fromAddress, "owner@example.com");
+    assert.equal(message.toAddress, "owner@example.com");
+    assert.match(message.subject, /connection test/);
+    assert.doesNotMatch(message.content, /access code|SLP-/i);
+    assert.equal(JSON.stringify(result).includes("ACCESS_TOKEN_SELF_TEST_SENTINEL"), false);
+    assert.equal(JSON.stringify(result).includes(credentials.ZOHO_CLIENT_SECRET), false);
+    assert.equal(db.rows.filter(row => row.event_type === "internal_zoho_diag_self_test_attempt").length, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("mail self-test refuses an unconfirmed send and never makes provider requests", async () => {
+  const previousFetch = globalThis.fetch;
+  const db = fakeD1();
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("provider request must not run"); };
+  try {
+    const response = await onRequestPost({
+      request: await request({ mode: "mail_test" }),
+      env: { ...adminEnv, PRO_ACCESS_DB: db }
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "confirmation_required");
+    assert.equal(called, false);
+    assert.equal(db.rows.length, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("mail self-test stops after account lookup when the configured sender mailbox is not found", async () => {
+  const previousFetch = globalThis.fetch;
+  const db = fakeD1();
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const parsed = new URL(String(url));
+    calls.push({ url: parsed.toString(), options });
+    if (parsed.pathname === "/oauth/v2/token") {
+      return new Response(JSON.stringify({ access_token: "access-token" }), {
+        status: 200, headers: { "Content-Type": "application/json" }
+      });
+    }
+    return new Response(JSON.stringify({
+      status: { code: 200 },
+      data: [{ accountId: "other-account", primaryEmailAddress: "other@example.com", enabled: true }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: await request({ mode: "mail_test", confirm: "SEND_ONE_SELF_TEST" }),
+      env: { ...adminEnv, PRO_ACCESS_DB: db }
+    });
+    const result = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(result.mailTest.stage, "account_lookup");
+    assert.equal(result.mailTest.ok, false);
+    assert.equal(calls.length, 2);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
