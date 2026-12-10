@@ -65,12 +65,13 @@ test("client no longer contains reusable Pro codes or a localStorage entitlement
 
 test("commercial prices and payment destinations are preserved", () => {
   for (const marker of [
-    "Free Builder", "$0", "Pro Studio Pass", "$20", "Architect + Audit", "$299",
+    "Free Builder", "$0", "Pro Studio Pass", "$20", "Architect + Audit", "$249",
     "03358074323", "eff91843-cd5a-483b-8914-91ec196fdc7e",
     "https://api.web3forms.com/submit",
     "https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl",
-    "https://link.payoneer.com/Token?t=787999581A694DA497E4BFC80A5B1D13&src=pl"
+    "Request $249 USD Payoneer link", "wa.me/923358074323?text=Please%20send%20me%20the%20Payoneer%20payment%20link%20for%20the%20%24249%20Architect%20%2B%20Audit%20plan."
   ]) assert.ok(html.includes(marker), "missing " + marker);
+  assert.doesNotMatch(html, /787999581A694DA497E4BFC80A5B1D13/);
 });
 
 test("PDF, OCR and semantic privacy claims are disclosed", () => {
