@@ -1,0 +1,154 @@
+import { hashAccessCode } from "../../../../_shared/pro-access.js";
+import {
+  decryptProCode,
+  encryptProCode,
+  isAdminAuthenticated,
+  isSameOrigin,
+  jsonResponse
+} from "../../../../_shared/payment-admin.js";
+import { sendProAccessEmail } from "../../../../_shared/payment-email.js";
+
+function makeAccessCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("").toUpperCase();
+  return "SLP-" + hex;
+}
+
+async function sendOrderCode(env, order, code) {
+  const attemptId = crypto.randomUUID();
+  const now = Math.floor(Date.now() / 1000);
+  await env.PRO_ACCESS_DB.prepare(
+    "UPDATE payment_orders SET delivery_status = 'sending', email_attempt_id = ?, email_error = NULL, updated_at = ? WHERE id = ? AND status = 'approved'"
+  ).bind(attemptId, now, order.id).run();
+
+  try {
+    const providerId = await sendProAccessEmail(env, order, code, "workplan-pro-" + order.id + "-" + attemptId);
+    await env.PRO_ACCESS_DB.batch([
+      env.PRO_ACCESS_DB.prepare(
+        "UPDATE payment_orders SET delivery_status = 'sent', email_provider_id = ?, email_error = NULL, updated_at = ? WHERE id = ? AND email_attempt_id = ?"
+      ).bind(providerId, Math.floor(Date.now() / 1000), order.id, attemptId),
+      env.PRO_ACCESS_DB.prepare(
+        "INSERT INTO payment_order_events (id, order_id, event_type, created_at) VALUES (?, ?, 'access_code_email_sent', ?)"
+      ).bind(crypto.randomUUID(), order.id, Math.floor(Date.now() / 1000))
+    ]);
+    return { sent: true };
+  } catch (error) {
+    const safeMessage = String(error && error.message ? error.message : "Email provider error").slice(0, 300);
+    await env.PRO_ACCESS_DB.batch([
+      env.PRO_ACCESS_DB.prepare(
+        "UPDATE payment_orders SET delivery_status = 'failed', email_error = ?, updated_at = ? WHERE id = ? AND email_attempt_id = ?"
+      ).bind(safeMessage, Math.floor(Date.now() / 1000), order.id, attemptId),
+      env.PRO_ACCESS_DB.prepare(
+        "INSERT INTO payment_order_events (id, order_id, event_type, created_at) VALUES (?, ?, 'access_code_email_failed', ?)"
+      ).bind(crypto.randomUUID(), order.id, Math.floor(Date.now() / 1000))
+    ]);
+    return { sent: false, message: safeMessage };
+  }
+}
+
+export async function onRequestPost({ request, env, params }) {
+  if (!isSameOrigin(request)) return jsonResponse({ ok: false, error: "origin_not_allowed" }, 403);
+  if (!await isAdminAuthenticated(request, env)) return jsonResponse({ ok: false, error: "unauthorized" }, 401);
+  if (!env.PRO_ACCESS_DB) return jsonResponse({ ok: false, error: "database_unavailable" }, 503);
+
+  const orderId = String(params.orderId || "");
+  const action = String(params.action || "");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["approve", "reject", "resend"].includes(action)) {
+    return jsonResponse({ ok: false, error: "invalid_action" }, 400);
+  }
+
+  try {
+    const order = await env.PRO_ACCESS_DB.prepare(
+      "SELECT * FROM payment_orders WHERE id = ? LIMIT 1"
+    ).bind(orderId).first();
+    if (!order) return jsonResponse({ ok: false, error: "not_found" }, 404);
+
+    const now = Math.floor(Date.now() / 1000);
+
+    if (action === "reject") {
+      if (order.status !== "pending") return jsonResponse({ ok: false, error: "order_not_pending" }, 409);
+      const result = await env.PRO_ACCESS_DB.batch([
+        env.PRO_ACCESS_DB.prepare(
+          "UPDATE payment_orders SET status = 'rejected', reviewed_at = ?, updated_at = ? WHERE id = ? AND status = 'pending'"
+        ).bind(now, now, orderId),
+        env.PRO_ACCESS_DB.prepare(
+          "INSERT INTO payment_order_events (id, order_id, event_type, created_at) SELECT ?, ?, 'payment_rejected', ? WHERE EXISTS (SELECT 1 FROM payment_orders WHERE id = ? AND status = 'rejected')"
+        ).bind(crypto.randomUUID(), orderId, now, orderId)
+      ]);
+      if (!result[0].meta || result[0].meta.changes !== 1) return jsonResponse({ ok: false, error: "order_changed" }, 409);
+      return jsonResponse({ ok: true, status: "rejected" });
+    }
+
+    if (action === "approve") {
+      if (order.status !== "pending") return jsonResponse({ ok: false, error: "order_not_pending" }, 409);
+
+      if (order.plan_key === "architect_audit") {
+        const result = await env.PRO_ACCESS_DB.batch([
+          env.PRO_ACCESS_DB.prepare(
+            "UPDATE payment_orders SET status = 'approved', delivery_status = 'not_required', reviewed_at = ?, updated_at = ? WHERE id = ? AND status = 'pending'"
+          ).bind(now, now, orderId),
+          env.PRO_ACCESS_DB.prepare(
+            "INSERT INTO payment_order_events (id, order_id, event_type, created_at) SELECT ?, ?, 'architect_payment_approved', ? WHERE EXISTS (SELECT 1 FROM payment_orders WHERE id = ? AND status = 'approved')"
+          ).bind(crypto.randomUUID(), orderId, now, orderId)
+        ]);
+        if (!result[0].meta || result[0].meta.changes !== 1) return jsonResponse({ ok: false, error: "order_changed" }, 409);
+        return jsonResponse({ ok: true, status: "approved", emailSent: false, message: "Payment verified. Architect + Audit requires manual project scheduling; no Pro code was issued." });
+      }
+
+      if (!env.PRO_TOKEN_SECRET || env.PRO_TOKEN_SECRET.length < 32) {
+        return jsonResponse({ ok: false, error: "pro_not_configured" }, 503);
+      }
+
+      const code = makeAccessCode();
+      const codeHash = await hashAccessCode(code);
+      const codeId = crypto.randomUUID();
+      const encryptedCode = await encryptProCode(env.PRO_TOKEN_SECRET, code);
+      const activationExpiresAt = now + 90 * 24 * 60 * 60;
+
+      const result = await env.PRO_ACCESS_DB.batch([
+        env.PRO_ACCESS_DB.prepare(
+          "UPDATE payment_orders SET status = 'approved', delivery_status = 'pending', pro_code_id = ?, encrypted_access_code = ?, reviewed_at = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND pro_code_id IS NULL"
+        ).bind(codeId, encryptedCode, now, now, orderId),
+        env.PRO_ACCESS_DB.prepare(
+          "INSERT INTO pro_access_codes (id, code_hash, plan, created_at, activation_expires_at) " +
+          "SELECT ?, ?, 'pro_studio_pass', ?, ? WHERE EXISTS (SELECT 1 FROM payment_orders WHERE id = ? AND status = 'approved' AND pro_code_id = ?)"
+        ).bind(codeId, codeHash, now, activationExpiresAt, orderId, codeId),
+        env.PRO_ACCESS_DB.prepare(
+          "INSERT INTO payment_order_events (id, order_id, event_type, created_at) " +
+          "SELECT ?, ?, 'payment_approved_code_issued', ? WHERE EXISTS (SELECT 1 FROM payment_orders WHERE id = ? AND pro_code_id = ?)"
+        ).bind(crypto.randomUUID(), orderId, now, orderId, codeId)
+      ]);
+      if (!result[0].meta || result[0].meta.changes !== 1 || !result[1].meta || result[1].meta.changes !== 1) {
+        return jsonResponse({ ok: false, error: "order_changed" }, 409);
+      }
+
+      const updatedOrder = await env.PRO_ACCESS_DB.prepare(
+        "SELECT id, customer_name, customer_email, customer_whatsapp, plan_key, plan_label, pro_code_id FROM payment_orders WHERE id = ?"
+      ).bind(orderId).first();
+      const delivery = await sendOrderCode(env, updatedOrder, code);
+      return jsonResponse({
+        ok: true,
+        status: "approved",
+        emailSent: delivery.sent,
+        message: delivery.sent
+          ? "Payment approved. The Pro access code was emailed to the customer."
+          : "Payment approved and code issued, but email delivery failed. Fix email settings and use Retry email."
+      });
+    }
+
+    if (order.status !== "approved" || order.plan_key !== "pro_studio_pass" ||
+        !order.pro_code_id || !order.encrypted_access_code) {
+      return jsonResponse({ ok: false, error: "no_resendable_code" }, 409);
+    }
+
+    const code = await decryptProCode(env.PRO_TOKEN_SECRET, order.encrypted_access_code);
+    const delivery = await sendOrderCode(env, order, code);
+    return jsonResponse({
+      ok: true,
+      emailSent: delivery.sent,
+      message: delivery.sent ? "The existing Pro access code was emailed again." : "Email retry failed. Check the provider settings and try again."
+    });
+  } catch {
+    return jsonResponse({ ok: false, error: "action_failed", message: "The payment action could not be completed. Refresh the order and retry." }, 503);
+  }
+}
