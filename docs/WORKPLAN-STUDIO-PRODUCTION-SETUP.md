@@ -29,23 +29,23 @@ The customer payment form writes a pending order to D1 and continues to send the
 
 ### One-time setup for the payment dashboard
 
-1. Apply `migrations/0002_payment_orders.sql` to the existing `stitchlabai-pro-access` D1 database. Keep the existing `PRO_ACCESS_DB` binding and `PRO_TOKEN_SECRET`.
-2. In the Zoho API Console, create a **Self Client** for the Zoho account that owns the sender mailbox. This is intended for backend app-to-app access to your own Zoho account. Generate an authorization code with these minimum scopes: `ZohoMail.accounts.READ,ZohoMail.messages.CREATE`. Exchange it for an access token and refresh token using Zoho's Self Client authorization-code flow. Keep the Client ID, Client Secret and Refresh Token private.
-3. Identify your Zoho data center from the domain shown after signing in to Zoho Mail. For example, if the mailbox opens at `mail.zoho.com`, configure `ZOHO_MAIL_API_BASE_URL=https://mail.zoho.com` and `ZOHO_ACCOUNTS_BASE_URL=https://accounts.zoho.com`. Use the matching `.eu`, `.in`, `.com.au`, `.jp`, `.ca`, `.com.cn`, `.ae` or `.sa` domain for other data centers.
-4. In Cloudflare Pages project `stitchlabai`, open Settings → Variables and Secrets → Production. Add these as **Secrets (Encrypt)**: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, and `PAYMENT_ADMIN_SECRET`. Add these as plain-text Production variables: `ZOHO_ACCOUNTS_BASE_URL`, `ZOHO_MAIL_API_BASE_URL`, and `PAYMENT_FROM_EMAIL`. The sender must be the exact mailbox address, for example `arslan@stitchlabai.space`, not a display-name format.
+1. Apply `migrations/0002_payment_orders.sql` to the existing `stitchlabai-pro-access` D1 database. This migration has already been applied in Production. Keep the existing `PRO_ACCESS_DB` binding and `PRO_TOKEN_SECRET`.
+2. In the Zoho API Console, create a **Self Client** for the Zoho account that owns the sender mailbox. In **Generate Code**, request exactly these minimum scopes: `ZohoMail.accounts.READ,ZohoMail.messages.CREATE`. The first scope only reads the mailbox account ID; the second allows sending messages. Zoho's default authorization-code lifetime is short, so generate it only when the local helper is waiting for it.
+3. From the repository root, run `node scripts/create-zoho-refresh-token.mjs`. The helper asks for the mailbox address, Client ID, Client Secret and fresh authorization code. Credential prompts are hidden. It detects the Zoho data center from the sender domain's existing MX records, exchanges the authorization code and prints the refresh token. It does not save credentials to disk. Copy the refresh token directly to Cloudflare; never send it in chat or commit it.
+4. In Cloudflare Pages project `stitchlabai`, open Settings → Variables and Secrets → Production. Add these as **Secrets (Encrypt)**: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, and `PAYMENT_ADMIN_SECRET`. Add `PAYMENT_FROM_EMAIL` as a plain-text Production variable using the exact mailbox address, for example `arslan@stitchlabai.space`. No Zoho region variables are needed; the backend detects the region from public MX records. Optional overrides `ZOHO_ACCOUNTS_BASE_URL` and `ZOHO_MAIL_API_BASE_URL` can be set together only if automatic MX detection is unavailable.
 5. Generate a high-entropy admin password on a trusted computer using:
    `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`
-   Add its output as `PAYMENT_ADMIN_SECRET`. Do not commit it or send it in chat.
+   Add its output as the Production secret `PAYMENT_ADMIN_SECRET`. Do not commit it or send it in chat.
 6. Redeploy the Pages Production project so the new functions and secrets become active.
 7. Open `/payments-admin.html`, sign in and confirm the queue loads. Submit one small test order, verify it appears as Pending, then test approval and email delivery to an address you control. Use a real paid transaction only when validating the payment itself.
 
 Required Production config for automatic delivery:
 - Existing: `PRO_ACCESS_DB`, `PRO_TOKEN_SECRET`
 - New secrets: `PAYMENT_ADMIN_SECRET`, `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`
-- New text variables: `PAYMENT_FROM_EMAIL`, `ZOHO_ACCOUNTS_BASE_URL`, `ZOHO_MAIL_API_BASE_URL`
+- New text variable: `PAYMENT_FROM_EMAIL`
+- Optional paired overrides: `ZOHO_ACCOUNTS_BASE_URL`, `ZOHO_MAIL_API_BASE_URL`
 
-No DNS changes or additional email provider are required for this Zoho Mail API integration. The API refreshes Zoho's short-lived access token automatically and discovers the account ID associated with `PAYMENT_FROM_EMAIL`.
-
+No DNS changes or additional email provider are required. The helper and production backend infer the Zoho data center from the mailbox domain's existing MX records. The backend refreshes Zoho's short-lived access token automatically and finds the matching mailbox account ID before sending.
 The admin password is issued as an eight-hour, HttpOnly, Secure, SameSite=Strict cookie scoped to `/api/admin`. The dashboard page itself is public but contains no payment records or admin secret; all data and actions are protected by the API session.
 ## Access-code lifecycle and customer support
 
