@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
     const token = await signSession(env, entitlement.id, expiresAt, now);
     // Keep the signed cookie long enough to display an expired-plan card.
     // Its JWT exp and every protected server check still enforce the 30-day entitlement.
-    const cookie = "stitchlab_pro_session=" + token + "; Path=/api/pro; HttpOnly; Secure; SameSite=Strict; Max-Age=" + (180 * 24 * 60 * 60);
+    const cookie = "stitchlab_pro_session=" + token + "; Path=/api/pro; HttpOnly; Secure; SameSite=Strict; Max-Age=" + (10 * 365 * 24 * 60 * 60);
 
     let activationEmailSent = false;
     let activationEmailError = null;
