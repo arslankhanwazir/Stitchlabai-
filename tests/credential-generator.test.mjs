@@ -49,6 +49,8 @@ test("generator refuses accidental overwrite and supports explicit rotation", as
     assert.equal(first.status, 0, first.stderr);
     const output = join(cwd, "private-pro-credentials");
     const before = await readFile(join(output, "codes-to-issue.txt"), "utf8");
+    const priorRegister = await readFile(join(output, "customer-register.csv"), "utf8");
+    const priorSecret = await readFile(join(output, "token-secret.txt"), "utf8");
     const blocked = spawnSync(process.execPath, [GENERATOR, "--count=1"], { cwd, encoding: "utf8" });
     assert.notEqual(blocked.status, 0);
     assert.match(blocked.stderr, /already exists/);
@@ -58,6 +60,13 @@ test("generator refuses accidental overwrite and supports explicit rotation", as
     const after = (await readFile(join(output, "codes-to-issue.txt"), "utf8")).trim().split(/\r?\n/);
     assert.equal(after.length, 2);
     assert.notEqual(after[0], before.trim());
+    assert.notEqual(await readFile(join(output, "token-secret.txt"), "utf8"), priorSecret);
+    const seed = await readFile(join(output, "seed.sql"), "utf8");
+    assert.match(seed, /UPDATE pro_access_codes SET revoked_at = \d+ WHERE revoked_at IS NULL;/);
+    const archiveName = (await readdir(output)).find(name => name.startsWith("customer-register-archive-"));
+    assert.ok(archiveName, "previous customer register must be archived during rotation");
+    assert.equal(await readFile(join(output, archiveName), "utf8"), priorRegister);
+    assert.equal((await stat(join(output, archiveName))).mode & 0o777, 0o600);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

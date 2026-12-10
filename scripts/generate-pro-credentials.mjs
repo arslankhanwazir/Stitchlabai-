@@ -52,7 +52,7 @@ await chmod(output, 0o700);
 let archivedRegisterName = null;
 if (force && previousRegister) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  archivedRegisterName = "customer-register-archive-" + stamp + ".csv";
+  archivedRegisterName = "customer-register-archive-" + stamp + "-" + randomUUID().slice(0, 8) + ".csv";
   await writeFile(resolve(output, archivedRegisterName), previousRegister, { mode: 0o600 });
 }
 

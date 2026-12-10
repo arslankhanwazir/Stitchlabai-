@@ -26,7 +26,7 @@ Cloudflare documents Pages D1 bindings and the requirement to redeploy after add
   UPDATE pro_access_codes SET revoked_at = unixepoch() WHERE id = 'CUSTOMER_CODE_ID';
 
 - To issue an additional code for a renewal without rotating the live signing secret, run the generator from a fresh temporary working directory, apply that run's seed.sql to the existing D1 database and privately send the new code. Keep the already-configured Production PRO_TOKEN_SECRET unchanged.
-- Do not use the generator's --force option for routine renewals. It replaces the complete local code batch and creates a new signing secret; changing the Production secret invalidates existing sessions.
+- Do not use the generator's --force option for routine renewals. It archives the previous private customer register, adds an SQL statement to revoke every existing D1 Pro entitlement, creates a replacement code batch and creates a new signing secret. Applying that seed revokes previous entitlements; changing the Production secret invalidates existing sessions.
 - The original 32 codes were exposed in public HTML/Git history and must be treated as compromised. Do not reuse them. Privately issue replacement codes only to verified paid customers.
 
 Keep codes-to-issue.txt, customer-register.csv, seed.sql and token-secret.txt outside Git and public hosting. The generator creates them in the Git-ignored private directory, with restrictive local file permissions. It refuses to overwrite existing output unless --force is explicitly supplied.
