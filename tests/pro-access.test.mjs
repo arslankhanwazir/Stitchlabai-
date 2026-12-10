@@ -11,7 +11,7 @@ const CODE = "SLP-0123456789ABCDEF0123456789ABCDEF";
 const digest = createHash("sha256").update(access.normalizeAccessCode(CODE), "utf8").digest("hex");
 
 test("normalizes access codes consistently", () => {
-  assert.equal(access.normalizeAccessCode(" slp-0123-4567 89ab-cdef "), "SLP0123456789ABCDEF");
+  assert.equal(access.normalizeAccessCode(" slp-0123-4567-89ab-cdef-0123-4567-89ab-cdef "), "SLP0123456789ABCDEF0123456789ABCDEF");
 });
 test("validates only matching SHA-256 access-code hashes", async () => {
   const env = { PRO_ACCESS_CODES_SHA256: JSON.stringify([digest]) };
