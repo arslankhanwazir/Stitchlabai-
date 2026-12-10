@@ -2137,25 +2137,11 @@ Milestone 4: Accessibility & Fastlane CI/CD
             return;
           }
 
-          // Keep the existing Web3Forms owner notification. D1 is the authoritative order queue.
-          let notificationSent = false;
-          try {
-            const noticeData = Object.assign({}, data, { order_reference: order.reference });
-            const notification = await fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(noticeData)
-            });
-            notificationSent = notification.ok;
-          } catch (notificationError) {
-            console.warn('Payment notification email could not be sent; order remains in the private dashboard.', notificationError);
-          }
-
+          // The server sends the owner notification through Zoho after the D1 order is saved.
           const isAuditOrder = /architect\s*\+/i.test(data.plan || '');
           showToast(isAuditOrder
             ? 'Request recorded: ' + order.reference + '. We will contact you after payment verification.'
             : 'Request recorded: ' + order.reference + '. Pro code is emailed after payment approval.');
-          if (!notificationSent) console.warn('Web3Forms notification was unavailable. Review the order in the private dashboard.');
           modal.classList.remove('open');
           form.reset();
         } catch (err) {
