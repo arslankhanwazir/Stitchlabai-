@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDF Workplan to AI Coding Specs | Workplan Studio — StitchLab AI</title>
-  <meta name="description" content="Turn Android and iOS app workplans into Claude Code, Codex, Antigravity and Cursor specs, acceptance criteria, QA checks and client handoff files." />
+  <meta name="description" content="Convert PDF app workplans into Claude Code and Codex specs, EARS criteria, QA checks and traceable requirements—all in your browser." />
   <meta name="theme-color" content="#e8edf4" />
   <meta name="author" content="Arslan Khan — StitchLab AI" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -14,8 +14,8 @@
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StitchLab AI" />
-  <meta property="og:title" content="PDF Workplan to AI Coding Specs | Workplan Studio — StitchLab AI" />
-  <meta property="og:description" content="Convert mobile app workplans into agent-ready instructions, structured requirements, QA checks and client handoff exports." />
+  <meta property="og:title" content="PDF Workplan to AI Coding Specs &amp; EARS Criteria | StitchLab AI" />
+  <meta property="og:description" content="Turn PDF workplans into Claude Code and Codex instructions, EARS criteria, traceable requirements and engineering handoffs." />
   <meta property="og:url" content="https://stitchlabai.space/workplan-studio" />
   <meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png" />
 
@@ -578,9 +578,9 @@
       <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;">
         <div>
           <span class="eyebrow">ANDROID &amp; iOS · PDF-TO-SPEC WORKFLOW</span>
-          <h1 style="margin-top:8px;">Turn Your Workplan Into <span class="grad">Agent-Ready Specs</span></h1>
+          <h1 style="margin-top:8px;">Turn Your PDF Workplan Into <span class="grad">Agent-Ready Specs</span></h1>
           <p class="lead" style="margin-top:10px;">
-            Convert text-based mobile app workplans into clearer instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor. Build milestone specs, EARS-style acceptance drafts, requirement checks and client handoff files—without sending the original document to an AI service.
+            Convert mobile app PDF workplans into milestone-by-milestone specs for Claude Code (CLAUDE.md), OpenAI Codex (AGENTS.md), Google Antigravity and Cursor. Extract requirements, draft EARS acceptance criteria, find likely overlaps and export traceable engineering handoffs—all in your browser.
           </p>
           <div class="hero-proof"><span>PDF text extraction in your browser</span><span>Structured engineering outputs</span><span>Free first-milestone preview</span></div>
         </div>
@@ -981,6 +981,7 @@
     <span id="toast-msg">Copied</span>
   </div>
 
+  <script src="/assets/workplan-engine.js"></script>
   <script>
     let pdfjsModulePromise = null;
     async function loadPdfJs() {
@@ -1007,16 +1008,8 @@
       }
     };
 
-   const PRO_ACCESS_CODES = [
-  'SL-PRO-7492', 'SL-PRO-3815', 'SL-PRO-9041', 'SL-PRO-6278',
-  'SL-PRO-1539', 'SL-PRO-8426', 'SL-PRO-4910', 'SL-PRO-2764',
-  'SL-PRO-5183', 'SL-PRO-9307', 'SL-PRO-6852', 'SL-PRO-1094',
-  'SL-PRO-3476', 'SL-PRO-8129', 'SL-PRO-5640', 'SL-PRO-2398',
-  'SL-PRO-7715', 'SL-PRO-4082', 'SL-PRO-9563', 'SL-PRO-6147',
-  'SL-PRO-1825', 'SL-PRO-3951', 'SL-PRO-7204', 'SL-PRO-8639',
-  'SL-PRO-5492', 'SL-PRO-2017', 'SL-PRO-6784', 'SL-PRO-4319',
-  'SL-PRO-9820', 'SL-PRO-1368', 'SL-PRO-7541', 'SL-PRO-8903'
-];
+   // Access codes are verified by a server-side Pages Function.
+
 
     const TEMPLATES = {
       fintech: {
@@ -1127,11 +1120,6 @@ Milestone 4: Accessibility & Fastlane CI/CD
       cursor: { label: 'Cursor / Windsurf', file: '.cursorrules' }
     };
 
-    let savedPro = false;
-    try {
-      savedPro = localStorage.getItem('stitchlab_workplan_pro') === '1';
-    } catch (e) {}
-
     const state = {
       platform: 'dual',
       agent: 'claude_code',
@@ -1142,11 +1130,47 @@ Milestone 4: Accessibility & Fastlane CI/CD
       security: true,
       nongoals: true,
       tests: true,
-      isPro: savedPro,
+      isPro: false,
       milestones: []
     };
 
+    async function checkProSession() {
+      try {
+        const response = await fetch('/api/pro/session', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }, body: '{}'
+        });
+        const data = await response.json();
+        return response.ok && data.ok === true;
+      } catch (error) { return false; }
+    }
+
+    async function restoreProSession() {
+      state.isPro = await checkProSession();
+      render();
+    }
+
+    async function ensureProSession() {
+      state.isPro = await checkProSession();
+      if (!state.isPro) {
+        openModal('Activate Pro Studio', 'unlock', 'pro');
+        showToast('Verify your Pro access code to continue');
+      }
+      return state.isPro;
+    }
+
+    let lastUploadedPdf = null;
+    let lastPdfPageTexts = [];
+    let scannedPdfPages = [];
+    let tesseractLoadPromise = null;
+    let semanticPipelinePromise = null;
+    let semanticDuplicates = [];
+
     function parseWorkplan(text) {
+      return window.WorkplanEngine.parseWorkplan(text || '');
+    }
+
+    function compileRepoFile() {
       const lines = (text || '').trim().split(/\r?\n/);
       const list = [];
       let cur = null;
@@ -1181,7 +1205,10 @@ Milestone 4: Accessibility & Fastlane CI/CD
       const tasks = m.tasks.length ? m.tasks : ['Implement core module screens and state management'];
 
       const earsBlock = state.ears
-        ? `\n### Draft Observable Acceptance Criteria (EARS-style)\nValidate the trigger, outcome and failure behaviour with the product owner before implementation.\n` + tasks.map(t => `- WHEN a user or system starts the workflow described by: ${t}, THE SYSTEM SHALL complete the stated outcome, preserve valid state, and expose an actionable recovery path if the operation fails.`).join('\n')
+        ? '\n### Requirement-specific EARS-style Acceptance Drafts\n' + tasks.map(task => {
+            const draft = window.WorkplanEngine.buildAcceptanceDraft(task);
+            return '- ' + draft.criteria + '\n  - Verification: ' + draft.verification + (draft.needsOwnerReview ? '\n  - Owner review: add measurable limits, expected values or failure rules before implementation.' : '');
+          }).join('\n')
         : '';
 
       const nonGoalsBlock = state.nongoals
@@ -1391,11 +1418,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
 
     async function downloadRepoZip() {
-      if (!state.isPro) {
-        openModal('Pro Studio Pass ($20 / PKR 5,600 mo)', 'pk', 'pro');
-        showToast('Pro Access required for .ZIP Repo Bundle');
-        return;
-      }
+      if (!(await ensureProSession())) return;
       if (!window.JSZip) {
         showToast('ZIP library loading—try again in a moment');
         return;
@@ -1431,12 +1454,8 @@ Milestone 4: Accessibility & Fastlane CI/CD
       showToast('Downloaded .ZIP Repo Bundle');
     }
 
-    function downloadClientPDF() {
-      if (!state.isPro) {
-        openModal('Pro Studio Pass ($20 / PKR 5,600 mo)', 'pk', 'pro');
-        showToast('Pro Access required for Client PDF Export');
-        return;
-      }
+    async function downloadClientPDF() {
+      if (!(await ensureProSession())) return;
       if (!window.jspdf || !window.jspdf.jsPDF) {
         window.print();
         return;
@@ -1579,7 +1598,8 @@ Milestone 4: Accessibility & Fastlane CI/CD
         }
       });
 
-      document.getElementById('btn-copy-all').addEventListener('click', () => {
+      document.getElementById('btn-copy-all').addEventListener('click', async () => {
+        if (state.isPro && !(await ensureProSession())) return;
         const allowed = state.isPro ? state.milestones : state.milestones.slice(0, 1);
         const full = compileRepoFile() + '\n\n' + allowed.map(compileMilestoneSpec).join('\n\n');
         copyText(full, state.isPro ? 'Full spec copied' : 'Milestone 1 + Repo Primer copied');
@@ -1605,16 +1625,33 @@ Milestone 4: Accessibility & Fastlane CI/CD
         btn.addEventListener('click', () => switchPayTab(btn.dataset.paytab));
       });
 
-      document.getElementById('btn-verify-code').addEventListener('click', () => {
-        const code = (document.getElementById('access-code-input').value || '').trim().toUpperCase();
-        if (PRO_ACCESS_CODES.includes(code)) {
-          state.isPro = true;
-          try { localStorage.setItem('stitchlab_workplan_pro', '1'); } catch (e) {}
-          modal.classList.remove('open');
-          showToast('Pro Studio Unlocked!');
-          render();
-        } else {
-          showToast('Invalid Access Code — check your email or WhatsApp');
+      document.getElementById('btn-verify-code').addEventListener('click', async () => {
+        const code = (document.getElementById('access-code-input').value || '').trim();
+        const button = document.getElementById('btn-verify-code');
+        if (!code) { showToast('Enter the Pro Access Code sent after payment'); return; }
+        button.disabled = true;
+        button.textContent = 'Verifying…';
+        try {
+          const response = await fetch('/api/pro/verify', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: code })
+          });
+          const result = await response.json();
+          if (response.ok && result.ok === true) {
+            state.isPro = true;
+            document.getElementById('access-code-input').value = '';
+            modal.classList.remove('open');
+            showToast('Pro access verified for this browser');
+            render();
+          } else {
+            showToast(result && result.message ? result.message : 'Access code could not be verified');
+          }
+        } catch (error) {
+          showToast('Pro verification unavailable. Please retry or contact support.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Activate Pro Studio';
         }
       });
 
@@ -1647,6 +1684,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       });
 
       render();
+      restoreProSession();
     });
   </script>
 
