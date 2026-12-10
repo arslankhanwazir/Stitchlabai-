@@ -49,7 +49,7 @@ test("new OCR, semantic and review controls are wired in the page", async () => 
   for (const id of [
     "pdf-input", "ocr-panel", "btn-run-ocr", "btn-run-semantic-review",
     "semantic-status", "workplan-text", "btn-run-review",
-    "btn-export-traceability", "btn-copy-review", "btn-verify-code", "payment-form"
+    "btn-export-traceability", "btn-copy-review", "btn-verify-code", "payment-form", "cust-email", "cust-whatsapp"
   ]) assert.ok(html.includes('id="' + id + '"'), "missing " + id);
   assert.ok(html.indexOf('<script src="/assets/workplan-engine.js"></script>') >= 0);
   await readFile(resolve(ROOT, "assets/workplan-engine.js"), "utf8");
@@ -79,4 +79,31 @@ test("PDF, OCR and semantic privacy claims are disclosed", () => {
   assert.match(html, /workplan text.*not sent/i);
   assert.match(html, /Xenova\/all-MiniLM-L6-v2/);
   assert.match(html, /tesseract\.js@7\.0\.0/);
+});
+
+
+test("payment submission requires email and enters a private review queue before notification", async () => {
+  assert.match(html, /name="email"[^>]*type="email"[^>]*required/);
+  assert.match(html, /name="whatsapp"/);
+  assert.match(html, /fetch\('\/api\/payments\/submit'/);
+  assert.match(html, /order_reference: order\.reference/);
+  assert.match(html, /code is emailed after payment approval/i);
+  assert.doesNotMatch(html, /You will receive your Access Code shortly/);
+
+  const dashboard = await readFile(resolve(ROOT, "payments-admin.html"), "utf8");
+  assert.match(dashboard, /name="robots" content="noindex,nofollow"/);
+  assert.match(dashboard, /Approve &amp; email Pro code/);
+  assert.match(dashboard, /\/api\/admin\/orders/);
+});
+
+
+test("private payment dashboard has valid inline JavaScript and unique IDs", async () => {
+  const dashboard = await readFile(resolve(ROOT, "payments-admin.html"), "utf8");
+  const ids = [...dashboard.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "duplicate dashboard IDs");
+  const scripts = [...dashboard.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const inline = scripts.filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
+  assert.equal(inline.length, 1);
+  for (const script of inline) new vm.Script(script[2]);
+  assert.match(dashboard, /Private workspace/);
 });

@@ -6,17 +6,21 @@ on:
       - "functions/**"
       - "migrations/**"
       - "scripts/generate-pro-credentials.mjs"
+      - "scripts/create-zoho-refresh-token.mjs"
       - "scripts/test_pro_access_migration.py"
       - "tests/**"
       - ".github/workflows/workplan-engine-tests.yml"
   push:
     branches:
+      - main
       - feature/workplan-studio-production-readiness
+      - feature/payment-approval-email-automation
     paths:
       - "assets/workplan-engine.js"
       - "functions/**"
       - "migrations/**"
       - "scripts/generate-pro-credentials.mjs"
+      - "scripts/create-zoho-refresh-token.mjs"
       - "scripts/test_pro_access_migration.py"
       - "tests/**"
       - ".github/workflows/workplan-engine-tests.yml"
@@ -32,5 +36,8 @@ jobs:
         with:
           node-version: "22"
       - run: node --check scripts/generate-pro-credentials.mjs
+      - run: node --check scripts/create-zoho-refresh-token.mjs
+      - run: find functions -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: node --test tests/*.test.cjs tests/*.test.mjs
       - run: python scripts/test_pro_access_migration.py
+      - run: python scripts/test_payment_orders_migration.py

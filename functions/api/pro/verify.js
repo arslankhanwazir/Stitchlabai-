@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
     if (!env.PRO_TOKEN_SECRET || env.PRO_TOKEN_SECRET.length < 32) {
       return jsonResponse({ ok: false, error: "service_not_configured" }, 503);
     }
-    if (await rateLimitExceeded(request, env)) {
+    if (await rateLimitExceeded(request, env, "pro-verify")) {
       return jsonResponse({ ok: false, error: "rate_limited", message: "Too many attempts. Try again in 15 minutes." }, 429);
     }
 

@@ -169,6 +169,10 @@ def validate_workplan_studio_contract() -> None:
         "https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl",
         "https://link.payoneer.com/Token?t=787999581A694DA497E4BFC80A5B1D13&src=pl",
         "03358074323",
+        "/api/payments/submit",
+        "name=\"email\"",
+        "Submit Payment Proof for Review",
+        "after payment approval",
     )
     for marker in required_page_markers:
         if marker not in page:
@@ -182,6 +186,15 @@ def validate_workplan_studio_contract() -> None:
         "assets/workplan-engine.js",
         "tests/workplan-engine.test.cjs",
         "scripts/generate-pro-credentials.mjs",
+        "migrations/0002_payment_orders.sql",
+        "functions/_shared/payment-admin.js",
+        "functions/_shared/payment-email.js",
+        "functions/api/payments/submit.js",
+        "functions/api/admin/login.js",
+        "functions/api/admin/logout.js",
+        "functions/api/admin/orders.js",
+        "functions/api/admin/orders/[orderId]/[action].js",
+        "payments-admin.html",
     ):
         if not (ROOT / relative).is_file():
             ERRORS.append(f"Workplan Studio: required implementation file is missing: {relative}")

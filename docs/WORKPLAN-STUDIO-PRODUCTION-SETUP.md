@@ -16,6 +16,39 @@ Do not put the Production token secret or Production D1 binding into an untruste
 
 Cloudflare documents Pages D1 bindings and the requirement to redeploy after adding a binding in its official [Bindings guide](https://developers.cloudflare.com/pages/functions/bindings/).
 
+## Payment approval dashboard and automatic code email
+
+The customer payment form writes a pending order to D1 and continues to send the existing Web3Forms notification to the configured owner inbox. Payment is still verified manually in the JazzCash/U-Paisa or Payoneer account. The owner then uses the private dashboard:
+
+- Open **https://stitchlabai.space/payments-admin.html** and sign in using the Production `PAYMENT_ADMIN_SECRET`.
+- Review the submitted customer email, plan, payment method and transaction reference against the actual payment account.
+- For Pro Studio Pass, select **Approve & email Pro code**. The server creates a fresh one-time code, stores only its hash in `pro_access_codes`, stores an encrypted copy for safe resend, and sends the code through the existing Zoho Mail mailbox using Zoho's HTTPS Mail API.
+- If the email provider fails, the order remains approved and the dashboard exposes **Retry code email**. A retry reuses the same encrypted code; it does not create another entitlement. Zoho Mail does not expose a provider-side idempotency key, so an uncertain network timeout can result in the same code email being delivered twice, but the code remains one-time redeemable.
+- For Architect + Audit, **Mark payment verified** records the payment approval without issuing a Pro code. Project scheduling and delivery remain a manual service workflow.
+- Rejected or approved orders cannot be approved a second time. Every state transition is recorded in `payment_order_events`.
+
+### One-time setup for the payment dashboard
+
+1. Apply `migrations/0002_payment_orders.sql` to the existing `stitchlabai-pro-access` D1 database. This migration has already been applied in Production. Keep the existing `PRO_ACCESS_DB` binding and `PRO_TOKEN_SECRET`.
+2. In the Zoho API Console, select **Server-based Applications** (not Self Client) because Zoho Mail documents the server-side Authorization Code flow for web applications with a backend. Register:
+   - Client Name: `StitchLab AI`
+   - Homepage URL: `https://stitchlabai.space`
+   - Authorized Redirect URI: `https://stitchlabai.space/` (add this as an additional authorized URI in the existing client Settings; it is already live and can receive the temporary authorization callback before the dashboard is deployed). Keep the dashboard URI too if it is already registered.
+3. From the repository root, run `node scripts/create-zoho-refresh-token.mjs`. Enter the exact Zoho sender mailbox and the Client ID/Client Secret from the Zoho console. The helper detects your Zoho data center from existing public MX records.
+4. The helper prints an authorization link. Open it, sign in to Zoho and approve the two minimal scopes: `ZohoMail.accounts.READ` (read the sender mailbox account ID) and `ZohoMail.messages.CREATE` (send customer emails). Zoho redirects to the live StitchLab homepage. Copy the **full redirected URL** from the browser address bar into the helper. It validates the callback and state, exchanges the short-lived authorization code and prints the refresh token. The helper hides credential inputs and does not write tokens to disk.
+5. In Cloudflare Pages project `stitchlabai`, open Settings → Variables and Secrets → Production. Add these as **Secrets (Encrypt)**: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, and `PAYMENT_ADMIN_SECRET`. Add `PAYMENT_FROM_EMAIL` as a plain-text Production variable using the exact mailbox address, for example `arslan@stitchlabai.space`. No Zoho region variables are needed; the backend detects the region from public MX records.
+6. Generate a high-entropy admin password on a trusted computer using:
+   `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`
+   Add its output as the Production secret `PAYMENT_ADMIN_SECRET`. Do not commit it or send it in chat.
+7. Merge and deploy only after the PR has passed checks and you approve the production change. Then open `/payments-admin.html`, sign in and confirm the queue loads. Submit one small test order and test approval/email delivery to an address you control before processing real customer payments.
+Required Production config for automatic delivery:
+- Existing: `PRO_ACCESS_DB`, `PRO_TOKEN_SECRET`
+- New secrets: `PAYMENT_ADMIN_SECRET`, `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`
+- New text variable: `PAYMENT_FROM_EMAIL`
+- Optional paired overrides: `ZOHO_ACCOUNTS_BASE_URL`, `ZOHO_MAIL_API_BASE_URL`
+
+No DNS changes or additional email provider are required. The helper and production backend infer the Zoho data center from the mailbox domain's existing MX records. The backend refreshes Zoho's short-lived access token automatically and finds the matching mailbox account ID before sending.
+The admin password is issued as an eight-hour, HttpOnly, Secure, SameSite=Strict cookie scoped to `/api/admin`. The dashboard page itself is public but contains no payment records or admin secret; all data and actions are protected by the API session.
 ## Access-code lifecycle and customer support
 
 - The generator creates 32 random 128-bit Pro codes by default. Codes expire if not activated within 90 days.

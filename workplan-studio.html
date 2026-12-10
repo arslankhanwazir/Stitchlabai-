@@ -814,7 +814,7 @@
               <li>Unlimited milestones &amp; PDF uploads</li>
               <li>One-click <strong>.ZIP Repo Bundle</strong> (CLAUDE.md, AGENTS.md, .cursorrules)</li>
               <li>White-label Client Handoff &amp; Sign-Off PDF</li>
-              <li>Instant Access Code after payment</li>
+              <li>Access code emailed after payment approval</li>
             </ul>
           </div>
           <button type="button" class="btn select-plan-btn" data-tier="pro" data-plan="Pro Studio Pass ($20 / PKR 5,600 mo)" style="width:100%;">Get Pro Access ($20)</button>
@@ -875,7 +875,7 @@
         </article>
         <article class="raised card faq-item">
           <h3>How do I receive Pro access after paying?</h3>
-          <p>Pay through JazzCash or U-Paisa at <code>03358074323</code>, or use the relevant Payoneer payment link. Submit the transaction ID or payer details in the payment form. Pro access is issued after the payment is checked and the code is sent to your submitted email or WhatsApp contact.</p>
+          <p>Pay through JazzCash or U-Paisa at <code>03358074323</code>, or use the relevant Payoneer payment link. Submit your transaction reference and email. We manually verify the payment in our payment account, then approve it in our private dashboard. Approved Pro orders automatically receive a one-time access code by email.</p>
         </article>
         <article class="raised card faq-item">
           <h3>Does Workplan Studio send my PDF to Gemini, Grok or another AI model?</h3>
@@ -924,7 +924,7 @@
       <!-- Pakistan Deposit Details -->
       <div id="pay-pk-panel" class="stack" style="gap:12px;">
         <p style="font-size:12px;color:var(--mut);">
-          Send PKR via <strong>JazzCash, U-Paisa, or any Bank App (Raast)</strong> to the account below, then submit your Transaction ID so we email/WhatsApp your Pro Access Code:
+          Send PKR via <strong>JazzCash, U-Paisa, or any Bank App (Raast)</strong> to the account below, then submit your transaction reference and email. We verify payment before sending your Pro Access Code:
         </p>
         <div class="bank-grid">
           <div class="bank-cell">
@@ -949,7 +949,7 @@
       <!-- International Payoneer Panel (Live Links) -->
       <div id="pay-intl-panel" class="stack" style="gap:12px;display:none;">
         <p style="font-size:12px;color:var(--mut);">
-          Click below to pay securely in USD via <strong>Payoneer (Visa, Mastercard, or Bank Transfer)</strong>, then submit your Name &amp; Email below so we send your Pro Access Code immediately:
+          Click below to pay securely in USD via <strong>Payoneer (Visa, Mastercard, or Bank Transfer)</strong>, then submit your transaction reference and email. We verify payment before sending your Pro Access Code:
         </p>
         <a id="payoneer-direct-link" href="https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl" target="_blank" rel="noopener noreferrer" class="btn" style="width:100%;">
           Pay $20.00 USD via Payoneer →
@@ -969,9 +969,13 @@
             <input id="cust-name" name="name" class="neu-input" type="text" required placeholder="e.g., Ali Raza" />
           </div>
           <div>
-            <label class="field-label" for="cust-contact">Email or WhatsApp Number</label>
-            <input id="cust-contact" name="contact" class="neu-input" type="text" required placeholder="email@domain.com / +92..." />
+            <label class="field-label" for="cust-email">Email for Pro code delivery</label>
+            <input id="cust-email" name="email" class="neu-input" type="email" required autocomplete="email" placeholder="you@example.com" />
           </div>
+        </div>
+        <div>
+          <label class="field-label" for="cust-whatsapp">WhatsApp number (optional)</label>
+          <input id="cust-whatsapp" name="whatsapp" class="neu-input" type="tel" autocomplete="tel" placeholder="+92..." />
         </div>
 
         <div>
@@ -979,7 +983,8 @@
           <input id="cust-ref" name="transaction_ref" class="neu-input" type="text" required placeholder="e.g., TID-948271 or Payoneer email used" />
         </div>
 
-        <button type="submit" class="btn" style="width:100%;">Submit Payment Proof &amp; Get Access Code</button>
+        <p id="payment-submit-note" style="font-size:12px;line-height:1.55;color:var(--mut);">Your request is recorded for review. A Pro code is generated and emailed only after we confirm the payment in our payment account.</p>
+        <button type="submit" class="btn" style="width:100%;">Submit Payment Proof for Review</button>
       </form>
 
       <!-- Access Code Unlock Panel -->
@@ -1455,6 +1460,9 @@ Milestone 4: Accessibility & Fastlane CI/CD
     function openModal(planName, activePayTab = 'pk', tierKey = 'pro') {
       document.getElementById('modal-plan-title').textContent = planName;
       document.getElementById('form-plan-input').value = planName;
+      document.getElementById('payment-submit-note').textContent = tierKey === 'audit'
+        ? 'Your request is recorded for review. After payment verification, we will contact you to arrange your Architect + Audit project.'
+        : 'Your request is recorded for review. A one-time Pro code is generated and emailed only after we confirm payment.';
       const pLink = PAYONEER_LINKS[tierKey] || PAYONEER_LINKS.pro;
       const anchor = document.getElementById('payoneer-direct-link');
       anchor.href = pLink.url;
@@ -1881,27 +1889,56 @@ Milestone 4: Accessibility & Fastlane CI/CD
         e.preventDefault();
         const form = e.target;
         const data = Object.fromEntries(new FormData(form).entries());
-        if (data.access_key === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-          showToast('Paste your Web3Forms key from index.html before deploy');
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalLabel = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting for review…';
+        try {
+          const orderResponse = await fetch('/api/payments/submit', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: data.name,
+              email: data.email,
+              whatsapp: data.whatsapp,
+              transaction_ref: data.transaction_ref,
+              plan: data.plan,
+              payment_region: data.payment_region
+            })
+          });
+          const order = await orderResponse.json();
+          if (!orderResponse.ok || order.ok !== true) {
+            showToast(order.message || 'Could not record your payment request. Please retry.');
+            return;
+          }
+
+          // Keep the existing Web3Forms owner notification. D1 is the authoritative order queue.
+          let notificationSent = false;
+          try {
+            const noticeData = Object.assign({}, data, { order_reference: order.reference });
+            const notification = await fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(noticeData)
+            });
+            notificationSent = notification.ok;
+          } catch (notificationError) {
+            console.warn('Payment notification email could not be sent; order remains in the private dashboard.', notificationError);
+          }
+
+          const isAuditOrder = /architect\s*\+/i.test(data.plan || '');
+          showToast(isAuditOrder
+            ? 'Request recorded: ' + order.reference + '. We will contact you after payment verification.'
+            : 'Request recorded: ' + order.reference + '. Pro code is emailed after payment approval.');
+          if (!notificationSent) console.warn('Web3Forms notification was unavailable. Review the order in the private dashboard.');
           modal.classList.remove('open');
           form.reset();
-          return;
-        }
-        try {
-          const res = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-          });
-          if (res.ok) {
-            showToast('Submitted! You will receive your Access Code shortly.');
-            modal.classList.remove('open');
-            form.reset();
-          } else {
-            showToast('Submission error — message 03358074323 on WhatsApp');
-          }
         } catch (err) {
-          showToast('Network error — message 03358074323 on WhatsApp');
+          showToast('Network error. Please retry or contact 03358074323 on WhatsApp.');
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = originalLabel;
         }
       });
 
