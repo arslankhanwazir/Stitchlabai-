@@ -1,6 +1,6 @@
 export default {
   async scheduled(_controller, env) {
-    const target = String(env.APP_URL || "https://stitchlabai.space").replace(/\\/+$/, "");
+    const target = String(env.APP_URL || "https://stitchlabai.space").replace(/\/+$/, "");
     const secret = String(env.PRO_EXPIRY_CRON_SECRET || "");
     if (!secret) throw new Error("PRO_EXPIRY_CRON_SECRET is not configured.");
 
