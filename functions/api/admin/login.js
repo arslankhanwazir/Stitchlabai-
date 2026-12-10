@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    if (await rateLimitExceeded(request, env)) {
+    if (await rateLimitExceeded(request, env, "payment-admin-login")) {
       return jsonResponse({ ok: false, error: "rate_limited", message: "Too many login attempts. Try again in 15 minutes." }, 429);
     }
     if (!await verifyAdminPassword(env, body.secret)) {
