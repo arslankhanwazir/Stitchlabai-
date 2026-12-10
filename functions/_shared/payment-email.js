@@ -170,7 +170,7 @@ function formatPkrDate(timestamp) {
 
 async function sendZohoHtmlEmail(env, toAddress, subject, html) {
   const fromAddress = requiredSetting(env, "PAYMENT_FROM_EMAIL");
-  if (!/^[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+$/.test(String(toAddress || ""))) {
+  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(String(toAddress || ""))) {
     throw new Error("The notification recipient email address is invalid.");
   }
   const endpoints = await resolveZohoEndpoints(env, fromAddress);
