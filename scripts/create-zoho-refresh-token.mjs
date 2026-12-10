@@ -2,7 +2,7 @@
 import { request as httpsRequest } from "node:https";
 import { randomBytes } from "node:crypto";
 
-const REDIRECT_URI = "https://stitchlabai.space/payments-admin.html";
+const REDIRECT_URI = "https://stitchlabai.space/";
 const SCOPES = "ZohoMail.accounts.READ,ZohoMail.messages.CREATE";
 const DATA_CENTERS = {
   "zoho.com": "https://accounts.zoho.com",
@@ -198,7 +198,6 @@ async function main() {
   tokenUrl.searchParams.set("client_secret", clientSecret);
   tokenUrl.searchParams.set("redirect_uri", REDIRECT_URI);
   tokenUrl.searchParams.set("scope", SCOPES);
-  tokenUrl.searchParams.set("state", state);
 
   const tokenResponse = await fetch(tokenUrl, {
     method: "POST",
