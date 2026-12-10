@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>PDF Workplan to Claude Code &amp; Codex Specs | StitchLab AI</title>
   <meta name="description" content="Convert PDF app workplans into Claude Code and Codex specs, EARS criteria, QA checks and traceable requirements—all in your browser." />
   <meta name="theme-color" content="#e8edf4" />
@@ -33,7 +34,7 @@
     {"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/","email":"arslan@stitchlabai.space"},
     {"@type":"WebPage","@id":"https://stitchlabai.space/workplan-studio#webpage","url":"https://stitchlabai.space/workplan-studio","name":"PDF Workplan to Claude Code and Codex Specs | StitchLab AI","description":"Convert mobile-app PDF workplans into coding-agent instructions, requirement-specific EARS drafts, QA checks and traceable handoffs.","publisher":{"@id":"https://stitchlabai.space/#organization"},"inLanguage":"en"},
     {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#workplan-service","name":"StitchLab AI Workplan Studio","serviceType":"PDF workplan conversion to mobile engineering specifications and AI coding-agent project instructions","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio","description":"A browser-based workflow that extracts mobile app milestones from PDF workplans, drafts requirement-specific acceptance criteria, reviews requirement overlap and exports instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor.","offers":[{"@type":"Offer","name":"Free Builder","price":"0","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing"},{"@type":"Offer","name":"Pro Studio Pass","price":"20","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"20","priceCurrency":"USD","unitText":"MONTH"}}]},
-    {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#architect-audit","name":"Architect + Workplan Audit","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio#pricing","offers":{"@type":"Offer","price":"299","priceCurrency":"USD"}},
+    {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#architect-audit","name":"Architect + Workplan Audit","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio#pricing","offers":{"@type":"Offer","price":"249","priceCurrency":"USD"}},
     {"@type":"BreadcrumbList","@id":"https://stitchlabai.space/workplan-studio#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},{"@type":"ListItem","position":2,"name":"Workplan Studio","item":"https://stitchlabai.space/workplan-studio"}]}
   ]
 }
@@ -365,6 +366,25 @@
       background: rgba(34, 181, 115, .08);
     }
 
+    .account-plan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+    .account-plan-card{padding:18px 20px;border:1px solid rgba(47,111,224,.16);border-radius:16px;background:var(--bg);box-shadow:5px 5px 10px var(--sh1),-5px -5px 10px var(--sh2)}
+    .account-plan-card[hidden]{display:none!important}
+    .account-plan-card.expired{border-color:rgba(217,119,6,.35)}
+    .account-plan-card.service{border-color:rgba(34,181,115,.28)}
+    .account-plan-card .plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .account-plan-card .plan-card-name{font-size:15px;font-weight:800;color:var(--tx)}
+    .account-plan-card .plan-card-state{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.06em;background:rgba(34,181,115,.12);color:var(--ok)}
+    .account-plan-card.expired .plan-card-state{background:rgba(217,119,6,.12);color:var(--warn)}
+    .account-plan-card p{font-size:12px;line-height:1.6;color:var(--mut);margin:10px 0}
+    .plan-card-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+    .plan-card-date{padding:10px;border-radius:10px;background:rgba(255,255,255,.42)}
+    .plan-card-date span{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+    .plan-card-date strong{display:block;margin-top:4px;font-size:12px;color:var(--tx);font-weight:700}
+    .account-plan-card .plan-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .account-plan-card .plan-card-actions a{display:inline-flex;text-decoration:none}
+    @media(max-width:600px){.account-plan-cards{grid-template-columns:1fr}.plan-card-dates{grid-template-columns:1fr 1fr}}
+
+
     .locked-card {
       padding: 22px;
       border-radius: 18px;
@@ -386,6 +406,10 @@
       position: relative;
     }
     .pricing-card.featured { outline: 2px solid var(--acc); }
+    .pricing-plan-state{display:inline-flex;align-items:center;width:max-content;margin-bottom:12px;padding:6px 10px;border-radius:999px;background:rgba(34,181,115,.12);color:var(--ok);font-size:10px;font-weight:800;letter-spacing:.06em}
+    .pricing-plan-state[hidden]{display:none!important}
+    .pricing-card.is-active-plan{outline:2px solid rgba(34,181,115,.55);border-color:rgba(34,181,115,.45)}
+    .pricing-card.is-active-plan .select-plan-btn,.pricing-card .select-plan-btn:disabled{background:rgba(34,181,115,.12);color:var(--ok);border:1px solid rgba(34,181,115,.3);box-shadow:none;cursor:default;opacity:1;transform:none}
     .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .price-big { font-size: 32px; font-weight: 800; color: var(--tx); }
     .price-pkr { font-size: 13px; font-weight: 600; color: var(--acc); font-family: 'JetBrains Mono', monospace; }
@@ -725,6 +749,35 @@
         </div>
       </div>
 
+      <section class="account-plan-cards" id="account-plan-cards" aria-label="Your active plans" hidden>
+        <article class="account-plan-card" id="pro-plan-card" hidden>
+          <div class="plan-card-top">
+            <span class="plan-card-name">Pro Studio Pass</span>
+            <span class="plan-card-state" id="pro-plan-state">ACTIVE</span>
+          </div>
+          <p id="pro-plan-summary">Your Pro Studio subscription status.</p>
+          <div class="plan-card-dates">
+            <div class="plan-card-date"><span>Activated</span><strong id="pro-plan-activated">—</strong></div>
+            <div class="plan-card-date"><span>Expires</span><strong id="pro-plan-expires">—</strong></div>
+          </div>
+          <div class="plan-card-actions">
+            <a class="btn btn-sm" href="#pricing">Renew Pro Studio</a>
+          </div>
+        </article>
+        <article class="account-plan-card service" id="audit-plan-card" hidden>
+          <div class="plan-card-top">
+            <span class="plan-card-name">Architect + Audit</span>
+            <span class="plan-card-state" id="audit-plan-state">ACTIVE</span>
+          </div>
+          <p id="audit-plan-summary">Your Architect + Audit project is activated.</p>
+          <div class="plan-card-dates">
+            <div class="plan-card-date"><span>Activated</span><strong id="audit-plan-activated">—</strong></div>
+            <div class="plan-card-date"><span>Project status</span><strong id="audit-project-status">—</strong></div>
+          </div>
+          <p id="audit-order-reference" style="margin-bottom:0;"></p>
+        </article>
+      </section>
+
       <div id="output-list" class="stack" style="gap:18px;"></div>
     </div>
   </main>
@@ -801,8 +854,9 @@
         </div>
 
         <!-- Tier 2: Pro Studio Pass ($20 / PKR 5,600) -->
-        <div class="raised card pricing-card featured">
+        <div class="raised card pricing-card featured" data-plan-card="pro">
           <div>
+            <span class="pricing-plan-state" id="pro-pricing-state" hidden>YOUR ACTIVE PLAN</span>
             <span class="label">Most Popular • Founders &amp; Agencies</span>
             <h3 style="margin-top:6px;">Pro Studio Pass</h3>
             <div class="price-row" style="margin:14px 0;">
@@ -816,17 +870,18 @@
               <li>Access code emailed after payment approval</li>
             </ul>
           </div>
-          <button type="button" class="btn select-plan-btn" data-tier="pro" data-plan="Pro Studio Pass ($20 / PKR 5,600 mo)" style="width:100%;">Get Pro Access ($20)</button>
+          <button type="button" class="btn select-plan-btn" data-tier="pro" data-default-label="Get Pro Access ($20)" data-plan="Pro Studio Pass ($20 / PKR 5,600 mo)" style="width:100%;">Get Pro Access ($20)</button>
         </div>
 
-        <!-- Tier 3: Architect + Audit ($299 / PKR 83,000) -->
-        <div class="raised card pricing-card">
+        <!-- Tier 3: Architect + Audit ($249 / PKR 69,000) -->
+        <div class="raised card pricing-card" data-plan-card="audit">
           <div>
+            <span class="pricing-plan-state" id="audit-pricing-state" hidden>YOUR ACTIVE PROJECT</span>
             <span class="label">Permanent Client Retainer</span>
             <h3 style="margin-top:6px;">Architect + Audit</h3>
             <div class="price-row" style="margin:14px 0;">
-              <span class="price-big">$299<span style="font-size:14px;font-weight:500;color:var(--mut);">/proj</span></span>
-              <span class="price-pkr">/ PKR 83,000</span>
+              <span class="price-big">$249<span style="font-size:14px;font-weight:500;color:var(--mut);">/proj</span></span>
+              <span class="price-pkr">/ PKR 69,000</span>
             </div>
             <ul class="feat-list">
               <li>Senior Architect reviews your PDF workplan</li>
@@ -835,7 +890,7 @@
               <li>1-on-1 handoff call with your dev/client</li>
             </ul>
           </div>
-          <button type="button" class="btn alt select-plan-btn" data-tier="audit" data-plan="Architect + Vibe-Code Audit ($299 / PKR 83,000)" style="width:100%;">Book &amp; Pay ($299)</button>
+          <button type="button" class="btn alt select-plan-btn" data-tier="audit" data-default-label="Book & Pay ($249)" data-plan="Architect + Vibe-Code Audit ($249 / PKR 69,000)" style="width:100%;">Book &amp; Pay ($249)</button>
         </div>
       </div>
     </div>
@@ -1071,8 +1126,8 @@
         label: 'Pay $20.00 USD via Payoneer →'
       },
       audit: {
-        url: 'https://link.payoneer.com/Token?t=787999581A694DA497E4BFC80A5B1D13&src=pl',
-        label: 'Pay $299.00 USD via Payoneer →'
+        url: 'https://wa.me/923358074323?text=Please%20send%20me%20the%20Payoneer%20payment%20link%20for%20the%20%24249%20Architect%20%2B%20Audit%20plan.',
+        label: 'Request $249 USD Payoneer link →'
       }
     };
 
@@ -1199,6 +1254,8 @@ Milestone 4: Accessibility & Fastlane CI/CD
       nongoals: true,
       tests: true,
       isPro: false,
+      proSubscription: null,
+      auditService: null,
       milestones: []
     };
 
@@ -1338,27 +1395,173 @@ Milestone 4: Accessibility & Fastlane CI/CD
       }
     }
 
-    async function checkProSession() {
+    function planDate(value) {
+      return value ? new Intl.DateTimeFormat('en-PK', {
+        dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi'
+      }).format(new Date(Number(value) * 1000)) + ' PKT' : '—';
+    }
+
+    async function fetchProSubscription() {
       try {
         const response = await fetch('/api/pro/session', {
           method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' }, body: '{}'
         });
         const data = await response.json();
-        return response.ok && data.ok === true;
-      } catch (error) { return false; }
+        return response.ok && data.validSession === true ? data : null;
+      } catch (error) { return null; }
     }
 
-    async function restoreProSession() {
-      state.isPro = await checkProSession();
+    async function fetchAuditService() {
+      try {
+        const response = await fetch('/api/service/session', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }, body: '{}'
+        });
+        const data = await response.json();
+        return response.ok && data.ok === true ? data.service : null;
+      } catch (error) { return null; }
+    }
+
+    function renderPricingPlanStates() {
+      const proStatus = state.proSubscription
+        ? (state.proSubscription.status || (state.proSubscription.ok ? 'active' : 'expired'))
+        : null;
+      const plans = [
+        {
+          tier: 'pro',
+          active: proStatus === 'active' && state.proSubscription.ok === true,
+          status: proStatus,
+          activeLabel: 'YOUR PRO PLAN IS ACTIVE',
+          activeBadge: 'YOUR ACTIVE PLAN',
+          expiredLabel: 'Renew Pro Access ($20)',
+          defaultLabel: 'Get Pro Access ($20)',
+          activeAriaLabel: 'Your Pro Studio Pass is active',
+          expiredBadge: 'PLAN EXPIRED',
+          revokedBadge: 'ACCESS REVOKED'
+        },
+        {
+          tier: 'audit',
+          active: Boolean(state.auditService),
+          status: state.auditService ? 'active' : null,
+          activeLabel: 'YOUR PROJECT IS ACTIVE',
+          activeBadge: 'YOUR ACTIVE PROJECT',
+          defaultLabel: 'Book & Pay ($249)',
+          activeAriaLabel: 'Your Architect + Audit project is active'
+        }
+      ];
+
+      plans.forEach(plan => {
+        const card = document.querySelector('[data-plan-card="' + plan.tier + '"]');
+        if (!card) return;
+        const button = card.querySelector('.select-plan-btn');
+        const badge = card.querySelector('.pricing-plan-state');
+        if (!button || !badge) return;
+
+        card.classList.toggle('is-active-plan', plan.active);
+        badge.hidden = !plan.status;
+        badge.textContent = plan.active
+          ? plan.activeBadge
+          : plan.status === 'expired'
+            ? (plan.expiredBadge || 'PLAN EXPIRED')
+            : plan.status === 'revoked'
+              ? (plan.revokedBadge || 'ACCESS REVOKED')
+              : '';
+
+        button.disabled = plan.active;
+        button.textContent = plan.active
+          ? plan.activeLabel
+          : plan.tier === 'pro' && plan.status === 'expired'
+            ? plan.expiredLabel
+            : plan.defaultLabel;
+        button.setAttribute('aria-pressed', plan.active ? 'true' : 'false');
+        button.setAttribute('aria-label', plan.active ? plan.activeAriaLabel : plan.defaultLabel);
+      });
+    }
+
+    function renderPlanCards() {
+      const wrapper = document.getElementById('account-plan-cards');
+      const proCard = document.getElementById('pro-plan-card');
+      const auditCard = document.getElementById('audit-plan-card');
+      const pro = state.proSubscription;
+      const audit = state.auditService;
+      proCard.hidden = !pro;
+      auditCard.hidden = !audit;
+      wrapper.hidden = !pro && !audit;
+
+      if (pro) {
+        const status = pro.status || (pro.ok ? 'active' : 'expired');
+        const active = status === 'active';
+        proCard.classList.toggle('expired', !active);
+        document.getElementById('pro-plan-state').textContent =
+          status === 'revoked' ? 'REVOKED' : active ? 'ACTIVE' : 'EXPIRED';
+        document.getElementById('pro-plan-activated').textContent = planDate(pro.activatedAt);
+        document.getElementById('pro-plan-expires').textContent = planDate(pro.expiresAt);
+        const remaining = active ? Math.max(0, Math.ceil((Number(pro.expiresAt) * 1000 - Date.now()) / 86400000)) : 0;
+        document.getElementById('pro-plan-summary').textContent = active
+          ? 'Your Pro Studio Pass is active on this browser. ' + remaining + ' day(s) remain. Renewing before expiry adds 30 days to your current balance.'
+          : status === 'revoked'
+            ? 'This Pro Studio Pass was revoked. Contact StitchLab AI support if you believe this is an error.'
+            : 'Your Pro Studio Pass expired. Pro features are locked. Renew to restore full access.';
+      }
+
+      if (audit) {
+        document.getElementById('audit-plan-state').textContent = 'ACTIVE';
+        document.getElementById('audit-plan-activated').textContent = planDate(audit.activatedAt);
+        document.getElementById('audit-project-status').textContent = audit.projectStatus || 'Awaiting kickoff';
+        document.getElementById('audit-plan-summary').textContent =
+          'Your Architect + Audit project is activated. This is a one-time project service, not a Pro subscription.';
+        document.getElementById('audit-order-reference').textContent =
+          'Project reference: ' + (audit.orderReference || '—') + ' · No subscription expiry';
+      }
+      renderPricingPlanStates();
+    }
+
+    async function consumeAuditActivationLink() {
+      const match = String(window.location.hash || '').match(/^#service-access=([A-Za-z0-9_-]{40,60})$/);
+      if (!match) return false;
+      const token = match[1];
+      history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      try {
+        const response = await fetch('/api/service/activate', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) {
+          showToast(data.message || 'Project activation link is invalid or expired. Contact support.');
+          return false;
+        }
+        showToast('Architect + Audit project activated in this browser');
+        return true;
+      } catch (error) {
+        showToast('Project activation could not be completed. Please reopen the email link.');
+        return false;
+      }
+    }
+
+    async function restorePlanSessions() {
+      await consumeAuditActivationLink();
+      const [pro, audit] = await Promise.all([fetchProSubscription(), fetchAuditService()]);
+      state.proSubscription = pro;
+      state.isPro = Boolean(pro && pro.status === 'active' && pro.ok === true);
+      state.auditService = audit;
+      renderPlanCards();
       render();
     }
 
     async function ensureProSession() {
-      state.isPro = await checkProSession();
+      state.proSubscription = await fetchProSubscription();
+      state.isPro = Boolean(state.proSubscription && state.proSubscription.status === 'active' && state.proSubscription.ok === true);
+      renderPlanCards();
       if (!state.isPro) {
         openModal('Activate Pro Studio', 'unlock', 'pro');
-        showToast('Verify your Pro access code to continue');
+        showToast(state.proSubscription && state.proSubscription.status === 'expired'
+          ? 'Your Pro Studio Pass has expired. Activate a renewal code to restore access.'
+          : state.proSubscription && state.proSubscription.status === 'revoked'
+            ? 'Your Pro Studio Pass is revoked. Contact support.'
+            : 'Verify your Pro access code to continue');
       }
       return state.isPro;
     }
@@ -1852,7 +2055,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         btn.addEventListener('click', () => openModal(btn.dataset.plan, 'pk', btn.dataset.tier || 'pro'));
       });
       document.getElementById('btn-open-audit').addEventListener('click', () => {
-        openModal('Architect + Vibe-Code Audit ($299 / PKR 83,000)', 'pk', 'audit');
+        openModal('Architect + Vibe-Code Audit ($249 / PKR 69,000)', 'pk', 'audit');
       });
       document.getElementById('btn-have-code').addEventListener('click', () => {
         openModal('Activate Pro Studio', 'unlock', 'pro');
@@ -1879,9 +2082,21 @@ Milestone 4: Accessibility & Fastlane CI/CD
           const result = await response.json();
           if (response.ok && result.ok === true) {
             state.isPro = true;
+            state.proSubscription = {
+              ok: true,
+              validSession: true,
+              plan: 'pro_studio_pass',
+              planLabel: 'Pro Studio Pass',
+              status: 'active',
+              activatedAt: result.activatedAt,
+              expiresAt: result.expiresAt
+            };
             document.getElementById('access-code-input').value = '';
             modal.classList.remove('open');
-            showToast('Pro access verified for this browser');
+            renderPlanCards();
+            showToast(result.activationEmailSent === false
+              ? 'Pro is active. Activation email could not be sent; support can retry it.'
+              : 'Pro Studio activated. Your plan dates are shown below.');
             render();
           } else {
             showToast(result && result.message ? result.message : 'Access code could not be verified');
@@ -1953,7 +2168,12 @@ Milestone 4: Accessibility & Fastlane CI/CD
 
       render();
       refreshWorkplanReview();
-      restoreProSession();
+      restorePlanSessions();
+      // Recheck the server-owned subscription at least once per minute and when the tab returns to the foreground.
+      window.setInterval(restorePlanSessions, 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) restorePlanSessions();
+      });
     });
   </script>
 

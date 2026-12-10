@@ -160,6 +160,115 @@ async function findZohoAccountId(mailBase, accessToken, fromAddress) {
   return String(account.accountId);
 }
 
+function formatPkrDate(timestamp) {
+  return new Intl.DateTimeFormat("en-PK", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "Asia/Karachi"
+  }).format(new Date(Number(timestamp) * 1000)) + " PKT";
+}
+
+async function sendZohoHtmlEmail(env, toAddress, subject, html) {
+  const fromAddress = requiredSetting(env, "PAYMENT_FROM_EMAIL");
+  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(String(toAddress || ""))) {
+    throw new Error("The notification recipient email address is invalid.");
+  }
+  const endpoints = await resolveZohoEndpoints(env, fromAddress);
+  const accessToken = await createZohoAccessToken(env, endpoints.accounts);
+  const accountId = await findZohoAccountId(endpoints.mail, accessToken, fromAddress);
+  const response = await fetch(endpoints.mail + "/api/accounts/" + encodeURIComponent(accountId) + "/messages", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Authorization: "Zoho-oauthtoken " + accessToken
+    },
+    body: JSON.stringify({
+      fromAddress,
+      toAddress,
+      subject,
+      content: html,
+      mailFormat: "html"
+    })
+  });
+  const result = await readJson(response, "Zoho Mail");
+  if (result.status && Number(result.status.code) !== 200) {
+    throw new Error("Zoho Mail rejected the message: " + String(result.status.description || "message rejected").slice(0, 180));
+  }
+  const messageId = result.data && (result.data.messageId || result.data.mailId);
+  if (!messageId) throw new Error("Zoho Mail did not return a message ID.");
+  return String(messageId);
+}
+
+function lifecycleEmailShell(title, body) {
+  return [
+    '<div style="margin:0;background:#f4f7fb;padding:32px 14px;font-family:Arial,Helvetica,sans-serif;color:#101b2d">',
+    '<div style="max-width:580px;margin:0 auto;background:#fff;border:1px solid #e1e8f0;border-radius:16px;overflow:hidden">',
+    '<div style="padding:24px 28px;background:#101b2d;color:#fff"><div style="font-size:12px;letter-spacing:2px;font-weight:700;color:#7ddce4">STITCHLAB AI</div>',
+    '<h1 style="margin:12px 0 0;font-size:23px;line-height:1.3">' + escapeHtml(title) + '</h1></div>',
+    '<div style="padding:28px">' + body + '</div></div>',
+    '<p style="max-width:580px;margin:14px auto;color:#8793a4;font-size:11px;text-align:center">StitchLab AI · Workplan Studio</p></div>'
+  ].join("");
+}
+
+function datePanel(label, value) {
+  return '<div style="margin:12px 0;padding:13px 15px;background:#f4f7fb;border-radius:10px">' +
+    '<div style="font-size:11px;color:#63748a;text-transform:uppercase;letter-spacing:1px;font-weight:700">' + escapeHtml(label) + '</div>' +
+    '<div style="margin-top:5px;font-size:15px;font-weight:700;color:#172943">' + escapeHtml(value) + '</div></div>';
+}
+
+const renewalLink = "https://stitchlabai.space/workplan-studio#pricing";
+
+export async function sendProActivationEmail(env, details) {
+  const body = [
+    '<p style="line-height:1.65">Hi ' + escapeHtml(details.customer_name) + ',</p>',
+    '<p style="line-height:1.65">Your <strong>Pro Studio Pass</strong> has been activated successfully. Your 30-day Pro access is now available in Workplan Studio on this browser.</p>',
+    datePanel("Activated", formatPkrDate(details.activated_at)),
+    datePanel("Expires", formatPkrDate(details.expires_at)),
+    '<p style="line-height:1.65;color:#425168">Renew before expiry to keep uninterrupted access. When you activate a renewal code before your current plan expires, the remaining time is preserved and 30 more days are added.</p>',
+    '<p style="margin-top:22px"><a href="' + renewalLink + '" style="display:inline-block;background:#315eea;color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700">Manage or renew Pro</a></p>',
+    '<p style="margin-top:24px;font-size:12px;color:#64748b">Need help? Reply to this email or contact StitchLab AI support on WhatsApp: 03358074323.</p>'
+  ].join("");
+  return sendZohoHtmlEmail(env, details.customer_email, "Your StitchLab AI Pro Studio Pass is active", lifecycleEmailShell("Your Pro plan is active", body));
+}
+
+export async function sendProExpiryReminderEmail(env, details) {
+  const body = [
+    '<p style="line-height:1.65">Hi ' + escapeHtml(details.customer_name) + ',</p>',
+    '<p style="line-height:1.65">Your Pro Studio Pass is due to expire in approximately three days. Renew now to keep your full Workplan Studio access uninterrupted.</p>',
+    datePanel("Current plan expires", formatPkrDate(details.expires_at)),
+    '<p style="margin-top:22px"><a href="' + renewalLink + '" style="display:inline-block;background:#315eea;color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700">Renew Pro Studio Pass</a></p>',
+    '<p style="font-size:12px;color:#64748b">If you have already activated a renewal, you can ignore this reminder.</p>'
+  ].join("");
+  return sendZohoHtmlEmail(env, details.customer_email, "Reminder: your StitchLab AI Pro plan expires soon", lifecycleEmailShell("Your Pro plan expires soon", body));
+}
+
+export async function sendProExpiredEmail(env, details) {
+  const body = [
+    '<p style="line-height:1.65">Hi ' + escapeHtml(details.customer_name) + ',</p>',
+    '<p style="line-height:1.65">Your 30-day Pro Studio Pass has expired. Pro-only exports and full milestone access are now locked. Your existing work remains in this browser.</p>',
+    datePanel("Plan expired", formatPkrDate(details.expires_at)),
+    '<p style="line-height:1.65">You can restore Pro access by purchasing and activating a new Pro Studio Pass. If you already renewed, sign in to Workplan Studio and activate your new code.</p>',
+    '<p style="margin-top:22px"><a href="' + renewalLink + '" style="display:inline-block;background:#315eea;color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700">Renew Pro Studio Pass</a></p>',
+    '<p style="font-size:12px;color:#64748b">Your plan has not been auto-charged. Renewal requires a new payment and manual payment verification.</p>'
+  ].join("");
+  return sendZohoHtmlEmail(env, details.customer_email, "Your StitchLab AI Pro Studio Pass has expired", lifecycleEmailShell("Your Pro plan has expired", body));
+}
+
+export async function sendAuditActivationEmail(env, order, accessToken) {
+  const link = "https://stitchlabai.space/workplan-studio#service-access=" + encodeURIComponent(accessToken);
+  const body = [
+    '<p style="line-height:1.65">Hi ' + escapeHtml(order.customer_name) + ',</p>',
+    '<p style="line-height:1.65">Your <strong>Architect + Audit ($249)</strong> project has been activated after payment verification. This is a project service, not a Pro Studio subscription, and it does not issue a Pro access code.</p>',
+    datePanel("Project activated", formatPkrDate(order.reviewed_at)),
+    '<p style="line-height:1.65">Use the secure button below to open your project card in Workplan Studio. It will show your active service and project coordination status.</p>',
+    '<p style="margin-top:22px"><a href="' + link + '" style="display:inline-block;background:#315eea;color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700">View your active project</a></p>',
+    '<p style="font-size:12px;color:#64748b">This secure activation link can be used once and expires in 14 days. After opening it, the project card remains available in this browser.</p>',
+    '<p style="font-size:12px;color:#64748b">Need help? Reply to this email or contact StitchLab AI support on WhatsApp: 03358074323.</p>'
+  ].join("");
+  return sendZohoHtmlEmail(env, order.customer_email, "Your StitchLab AI Architect + Audit project is active", lifecycleEmailShell("Your Architect + Audit is active", body));
+}
+
 export async function sendProAccessEmail(env, order, code, idempotencyKey) {
   const fromAddress = requiredSetting(env, "PAYMENT_FROM_EMAIL");
   if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(fromAddress)) {

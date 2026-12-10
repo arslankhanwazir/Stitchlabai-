@@ -71,7 +71,7 @@
     const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     })[character]);
-    const date = value => value ? new Date(Number(value) * 1000).toLocaleString() : "—";
+    const date = value => value ? new Intl.DateTimeFormat("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }).format(new Date(Number(value) * 1000)) + " PKT" : "—";
     const flash = (message, error = false) => {
       $("#flash").textContent = message;
       $("#flash").classList.toggle("error", error);
@@ -98,7 +98,7 @@
     function updateCounts() {
       $("#count-pending").textContent = state.orders.filter(order => order.status === "pending").length;
       $("#count-approved").textContent = state.orders.filter(order => order.status === "approved").length;
-      $("#count-failed").textContent = state.orders.filter(order => order.delivery_status === "failed" || order.delivery_status === "sending").length;
+      $("#count-failed").textContent = state.orders.filter(order => ["failed", "sending"].includes(order.delivery_status) || order.activation_email_status === "failed" || order.service_email_status === "failed" || order.expiry_reminder_status === "failed" || order.expiry_email_status === "failed").length;
     }
     function orderCard(order) {
       const isPro = order.plan_key === "pro_studio_pass";
@@ -112,9 +112,23 @@
       } else if (order.status === "approved" && isPro) {
         actions += '<button class="btn secondary" data-action="resend" data-id="' + escapeHtml(order.id) + '">' +
           (order.delivery_status === "sent" ? "Resend access code" : "Retry code email") + '</button>';
+        if (order.activated_at) actions += '<button class="btn secondary" data-action="activation-email" data-id="' + escapeHtml(order.id) + '">Resend activation confirmation</button>';
+      } else if (order.status === "approved" && !isPro) {
+        actions += '<button class="btn secondary" data-action="service-link" data-id="' + escapeHtml(order.id) + '">Resend project access link</button>';
       }
-      const error = order.email_error ? '<div class="notice error">Email issue: ' + escapeHtml(order.email_error) + '</div>' : "";
+      const errorMessages = [order.email_error, order.activation_email_error, order.service_email_error, order.expiry_reminder_error, order.expiry_email_error].filter(Boolean);
+      const error = errorMessages.length ? '<div class="notice error">' + errorMessages.map(escapeHtml).join(" · ") + '</div>' : "";
       const contact = order.customer_whatsapp ? escapeHtml(order.customer_whatsapp) : "Not provided";
+      const lifecycleDetails = isPro
+        ? '<div class="detail"><span>Pro activated</span><strong>' + escapeHtml(date(order.activated_at)) + '</strong></div>' +
+          '<div class="detail"><span>Pro expires</span><strong>' + escapeHtml(date(order.expires_at)) + '</strong></div>' +
+          '<div class="detail"><span>Subscription status</span><strong>' + escapeHtml(order.revoked_at ? "REVOKED" : order.expires_at ? (Number(order.expires_at) <= Math.floor(Date.now()/1000) ? "EXPIRED" : "ACTIVE") : (order.activated_at ? "ACTIVE" : "AWAITING ACTIVATION")) + '</strong></div>' +
+          '<div class="detail"><span>Activation email</span><strong>' + escapeHtml(String(order.activation_email_status || "not_sent").toUpperCase()) + (order.activation_email_sent_at ? ' · ' + escapeHtml(date(order.activation_email_sent_at)) : '') + '</strong></div>' +
+          '<div class="detail"><span>Expiry reminder</span><strong>' + escapeHtml(String(order.expiry_reminder_status || "not_sent").toUpperCase()) + (order.expiry_reminder_sent_at ? ' · ' + escapeHtml(date(order.expiry_reminder_sent_at)) : '') + '</strong></div>' +
+          '<div class="detail"><span>Expiry email</span><strong>' + escapeHtml(String(order.expiry_email_status || "not_sent").toUpperCase()) + (order.expiry_email_sent_at ? ' · ' + escapeHtml(date(order.expiry_email_sent_at)) : '') + '</strong></div>'
+        : '<div class="detail"><span>Service activated</span><strong>' + escapeHtml(order.status === "approved" ? date(order.reviewed_at) : "Not activated") + '</strong></div>' +
+          '<div class="detail"><span>Project access email</span><strong>' + escapeHtml(String(order.service_email_status || "not_sent").toUpperCase()) + (order.service_email_sent_at ? ' · ' + escapeHtml(date(order.service_email_sent_at)) : '') + '</strong></div>' +
+          '<div class="detail"><span>Service status</span><strong>' + escapeHtml(order.status === "approved" ? "ACTIVE · PROJECT SERVICE" : "AWAITING PAYMENT REVIEW") + '</strong></div>';
       return '<article class="panel order">' +
         '<div class="order-top"><div><h3>' + escapeHtml(order.customer_name) + '</h3><div class="muted">' + escapeHtml(order.customer_email) + '</div></div>' +
         '<span class="chip ' + statusClass + '">' + escapeHtml(order.status.toUpperCase()) + '</span></div>' +
@@ -129,6 +143,7 @@
         '<div class="detail"><span>Plan</span><strong>' + escapeHtml(order.plan_label) + '</strong></div>' +
         '<div class="detail"><span>Reviewed</span><strong>' + escapeHtml(date(order.reviewed_at)) + '</strong></div>' +
         '<div class="detail"><span>Order reference</span><strong>SL-' + escapeHtml(order.id.slice(0,8).toUpperCase()) + '</strong></div>' +
+        lifecycleDetails +
         '</div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + error + '</article>';
     }
     function renderOrders() {
@@ -189,7 +204,10 @@
       const label = button.textContent;
       const confirmText = action === "approve"
         ? "Confirm you have checked and received this customer's payment?"
-        : action === "reject" ? "Reject this payment request?" : "Send the existing Pro code again to this customer's email?";
+        : action === "reject" ? "Reject this payment request?"
+        : action === "activation-email" ? "Resend the Pro activation and expiry confirmation to this customer?"
+        : action === "service-link" ? "Generate and email a fresh secure Architect + Audit project access link?"
+        : "Send the existing Pro code again to this customer's email?";
       if (!window.confirm(confirmText)) return;
       state.busy = true;
       button.disabled = true;

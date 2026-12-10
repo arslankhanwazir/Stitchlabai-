@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "stitchlabai-pro-expiry-cron",
+  "main": "workers/pro-expiry-cron.js",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": false,
+  "vars": {
+    "APP_URL": "https://stitchlabai.space"
+  },
+  "triggers": {
+    "crons": ["0 * * * *"]
+  }
+}

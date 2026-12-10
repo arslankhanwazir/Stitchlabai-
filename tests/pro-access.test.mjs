@@ -24,19 +24,29 @@ function createD1(seed = []) {
             async first() {
               if (sql.startsWith("UPDATE pro_access_codes")) {
                 assert.match(sql, /plan = 'pro_studio_pass'/);
-                const [redeemedAt, entitlementExpiresAt, hash, now] = params;
+                assert.match(sql, /JOIN payment_orders previous_order/);
+                const [redeemedAt, baseExpiry, _renewalNow, compareNow, hash, now] = params;
                 const row = codes.get(hash);
-                if (!row || row.plan !== "pro_studio_pass" || row.redeemed_at !== null || row.activation_expires_at <= now || row.revoked_at !== null) return null;
+                if (!row || row.plan !== "pro_studio_pass" || row.redeemed_at !== null || row.activation_expires_at <= now || row.revoked_at !== null || row.order_status === "pending") return null;
+                const previousExpiry = Math.max(0, ...Array.from(codes.values())
+                  .filter(item => item.id !== row.id && item.plan === "pro_studio_pass" &&
+                    item.customer_email && row.customer_email &&
+                    item.customer_email.toLowerCase() === row.customer_email.toLowerCase() &&
+                    item.revoked_at === null && item.entitlement_expires_at > compareNow)
+                  .map(item => Number(item.entitlement_expires_at)));
                 row.redeemed_at = redeemedAt;
-                row.entitlement_expires_at = entitlementExpiresAt;
-                return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
+                row.entitlement_expires_at = baseExpiry + (previousExpiry > compareNow ? previousExpiry - compareNow : 0);
+                return { id: row.id, redeemed_at: row.redeemed_at, entitlement_expires_at: row.entitlement_expires_at };
               }
-              if (sql.startsWith("SELECT id, entitlement_expires_at FROM pro_access_codes")) {
+              if (sql.startsWith("SELECT id, plan, redeemed_at, entitlement_expires_at, revoked_at FROM pro_access_codes")) {
                 assert.match(sql, /plan = 'pro_studio_pass'/);
-                const [id, now] = params;
+                const [id] = params;
                 const row = Array.from(codes.values()).find(item => item.id === id);
-                if (!row || row.plan !== "pro_studio_pass" || row.revoked_at !== null || row.entitlement_expires_at === null || row.entitlement_expires_at <= now) return null;
-                return { id: row.id, entitlement_expires_at: row.entitlement_expires_at };
+                if (!row || row.plan !== "pro_studio_pass") return null;
+                return {
+                  id: row.id, plan: row.plan, redeemed_at: row.redeemed_at,
+                  entitlement_expires_at: row.entitlement_expires_at, revoked_at: row.revoked_at
+                };
               }
               if (sql.startsWith("INSERT INTO pro_access_attempts")) {
                 const [clientHash, now, cutoff, resetTime, cutoffForAttempts] = params;
@@ -72,6 +82,36 @@ test("redeems a Pro code exactly once and creates a 30-day entitlement", async (
   assert.equal(first.id, "code-1");
   assert.equal(first.entitlement_expires_at, now + 30 * 86400);
   assert.equal(second, null);
+});
+
+
+
+test("renewal adds 30 days after remaining paid time instead of resetting the clock", async () => {
+  const now = 1_800_000_000;
+  const db = createD1([
+    {
+      id: "old-code",
+      code_hash: "a".repeat(64),
+      customer_email: "client@example.com",
+      activation_expires_at: now + 90 * 86400,
+      redeemed_at: now - 20 * 86400,
+      entitlement_expires_at: now + 10 * 86400,
+      revoked_at: null
+    },
+    {
+      id: "renewal-code",
+      code_hash: "b".repeat(64),
+      customer_email: "CLIENT@example.com",
+      activation_expires_at: now + 90 * 86400,
+      redeemed_at: null,
+      entitlement_expires_at: null,
+      revoked_at: null,
+      order_status: "approved"
+    }
+  ]);
+  const result = await access.redeemProCode({ PRO_ACCESS_DB: db }, "b".repeat(64), now);
+  assert.equal(result.id, "renewal-code");
+  assert.equal(result.entitlement_expires_at, now + 40 * 86400);
 });
 
 test("does not redeem expired, revoked or already redeemed codes", async () => {
@@ -112,6 +152,15 @@ test("refuses a non-Pro plan code at redemption and session validation", async (
   assert.equal(await access.redeemProCode(env, wrongPlanHash, now), null);
   assert.equal(await access.findActiveEntitlement(env, "audit-code", now), null);
 });
+test("supports a valid signed session when prepaid renewal balances are stacked", async () => {
+  const now = 1_800_000_000;
+  const expires = now + 4 * 365 * 86400;
+  const token = await access.signSession({ PRO_TOKEN_SECRET: SECRET }, "long-term-code", expires, now);
+  const claims = await access.verifySession({ PRO_TOKEN_SECRET: SECRET }, token, now + 1);
+  assert.equal(claims.cid, "long-term-code");
+  assert.equal(claims.exp, expires);
+});
+
 test("rejects expired, tampered, malformed and differently signed sessions", async () => {
   const now = 1_800_000_000, env = { PRO_TOKEN_SECRET: SECRET }, token = await access.signSession(env, "code-1", now + 30 * 86400, now);
   const parts = token.split(".");
@@ -159,4 +208,31 @@ test("Architect + Audit checkout cannot present the Pro access-code entry tab", 
   assert.match(workplanHtml, /unlockTab\.hidden = isAuditTier/);
   assert.match(workplanHtml, /unlockTab\.style\.display = isAuditTier \? 'none' : ''/);
   assert.match(workplanHtml, /if \(isAuditTier && tabKey === 'unlock'\) tabKey = 'pk'/);
+});
+
+
+test("customer plan cards show Pro expiry and separate Architect Audit service status", () => {
+  assert.match(workplanHtml, /id="pro-plan-card"/);
+  assert.match(workplanHtml, /id="pro-plan-activated"/);
+  assert.match(workplanHtml, /id="pro-plan-expires"/);
+  assert.match(workplanHtml, /id="audit-plan-card"/);
+  assert.match(workplanHtml, /id="audit-project-status"/);
+  assert.match(workplanHtml, /restorePlanSessions/);
+  assert.match(workplanHtml, /window\.setInterval\(restorePlanSessions, 60 \* 1000\)/);
+  assert.match(workplanHtml, /Architect \+ Audit \(\$249 \/ PKR 69,000\)/);
+  assert.match(workplanHtml, /Request \$249 USD Payoneer link/);
+});
+
+
+test("pricing cards identify the active plan and keep the other plan available", () => {
+  assert.match(workplanHtml, /data-plan-card="pro"/);
+  assert.match(workplanHtml, /data-plan-card="audit"/);
+  assert.match(workplanHtml, /id="pro-pricing-state"/);
+  assert.match(workplanHtml, /id="audit-pricing-state"/);
+  assert.match(workplanHtml, /function renderPricingPlanStates\(\)/);
+  assert.match(workplanHtml, /button\.disabled = plan\.active/);
+  assert.match(workplanHtml, /button\.textContent = plan\.active/);
+  assert.match(workplanHtml, /renderPricingPlanStates\(\);/);
+  assert.match(workplanHtml, /Renew Pro Access \(\$20\)/);
+  assert.match(workplanHtml, /YOUR PROJECT IS ACTIVE/);
 });

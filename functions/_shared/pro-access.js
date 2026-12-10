@@ -1,5 +1,6 @@
 const TOKEN_ISSUER = "stitchlabai-workplan";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const MAX_SESSION_SECONDS = 10 * 365 * 24 * 60 * 60;
 const RATE_WINDOW_SECONDS = 15 * 60;
 const RATE_LIMIT = 8;
 
@@ -87,7 +88,7 @@ export async function signSession(env, codeId, entitlementExpiresAt, now = Math.
   return unsigned + "." + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-export async function verifySession(env, token, now = Math.floor(Date.now() / 1000)) {
+export async function verifySession(env, token, now = Math.floor(Date.now() / 1000), allowExpired = false) {
   if (!env.PRO_TOKEN_SECRET || env.PRO_TOKEN_SECRET.length < 32 || typeof token !== "string" || token.length > 2048) return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
@@ -97,8 +98,8 @@ export async function verifySession(env, token, now = Math.floor(Date.now() / 10
     if (header.alg !== "HS256" || header.typ !== "JWT") return null;
     if (payload.iss !== TOKEN_ISSUER || payload.sub !== "pro" || payload.v !== 1) return null;
     if (typeof payload.cid !== "string" || !payload.cid) return null;
-    if (!Number.isInteger(payload.exp) || payload.exp <= now || !Number.isInteger(payload.iat) || payload.iat > now + 60) return null;
-    if (payload.exp - payload.iat > SESSION_SECONDS + 60) return null;
+    if (!Number.isInteger(payload.exp) || (!allowExpired && payload.exp <= now) || !Number.isInteger(payload.iat) || payload.iat > now + 60) return null;
+    if (payload.exp - payload.iat > MAX_SESSION_SECONDS + 60) return null;
     const signatureText = parts[2].replace(/-/g, "+").replace(/_/g, "/");
     const padded = signatureText + "=".repeat((4 - signatureText.length % 4) % 4);
     const signature = Uint8Array.from(atob(padded), character => character.charCodeAt(0));
@@ -117,23 +118,49 @@ export async function verifySession(env, token, now = Math.floor(Date.now() / 10
 export async function redeemProCode(env, codeHash, now = Math.floor(Date.now() / 1000)) {
   if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
   if (typeof codeHash !== "string" || !/^[a-f0-9]{64}$/.test(codeHash)) return null;
-  const entitlementExpiresAt = now + SESSION_SECONDS;
   return env.PRO_ACCESS_DB.prepare(
     "UPDATE pro_access_codes " +
-    "SET redeemed_at = ?, entitlement_expires_at = ? " +
+    "SET redeemed_at = ?, " +
+    "entitlement_expires_at = ? + COALESCE((" +
+      "SELECT MAX(previous.entitlement_expires_at) - ? " +
+      "FROM pro_access_codes previous " +
+      "JOIN payment_orders previous_order ON previous_order.pro_code_id = previous.id " +
+      "JOIN payment_orders current_order ON current_order.pro_code_id = pro_access_codes.id " +
+      "WHERE lower(previous_order.customer_email) = lower(current_order.customer_email) " +
+      "AND previous.plan = 'pro_studio_pass' AND previous.id != pro_access_codes.id " +
+      "AND previous.revoked_at IS NULL AND previous.entitlement_expires_at > ?" +
+    "), 0) " +
     "WHERE code_hash = ? AND plan = 'pro_studio_pass' AND redeemed_at IS NULL " +
     "AND activation_expires_at > ? AND revoked_at IS NULL " +
-    "RETURNING id, entitlement_expires_at"
-  ).bind(now, entitlementExpiresAt, codeHash, now).first();
+    "AND EXISTS (SELECT 1 FROM payment_orders approved_order " +
+      "WHERE approved_order.pro_code_id = pro_access_codes.id " +
+      "AND approved_order.plan_key = 'pro_studio_pass' AND approved_order.status = 'approved') " +
+    "RETURNING id, redeemed_at, entitlement_expires_at"
+  ).bind(now, now + SESSION_SECONDS, now, now, codeHash, now).first();
+}
+
+export async function findProCodeByHash(env, codeHash) {
+  if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
+  return env.PRO_ACCESS_DB.prepare(
+    "SELECT plan, activation_expires_at, redeemed_at, revoked_at " +
+    "FROM pro_access_codes WHERE code_hash = ? LIMIT 1"
+  ).bind(codeHash).first();
+}
+
+export async function findProEntitlement(env, codeId) {
+  if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
+  return env.PRO_ACCESS_DB.prepare(
+    "SELECT id, plan, redeemed_at, entitlement_expires_at, revoked_at " +
+    "FROM pro_access_codes WHERE id = ? AND plan = 'pro_studio_pass' LIMIT 1"
+  ).bind(codeId).first();
 }
 
 export async function findActiveEntitlement(env, codeId, now = Math.floor(Date.now() / 1000)) {
-  if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
-  return env.PRO_ACCESS_DB.prepare(
-    "SELECT id, entitlement_expires_at FROM pro_access_codes " +
-    "WHERE id = ? AND plan = 'pro_studio_pass' AND revoked_at IS NULL " +
-    "AND entitlement_expires_at IS NOT NULL AND entitlement_expires_at > ? LIMIT 1"
-  ).bind(codeId, now).first();
+  const entitlement = await findProEntitlement(env, codeId);
+  if (!entitlement || entitlement.revoked_at !== null ||
+      entitlement.entitlement_expires_at === null ||
+      Number(entitlement.entitlement_expires_at) <= now) return null;
+  return entitlement;
 }
 
 export async function rateLimitExceeded(request, env, scope = "pro-verify", now = Math.floor(Date.now() / 1000)) {

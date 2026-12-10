@@ -167,7 +167,10 @@ def validate_workplan_studio_contract() -> None:
         "eff91843-cd5a-483b-8914-91ec196fdc7e",
         "https://api.web3forms.com/submit",
         "https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl",
-        "https://link.payoneer.com/Token?t=787999581A694DA497E4BFC80A5B1D13&src=pl",
+        "$249",
+        "PKR 69,000",
+        "Request $249 USD Payoneer link",
+        "wa.me/923358074323?text=Please%20send%20me%20the%20Payoneer%20payment%20link%20for%20the%20%24249%20Architect%20%2B%20Audit%20plan.",
         "03358074323",
         "/api/payments/submit",
         "name=\"email\"",
@@ -177,6 +180,10 @@ def validate_workplan_studio_contract() -> None:
     for marker in required_page_markers:
         if marker not in page:
             ERRORS.append(f"workplan-studio.html: required product/payment marker missing: {marker}")
+    if "787999581A694DA497E4BFC80A5B1D13" in page:
+        ERRORS.append("workplan-studio.html: the old $299 Payoneer payment destination must not be reused for the $249 Architect + Audit offer.")
+    if "/api/service/session" not in page or 'id="audit-plan-card"' not in page:
+        ERRORS.append("workplan-studio.html: separate Architect + Audit customer plan card is missing.")
 
     for relative in (
         "functions/_shared/pro-access.js",
@@ -194,6 +201,13 @@ def validate_workplan_studio_contract() -> None:
         "functions/api/admin/logout.js",
         "functions/api/admin/orders.js",
         "functions/api/admin/orders/[orderId]/[action].js",
+        "functions/_shared/pro-lifecycle.js",
+        "functions/api/service/activate.js",
+        "functions/api/service/session.js",
+        "functions/api/internal/pro-expiry-notifications.js",
+        "migrations/0003_pro_subscription_lifecycle.sql",
+        "workers/pro-expiry-cron.js",
+        "wrangler.pro-expiry-cron.jsonc",
         "payments-admin.html",
     ):
         if not (ROOT / relative).is_file():
