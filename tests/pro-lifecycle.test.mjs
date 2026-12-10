@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { processProExpiryNotifications } from "../functions/_shared/pro-lifecycle.js";
+import expiryCron from "../workers/pro-expiry-cron.js";
+import { onRequestPost as runExpiryEndpoint } from "../functions/api/internal/pro-expiry-notifications.js";
 
 function fakeDb(reminders, expirations) {
   const rows = { reminder: reminders, expiry: expirations };
@@ -133,4 +135,43 @@ test("Pro expiry processor sends one reminder and one expiry email, then remains
 
 test("Pro expiry processor requires the production D1 binding", async () => {
   await assert.rejects(() => processProExpiryNotifications({}), /PRO_ACCESS_DB/);
+});
+
+
+test("hourly Cron Worker calls the authenticated Pages expiry endpoint", async () => {
+  const previousFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), options };
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200, headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    await expiryCron.scheduled({ cron: "0 * * * *" }, {
+      APP_URL: "https://stitchlabai.space/",
+      PRO_EXPIRY_CRON_SECRET: "cron-secret"
+    });
+    assert.equal(captured.url, "https://stitchlabai.space/api/internal/pro-expiry-notifications");
+    assert.equal(captured.options.method, "POST");
+    assert.equal(captured.options.headers.Authorization, "Bearer cron-secret");
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("expiry endpoint refuses requests without the shared Cron secret", async () => {
+  let called = false;
+  const request = new Request("https://stitchlabai.space/api/internal/pro-expiry-notifications", {
+    method: "POST"
+  });
+  const response = await runExpiryEndpoint({
+    request,
+    env: {
+      PRO_EXPIRY_CRON_SECRET: "configured-secret",
+      PRO_ACCESS_DB: { prepare() { called = true; throw new Error("must not run"); } }
+    }
+  });
+  assert.equal(response.status, 401);
+  assert.equal(called, false);
 });
