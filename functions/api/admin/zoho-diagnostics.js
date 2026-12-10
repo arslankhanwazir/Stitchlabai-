@@ -46,6 +46,28 @@ function shape(raw) {
     dotParts: value ? value.split(".").length : 0
   };
 }
+function baseShape(raw, expectedOrigin) {
+  const original = typeof raw === "string" ? raw : "";
+  const value = original.trim();
+  const result = { present: Boolean(value), hasOuterWhitespace: original !== value };
+  if (!value) return result;
+  try {
+    const url = new URL(value);
+    Object.assign(result, {
+      validUrl: true,
+      origin: url.origin,
+      isHttps: url.protocol === "https:",
+      hasPath: url.pathname !== "/",
+      hasQueryOrHash: Boolean(url.search || url.hash),
+      hasEmbeddedCredentials: Boolean(url.username || url.password),
+      matchesExpectedOrigin: url.origin === expectedOrigin && url.pathname === "/"
+    });
+  } catch {
+    result.validUrl = false;
+  }
+  return result;
+}
+
 async function responseSummary(response, secrets) {
   const reader = response.body?.getReader();
   let body = "", bytes = 0;
@@ -138,8 +160,8 @@ export async function onRequestPost({ request, env }) {
   const clientId = trimmed(env.ZOHO_CLIENT_ID), clientSecret = trimmed(env.ZOHO_CLIENT_SECRET), refreshToken = trimmed(env.ZOHO_REFRESH_TOKEN);
   const secrets = [clientId, clientSecret, refreshToken];
   const cfg = {
-    accountsBaseUrl: shape(trimmed(env.ZOHO_ACCOUNTS_BASE_URL)),
-    mailApiBaseUrl: shape(trimmed(env.ZOHO_MAIL_API_BASE_URL))
+    accountsBaseUrl: baseShape(env.ZOHO_ACCOUNTS_BASE_URL, "https://accounts.zoho.com"),
+    mailApiBaseUrl: baseShape(env.ZOHO_MAIL_API_BASE_URL, "https://mail.zoho.com")
   };
   const report = {
     ok: true, mode, variant: mode === "shape" ? null : variant, generatedAt: new Date().toISOString(), config: cfg,
