@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF Workplan to AI Coding Specs | Workplan Studio — StitchLab AI</title>
+  <title>PDF Workplan to Claude Code &amp; Codex Specs | StitchLab AI</title>
   <meta name="description" content="Convert PDF app workplans into Claude Code and Codex specs, EARS criteria, QA checks and traceable requirements—all in your browser." />
   <meta name="theme-color" content="#e8edf4" />
   <meta name="author" content="Arslan Khan — StitchLab AI" />
@@ -21,8 +21,8 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PDF Workplan to AI Coding Specs | StitchLab AI" />
-  <meta name="twitter:description" content="Turn mobile app workplans into structured instructions for Claude Code, Codex, Antigravity and Cursor." />
+  <meta name="twitter:title" content="PDF Workplan to Claude Code &amp; Codex Specs | StitchLab AI" />
+  <meta name="twitter:description" content="Convert app PDF workplans into CLAUDE.md, AGENTS.md, EARS criteria, QA checks and traceable project handoffs." />
   <meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png" />
 
   <!-- JSON-LD Structured Data for Google Rich Results -->
@@ -31,8 +31,8 @@
   "@context":"https://schema.org",
   "@graph":[
     {"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/","email":"arslan@stitchlabai.space"},
-    {"@type":"WebPage","@id":"https://stitchlabai.space/workplan-studio#webpage","url":"https://stitchlabai.space/workplan-studio","name":"PDF Workplan to AI Coding Specs | Workplan Studio — StitchLab AI","description":"Turn Android and iOS app workplans into structured instructions, acceptance criteria, QA checks and handoff files for AI coding tools.","publisher":{"@id":"https://stitchlabai.space/#organization"},"inLanguage":"en"},
-    {"@type":"SoftwareApplication","@id":"https://stitchlabai.space/workplan-studio#software","name":"StitchLab AI Workplan Studio","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://stitchlabai.space/workplan-studio","description":"A browser-based workplan compiler for Android and iOS projects. Convert text-based PDF workplans into structured instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor, with acceptance criteria, requirement checks and project handoff exports.","creator":{"@id":"https://stitchlabai.space/#organization"},"offers":[{"@type":"Offer","name":"Free Builder","price":"0","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing"},{"@type":"Offer","name":"Pro Studio Pass","price":"20","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"20","priceCurrency":"USD","unitText":"MONTH"}}]},
+    {"@type":"WebPage","@id":"https://stitchlabai.space/workplan-studio#webpage","url":"https://stitchlabai.space/workplan-studio","name":"PDF Workplan to Claude Code and Codex Specs | StitchLab AI","description":"Convert mobile-app PDF workplans into coding-agent instructions, requirement-specific EARS drafts, QA checks and traceable handoffs.","publisher":{"@id":"https://stitchlabai.space/#organization"},"inLanguage":"en"},
+    {"@type":"SoftwareApplication","@id":"https://stitchlabai.space/workplan-studio#software","name":"StitchLab AI Workplan Studio","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://stitchlabai.space/workplan-studio","description":"A browser-based compiler that turns mobile app PDF workplans into milestone specs and coding-agent project instructions for Claude Code, OpenAI Codex, Google Antigravity and Cursor.","featureList":["PDF, TXT and Markdown workplan import","Coordinate-aware PDF text extraction and table reconstruction","Optional browser-side OCR for scanned PDF pages","Requirement-specific EARS acceptance-criteria drafts","Lexical duplicate candidates and optional local semantic similarity review","Requirement traceability CSV with verification guidance","CLAUDE.md, AGENTS.md and Cursor project instruction exports"],"creator":{"@id":"https://stitchlabai.space/#organization"},"offers":[{"@type":"Offer","name":"Free Builder","price":"0","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing"},{"@type":"Offer","name":"Pro Studio Pass","price":"20","priceCurrency":"USD","url":"https://stitchlabai.space/workplan-studio#pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":"20","priceCurrency":"USD","unitText":"MONTH"}}]},
     {"@type":"Service","@id":"https://stitchlabai.space/workplan-studio#architect-audit","name":"Architect + Workplan Audit","provider":{"@id":"https://stitchlabai.space/#organization"},"url":"https://stitchlabai.space/workplan-studio#pricing","offers":{"@type":"Offer","price":"299","priceCurrency":"USD"}},
     {"@type":"BreadcrumbList","@id":"https://stitchlabai.space/workplan-studio#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},{"@type":"ListItem","position":2,"name":"Workplan Studio","item":"https://stitchlabai.space/workplan-studio"}]}
   ]
@@ -625,7 +625,7 @@
         <div class="dropzone" id="pdf-dropzone">
           <input id="pdf-input" type="file" accept=".pdf,.txt,.md" aria-label="Upload PDF Workplan" />
           <p style="font-size:13px;font-weight:600;color:var(--tx);">Drop PDF Workplan Here (or Click to Browse)</p>
-          <p id="pdf-status" style="font-size:11px;color:var(--mut);margin-top:4px;">Extracts milestones locally in your browser via PDF.js</p>
+          <p id="pdf-status" style="font-size:11px;color:var(--mut);margin-top:4px;" aria-live="polite">Extracts selectable text locally and preserves column gaps for table reconstruction</p>
         </div>
 
         <div id="ocr-panel" class="raised card stack" style="gap:8px;display:none;" aria-live="polite">
@@ -1321,28 +1321,6 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
 
     function compileRepoFile() {
-      const lines = (text || '').trim().split(/\r?\n/);
-      const list = [];
-      let cur = null;
-      const re = /^(?:#{1,6}\s*)?(?:\d+[.)]\s*)?(?:(?:milestone|phase|sprint|stage|step|week|release)\s*(?:#|no\.?\s*)?\d*\s*[:\-–—.]?\s*|M\d+\s*[:\-–—.]\s*)(.+)$/i;
-
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
-        if (re.test(line)) {
-          if (cur) list.push(cur);
-          cur = { index: list.length + 1, title: line.replace(/^#{1,3}\s*/, ''), tasks: [] };
-        } else {
-          const t = line.replace(/^[-*•\d.)]+\s*/, '').trim();
-          if (!cur) cur = { index: 1, title: 'Milestone 1: Core Implementation', tasks: [] };
-          if (t) cur.tasks.push(t);
-        }
-      }
-      if (cur) list.push(cur);
-      return list;
-    }
-
-    function compileRepoFile() {
       const p = PLATFORMS[state.platform];
       const a = AGENTS[state.agent];
       const proj = state.projectName.trim() || 'Mobile App';
@@ -1927,7 +1905,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
     function markdown(){
       var data=analyse();
-      var lines=['# Workplan Quality Review — '+((document.getElementById('project-name')||{}).value||'Untitled Project'),'','- Review type: Local rules-based checklist (not an AI review)','- Evidence signals found: '+data.found+' / '+data.total,'- Milestones detected: '+data.milestones.length,'- Requirement rows: '+data.requirements.length,'','## Coverage checks'];
+      var lines=['# Workplan Quality Review — '+((document.getElementById('project-name')||{}).value||'Untitled Project'),'','- Review type: Deterministic engineering checks plus optional local embedding similarity (not a generative AI review)','- Evidence signals found: '+data.found+' / '+data.total,'- Milestones detected: '+data.milestones.length,'- Requirement rows: '+data.requirements.length,'','## Coverage checks'];
       data.checks.forEach(function(c){lines.push('- ['+(c.ok?'x':' ')+'] '+c.title+(c.ok?'':' — '+c.fix));});
       lines.push('','## Clarity issues');
       if(!data.vague.length&&!data.duplicates.length&&!data.semanticDuplicates.length)lines.push('- No vague-phrase or likely overlap signals were detected. This is not proof that requirements are distinct.');
@@ -1970,7 +1948,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       data.vague.forEach(function(r){clarity.push(r.id+': specify what "'+r.requirement+'" means in observable terms.');});
       data.duplicates.forEach(function(r){clarity.push('Lexical overlap ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may overlap '+r.first.id+'. Review before merging.');});
       data.semanticDuplicates.forEach(function(r){clarity.push('Semantic overlap ('+Math.round(r.score*100)+'%): '+r.duplicate.id+' may express a similar intent to '+r.first.id+'. Human review required.');});
-      renderList('review-clarity',clarity,'No obvious vague phrases or duplicates were detected by this basic text check.');
+      renderList('review-clarity',clarity,'No rule-based or semantic overlap candidates were detected. This does not prove requirements are distinct.');
       var riskNotes=data.risks.slice();
       if(riskNotes.length&&!data.checks.find(function(c){return c.key==='security';}).ok)riskNotes.push('Risk terms appear, but no security/privacy controls were detected. Add explicit controls and tests.');
       renderList('review-risks',riskNotes,'No keyword-based risk categories were detected. Review the actual system context before treating this as low risk.');
