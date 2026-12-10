@@ -2106,6 +2106,11 @@ Milestone 4: Accessibility & Fastlane CI/CD
       render();
       refreshWorkplanReview();
       restorePlanSessions();
+      // Recheck the server-owned subscription at least once per minute and when the tab returns to the foreground.
+      window.setInterval(restorePlanSessions, 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) restorePlanSessions();
+      });
     });
   </script>
 
