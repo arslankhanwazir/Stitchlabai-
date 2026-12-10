@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/service/activate.js";
+
+function fakeDb() {
+  const calls = [];
+  return {
+    calls,
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            async first() {
+              calls.push({ sql, params });
+              if (sql.startsWith("UPDATE payment_orders")) return { id: "order-123" };
+              return null;
+            }
+          };
+        }
+      };
+    }
+  };
+}
+
+test("Architect + Audit activation consumes a one-time magic link and sets an HttpOnly service cookie", async () => {
+  const db = fakeDb();
+  const request = new Request("https://stitchlabai.space/api/service/activate", {
+    method: "POST",
+    headers: {
+      Origin: "https://stitchlabai.space",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ token: "a".repeat(43) })
+  });
+  const response = await onRequestPost({ request, env: { PRO_ACCESS_DB: db } });
+  const body = await response.json();
+  const cookie = response.headers.get("Set-Cookie") || "";
+  assert.equal(response.status, 200);
+  assert.equal(body.ok, true);
+  assert.match(cookie, /^stitchlab_audit_session=/);
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /Secure/);
+  assert.match(cookie, /Path=\/api\/service/);
+  assert.equal(db.calls.length, 1);
+  assert.match(db.calls[0].sql, /service_access_token_used_at IS NULL/);
+  assert.match(db.calls[0].sql, /plan_key = 'architect_audit'/);
+  assert.equal(db.calls[0].params[3], 1_800_000_000 + 365 * 86400);
+});
+
+test("Architect + Audit activation rejects foreign origins and malformed links", async () => {
+  const db = fakeDb();
+  const foreign = new Request("https://stitchlabai.space/api/service/activate", {
+    method: "POST",
+    headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ token: "a".repeat(43) })
+  });
+  assert.equal((await onRequestPost({ request: foreign, env: { PRO_ACCESS_DB: db } })).status, 403);
+
+  const malformed = new Request("https://stitchlabai.space/api/service/activate", {
+    method: "POST",
+    headers: { Origin: "https://stitchlabai.space", "Content-Type": "application/json" },
+    body: JSON.stringify({ token: "short" })
+  });
+  assert.equal((await onRequestPost({ request: malformed, env: { PRO_ACCESS_DB: db } })).status, 401);
+  assert.equal(db.calls.length, 0);
+});
