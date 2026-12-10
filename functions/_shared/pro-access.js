@@ -121,7 +121,8 @@ export async function redeemProCode(env, codeHash, now = Math.floor(Date.now() /
   return env.PRO_ACCESS_DB.prepare(
     "UPDATE pro_access_codes " +
     "SET redeemed_at = ?, entitlement_expires_at = ? " +
-    "WHERE code_hash = ? AND redeemed_at IS NULL AND activation_expires_at > ? AND revoked_at IS NULL " +
+    "WHERE code_hash = ? AND plan = 'pro_studio_pass' AND redeemed_at IS NULL " +
+    "AND activation_expires_at > ? AND revoked_at IS NULL " +
     "RETURNING id, entitlement_expires_at"
   ).bind(now, entitlementExpiresAt, codeHash, now).first();
 }
@@ -130,7 +131,8 @@ export async function findActiveEntitlement(env, codeId, now = Math.floor(Date.n
   if (!env.PRO_ACCESS_DB) throw new Error("PRO_ACCESS_DB D1 binding is not configured");
   return env.PRO_ACCESS_DB.prepare(
     "SELECT id, entitlement_expires_at FROM pro_access_codes " +
-    "WHERE id = ? AND revoked_at IS NULL AND entitlement_expires_at IS NOT NULL AND entitlement_expires_at > ? LIMIT 1"
+    "WHERE id = ? AND plan = 'pro_studio_pass' AND revoked_at IS NULL " +
+    "AND entitlement_expires_at IS NOT NULL AND entitlement_expires_at > ? LIMIT 1"
   ).bind(codeId, now).first();
 }
 
