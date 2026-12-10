@@ -114,11 +114,17 @@ test("Zoho Mail delivery detects its region from MX, refreshes OAuth and sends e
     assert.equal(calls[0].url.searchParams.get("name"), "stitchlabai.space");
     assert.equal(calls[1].url.origin, "https://accounts.zoho.in");
     assert.equal(calls[1].url.pathname, "/oauth/v2/token");
-    assert.equal(calls[1].url.searchParams.get("grant_type"), "refresh_token");
-    assert.equal(calls[1].url.searchParams.get("client_id"), "zoho-client-id");
-    assert.equal(calls[1].url.searchParams.get("client_secret"), "zoho-client-secret");
-    assert.equal(calls[1].url.searchParams.get("refresh_token"), "zoho-refresh-token");
+    assert.equal(calls[1].url.searchParams.has("grant_type"), false);
+    assert.equal(calls[1].url.searchParams.has("client_id"), false);
+    assert.equal(calls[1].url.searchParams.has("client_secret"), false);
+    assert.equal(calls[1].url.searchParams.has("refresh_token"), false);
     assert.equal(calls[1].options.method, "POST");
+    assert.equal(calls[1].options.headers["Content-Type"], "application/x-www-form-urlencoded");
+    const tokenParams = new URLSearchParams(calls[1].options.body);
+    assert.equal(tokenParams.get("grant_type"), "refresh_token");
+    assert.equal(tokenParams.get("client_id"), "zoho-client-id");
+    assert.equal(tokenParams.get("client_secret"), "zoho-client-secret");
+    assert.equal(tokenParams.get("refresh_token"), "zoho-refresh-token");
     assert.equal(calls[2].url.toString(), "https://mail.zoho.in/api/accounts");
     assert.equal(calls[2].options.headers.Authorization, "Zoho-oauthtoken zoho_access_token");
     assert.equal(calls[3].url.toString(), "https://mail.zoho.in/api/accounts/2560636000000008002/messages");
@@ -129,6 +135,28 @@ test("Zoho Mail delivery detects its region from MX, refreshes OAuth and sends e
     assert.equal(message.mailFormat, "html");
     assert.match(message.content, /&lt;img/);
     assert.doesNotMatch(message.content, /<img src=x/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("Zoho OAuth failures expose the provider error code without exposing credentials", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    error: "invalid_client_secret"
+  }), { status: 400, headers: { "Content-Type": "application/json" } });
+  try {
+    await assert.rejects(
+      () => sendProAccessEmail({
+        ZOHO_ACCOUNTS_BASE_URL: "https://accounts.zoho.com",
+        ZOHO_MAIL_API_BASE_URL: "https://mail.zoho.com",
+        PAYMENT_FROM_EMAIL: "arslan@stitchlabai.space",
+        ZOHO_CLIENT_ID: "client-id-not-for-production",
+        ZOHO_CLIENT_SECRET: "secret-not-for-production",
+        ZOHO_REFRESH_TOKEN: "refresh-not-for-production"
+      }, { customer_name: "Buyer", customer_email: "buyer@example.com" }, "SLP-test", "attempt"),
+      /Zoho OAuth returned HTTP 400: invalid_client_secret/
+    );
   } finally {
     globalThis.fetch = previousFetch;
   }
