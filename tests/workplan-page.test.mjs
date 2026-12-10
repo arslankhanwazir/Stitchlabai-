@@ -99,7 +99,7 @@ test("payment submission requires email and enters a private review queue before
 
 test("private payment dashboard has valid inline JavaScript and unique IDs", async () => {
   const dashboard = await readFile(resolve(ROOT, "payments-admin.html"), "utf8");
-  const ids = [...dashboard.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  const ids = [...dashboard.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length, "duplicate dashboard IDs");
   const scripts = [...dashboard.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   const inline = scripts.filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
