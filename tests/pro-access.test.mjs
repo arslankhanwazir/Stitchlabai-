@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../functions/_shared/pro-access.js", import.meta.url), "utf8");
+const workplanHtml = await readFile(new URL("../workplan-studio.html", import.meta.url), "utf8");
 const moduleUrl = "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64");
 const access = await import(moduleUrl);
 const SECRET = "test-secret-that-is-long-enough-for-hmac-signing-0123456789";
@@ -150,4 +151,12 @@ test("requires same-origin requests and returns no-store API headers", async () 
   const response = access.jsonResponse({ ok: false }, 401);
   assert.equal(response.status, 401);
   assert.match(response.headers.get("Cache-Control"), /no-store/);
+});
+
+
+test("Architect + Audit checkout cannot present the Pro access-code entry tab", () => {
+  assert.match(workplanHtml, /const isAuditTier = tierKey === 'audit'/);
+  assert.match(workplanHtml, /unlockTab\.hidden = isAuditTier/);
+  assert.match(workplanHtml, /unlockTab\.style\.display = isAuditTier \? 'none' : ''/);
+  assert.match(workplanHtml, /if \(isAuditTier && tabKey === 'unlock'\) tabKey = 'pk'/);
 });
