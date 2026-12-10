@@ -406,6 +406,10 @@
       position: relative;
     }
     .pricing-card.featured { outline: 2px solid var(--acc); }
+    .pricing-plan-state{display:inline-flex;align-items:center;width:max-content;margin-bottom:12px;padding:6px 10px;border-radius:999px;background:rgba(34,181,115,.12);color:var(--ok);font-size:10px;font-weight:800;letter-spacing:.06em}
+    .pricing-plan-state[hidden]{display:none!important}
+    .pricing-card.is-active-plan{outline:2px solid rgba(34,181,115,.55);border-color:rgba(34,181,115,.45)}
+    .pricing-card.is-active-plan .select-plan-btn,.pricing-card .select-plan-btn:disabled{background:rgba(34,181,115,.12);color:var(--ok);border:1px solid rgba(34,181,115,.3);box-shadow:none;cursor:default;opacity:1;transform:none}
     .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .price-big { font-size: 32px; font-weight: 800; color: var(--tx); }
     .price-pkr { font-size: 13px; font-weight: 600; color: var(--acc); font-family: 'JetBrains Mono', monospace; }
@@ -850,8 +854,9 @@
         </div>
 
         <!-- Tier 2: Pro Studio Pass ($20 / PKR 5,600) -->
-        <div class="raised card pricing-card featured">
+        <div class="raised card pricing-card featured" data-plan-card="pro">
           <div>
+            <span class="pricing-plan-state" id="pro-pricing-state" hidden>YOUR ACTIVE PLAN</span>
             <span class="label">Most Popular • Founders &amp; Agencies</span>
             <h3 style="margin-top:6px;">Pro Studio Pass</h3>
             <div class="price-row" style="margin:14px 0;">
@@ -865,12 +870,13 @@
               <li>Access code emailed after payment approval</li>
             </ul>
           </div>
-          <button type="button" class="btn select-plan-btn" data-tier="pro" data-plan="Pro Studio Pass ($20 / PKR 5,600 mo)" style="width:100%;">Get Pro Access ($20)</button>
+          <button type="button" class="btn select-plan-btn" data-tier="pro" data-default-label="Get Pro Access ($20)" data-plan="Pro Studio Pass ($20 / PKR 5,600 mo)" style="width:100%;">Get Pro Access ($20)</button>
         </div>
 
         <!-- Tier 3: Architect + Audit ($249 / PKR 69,000) -->
-        <div class="raised card pricing-card">
+        <div class="raised card pricing-card" data-plan-card="audit">
           <div>
+            <span class="pricing-plan-state" id="audit-pricing-state" hidden>YOUR ACTIVE PROJECT</span>
             <span class="label">Permanent Client Retainer</span>
             <h3 style="margin-top:6px;">Architect + Audit</h3>
             <div class="price-row" style="margin:14px 0;">
@@ -884,7 +890,7 @@
               <li>1-on-1 handoff call with your dev/client</li>
             </ul>
           </div>
-          <button type="button" class="btn alt select-plan-btn" data-tier="audit" data-plan="Architect + Vibe-Code Audit ($249 / PKR 69,000)" style="width:100%;">Book &amp; Pay ($249)</button>
+          <button type="button" class="btn alt select-plan-btn" data-tier="audit" data-default-label="Book & Pay ($249)" data-plan="Architect + Vibe-Code Audit ($249 / PKR 69,000)" style="width:100%;">Book &amp; Pay ($249)</button>
         </div>
       </div>
     </div>
@@ -1417,6 +1423,62 @@ Milestone 4: Accessibility & Fastlane CI/CD
       } catch (error) { return null; }
     }
 
+    function renderPricingPlanStates() {
+      const proStatus = state.proSubscription
+        ? (state.proSubscription.status || (state.proSubscription.ok ? 'active' : 'expired'))
+        : null;
+      const plans = [
+        {
+          tier: 'pro',
+          active: proStatus === 'active' && state.proSubscription.ok === true,
+          status: proStatus,
+          activeLabel: 'YOUR PRO PLAN IS ACTIVE',
+          activeBadge: 'YOUR ACTIVE PLAN',
+          expiredLabel: 'Renew Pro Access ($20)',
+          defaultLabel: 'Get Pro Access ($20)',
+          activeAriaLabel: 'Your Pro Studio Pass is active',
+          expiredBadge: 'PLAN EXPIRED',
+          revokedBadge: 'ACCESS REVOKED'
+        },
+        {
+          tier: 'audit',
+          active: Boolean(state.auditService),
+          status: state.auditService ? 'active' : null,
+          activeLabel: 'YOUR PROJECT IS ACTIVE',
+          activeBadge: 'YOUR ACTIVE PROJECT',
+          defaultLabel: 'Book & Pay ($249)',
+          activeAriaLabel: 'Your Architect + Audit project is active'
+        }
+      ];
+
+      plans.forEach(plan => {
+        const card = document.querySelector('[data-plan-card="' + plan.tier + '"]');
+        if (!card) return;
+        const button = card.querySelector('.select-plan-btn');
+        const badge = card.querySelector('.pricing-plan-state');
+        if (!button || !badge) return;
+
+        card.classList.toggle('is-active-plan', plan.active);
+        badge.hidden = !plan.status;
+        badge.textContent = plan.active
+          ? plan.activeBadge
+          : plan.status === 'expired'
+            ? (plan.expiredBadge || 'PLAN EXPIRED')
+            : plan.status === 'revoked'
+              ? (plan.revokedBadge || 'ACCESS REVOKED')
+              : '';
+
+        button.disabled = plan.active;
+        button.textContent = plan.active
+          ? plan.activeLabel
+          : plan.tier === 'pro' && plan.status === 'expired'
+            ? plan.expiredLabel
+            : plan.defaultLabel;
+        button.setAttribute('aria-pressed', plan.active ? 'true' : 'false');
+        button.setAttribute('aria-label', plan.active ? plan.activeAriaLabel : plan.defaultLabel);
+      });
+    }
+
     function renderPlanCards() {
       const wrapper = document.getElementById('account-plan-cards');
       const proCard = document.getElementById('pro-plan-card');
@@ -1452,6 +1514,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         document.getElementById('audit-order-reference').textContent =
           'Project reference: ' + (audit.orderReference || '—') + ' · No subscription expiry';
       }
+      renderPricingPlanStates();
     }
 
     async function consumeAuditActivationLink() {
