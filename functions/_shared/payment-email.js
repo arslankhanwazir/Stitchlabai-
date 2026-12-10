@@ -20,11 +20,21 @@ function httpsBaseUrl(value, label) {
 }
 
 async function readJson(response, provider) {
+  let raw = "";
+  try { raw = await response.text(); } catch {}
   let result = {};
-  try { result = await response.json(); } catch {}
+  try { result = raw ? JSON.parse(raw) : {}; } catch {}
   if (!response.ok) {
-    const description = result.error_description || result.message || result.error;
-    throw new Error(provider + " returned HTTP " + response.status + (description ? ": " + String(description).slice(0, 180) : "."));
+    const description = result.error_description ||
+      result.message ||
+      result.error ||
+      (result.status && result.status.description) ||
+      (result.data && (result.data.moreInfo || result.data.message));
+    const contentType = response.headers.get("content-type") || "unknown content type";
+    const diagnostic = description
+      ? String(description)
+      : "Zoho returned no structured error details (content-type: " + contentType + ").";
+    throw new Error(provider + " returned HTTP " + response.status + ": " + diagnostic.slice(0, 180));
   }
   return result;
 }
@@ -97,15 +107,20 @@ async function createZohoAccessToken(env, accountsBase) {
   const clientSecret = requiredSetting(env, "ZOHO_CLIENT_SECRET");
   const refreshToken = requiredSetting(env, "ZOHO_REFRESH_TOKEN");
 
-  const tokenUrl = new URL(accountsBase + "/oauth/v2/token");
-  tokenUrl.searchParams.set("refresh_token", refreshToken);
-  tokenUrl.searchParams.set("client_id", clientId);
-  tokenUrl.searchParams.set("client_secret", clientSecret);
-  tokenUrl.searchParams.set("grant_type", "refresh_token");
+  const tokenBody = new URLSearchParams({
+    refresh_token: refreshToken,
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "refresh_token"
+  });
 
-  const response = await fetch(tokenUrl.toString(), {
+  const response = await fetch(accountsBase + "/oauth/v2/token", {
     method: "POST",
-    headers: { Accept: "application/json" }
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: tokenBody.toString()
   });
   const result = await readJson(response, "Zoho OAuth");
   if (!result.access_token) {
