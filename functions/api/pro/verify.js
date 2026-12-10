@@ -1,6 +1,7 @@
 import { sendProActivationEmail } from "../../_shared/payment-email.js";
 import {
   hashAccessCode,
+  findProCodeByHash,
   isSameOrigin,
   jsonResponse,
   rateLimitExceeded,
@@ -38,7 +39,20 @@ export async function onRequestPost({ request, env }) {
     const now = Math.floor(Date.now() / 1000);
     const entitlement = await redeemProCode(env, codeHash, now);
     if (!entitlement) {
-      return jsonResponse({ ok: false, error: "invalid_or_already_used_code", message: "This Pro code is invalid, expired or has already been redeemed. Contact StitchLab AI support if you recently purchased Pro." }, 401);
+      const codeState = await findProCodeByHash(env, codeHash);
+      if (!codeState || codeState.plan !== "pro_studio_pass") {
+        return jsonResponse({ ok: false, error: "invalid_code", message: "This Pro access code was not recognised. Check the code in your activation email." }, 401);
+      }
+      if (codeState.revoked_at !== null) {
+        return jsonResponse({ ok: false, error: "code_revoked", message: "This Pro access code was revoked. Contact StitchLab AI support." }, 401);
+      }
+      if (codeState.redeemed_at !== null) {
+        return jsonResponse({ ok: false, error: "code_already_used", message: "This one-time access code has already been activated. Your plan dates are shown in the plan card on this browser." }, 401);
+      }
+      if (Number(codeState.activation_expires_at) <= now) {
+        return jsonResponse({ ok: false, error: "activation_code_expired", message: "This activation code expired before it was used. Submit a new Pro purchase request or contact support." }, 401);
+      }
+      return jsonResponse({ ok: false, error: "code_not_eligible", message: "This code is not eligible for Pro Studio activation. Contact StitchLab AI support." }, 401);
     }
 
     const expiresAt = Number(entitlement.entitlement_expires_at);
