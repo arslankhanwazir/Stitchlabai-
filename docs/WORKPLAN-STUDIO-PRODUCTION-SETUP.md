@@ -20,31 +20,31 @@ Cloudflare documents Pages D1 bindings and the requirement to redeploy after add
 
 The customer payment form writes a pending order to D1 and continues to send the existing Web3Forms notification to the configured owner inbox. Payment is still verified manually in the JazzCash/U-Paisa or Payoneer account. The owner then uses the private dashboard:
 
-- Open **https://stitchlabai.space/payments-admin.html** and sign in using the Production \`PAYMENT_ADMIN_SECRET\`.
+- Open **https://stitchlabai.space/payments-admin.html** and sign in using the Production `PAYMENT_ADMIN_SECRET`.
 - Review the submitted customer email, plan, payment method and transaction reference against the actual payment account.
-- For Pro Studio Pass, select **Approve & email Pro code**. The server creates a fresh one-time code, stores only its hash in \`pro_access_codes\`, stores an encrypted copy for safe resend, and sends the code with Resend.
+- For Pro Studio Pass, select **Approve & email Pro code**. The server creates a fresh one-time code, stores only its hash in `pro_access_codes`, stores an encrypted copy for safe resend, and sends the code with Resend.
 - If the email provider fails, the order remains approved and the dashboard exposes **Retry code email**. Resend uses the same encrypted code; it does not create another entitlement.
 - For Architect + Audit, **Mark payment verified** records the payment approval without issuing a Pro code. Project scheduling and delivery remain a manual service workflow.
-- Rejected or approved orders cannot be approved a second time. Every state transition is recorded in \`payment_order_events\`.
+- Rejected or approved orders cannot be approved a second time. Every state transition is recorded in `payment_order_events`.
 
 ### One-time setup for the payment dashboard
 
-1. Apply \`migrations/0002_payment_orders.sql\` to the existing \`stitchlabi-pro-access\` D1 database. Keep the existing \`PRO_ACCESS_DB\` binding and \`PRO_TOKEN_SECRET\`.
-2. Create a Resend account, add \`stitchlabai.space\` as a sending domain, and publish the exact SPF/DKIM records Resend provides in Cloudflare DNS. Wait until Resend reports the domain as verified.
-3. Create a Resend API key and add it as the Cloudflare Pages Production secret \`RESEND_API_KEY\`.
-4. Add \`PAYMENT_FROM_EMAIL\` as a Production text variable, using a sender on the verified domain, for example \`StitchLab AI <access@stitchlabai.space>\`.
+1. Apply `migrations/0002_payment_orders.sql` to the existing `stitchlabi-pro-access` D1 database. Keep the existing `PRO_ACCESS_DB` binding and `PRO_TOKEN_SECRET`.
+2. Create a Resend account, add `stitchlabai.space` as a sending domain, and publish the exact SPF/DKIM records Resend provides in Cloudflare DNS. Wait until Resend reports the domain as verified.
+3. Create a Resend API key and add it as the Cloudflare Pages Production secret `RESEND_API_KEY`.
+4. Add `PAYMENT_FROM_EMAIL` as a Production text variable, using a sender on the verified domain, for example `StitchLab AI <access@stitchlabai.space>`.
 5. Generate a high-entropy admin password on a trusted computer using:
-   \`node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"\`
-   Add its output as the Cloudflare Pages Production secret \`PAYMENT_ADMIN_SECRET\`. Do not commit it or send it in chat.
+   `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`
+   Add its output as the Cloudflare Pages Production secret `PAYMENT_ADMIN_SECRET`. Do not commit it or send it in chat.
 6. Redeploy the Pages Production project so the new functions and secrets become active.
-7. Open \`/payments-admin.html\`, sign in and confirm the queue loads. Submit one small test order, verify it appears as Pending, then test approval and the email to an address you control. Use a real paid transaction only when validating the payment itself.
+7. Open `/payments-admin.html`, sign in and confirm the queue loads. Submit one small test order, verify it appears as Pending, then test approval and the email to an address you control. Use a real paid transaction only when validating the payment itself.
 
 Required Production config for automatic delivery:
-- Existing: \`PRO_ACCESS_DB\`, \`PRO_TOKEN_SECRET\`
-- New secrets: \`PAYMENT_ADMIN_SECRET\`, \`RESEND_API_KEY\`
-- New text variable: \`PAYMENT_FROM_EMAIL\`
+- Existing: `PRO_ACCESS_DB`, `PRO_TOKEN_SECRET`
+- New secrets: `PAYMENT_ADMIN_SECRET`, `RESEND_API_KEY`
+- New text variable: `PAYMENT_FROM_EMAIL`
 
-The admin password is issued as an eight-hour, HttpOnly, Secure, SameSite=Strict cookie scoped to \`/api/admin\`. The dashboard page itself is public but contains no payment records or admin secret; all data and actions are protected by the API session.
+The admin password is issued as an eight-hour, HttpOnly, Secure, SameSite=Strict cookie scoped to `/api/admin`. The dashboard page itself is public but contains no payment records or admin secret; all data and actions are protected by the API session.
 
 ## Access-code lifecycle and customer support
 
