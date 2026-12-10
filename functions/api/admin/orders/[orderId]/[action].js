@@ -149,7 +149,7 @@ export async function onRequestPost({ request, env, params }) {
     }
 
     const code = await decryptProCode(env.PRO_TOKEN_SECRET, order.encrypted_access_code);
-    const reuseAttemptId = order.delivery_status === "sending" ? order.email_attempt_id : null;
+    const reuseAttemptId = ["sending", "failed"].includes(order.delivery_status) ? order.email_attempt_id : null;
     const delivery = await sendOrderCode(env, order, code, reuseAttemptId);
     return jsonResponse({
       ok: true,
