@@ -137,7 +137,77 @@ def check_internal_link(source: Path, raw: str, parser: PageParser) -> None:
             ERRORS.append(f"Could not read {target}: {exc}")
 
 
+
+def validate_workplan_studio_contract() -> None:
+    """Protect the Workplan Studio product, commercial flow and server-side Pro boundary."""
+    page_path = ROOT / "workplan-studio.html"
+    try:
+        page = page_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        ERRORS.append(f"workplan-studio.html: could not read product contract: {exc}")
+        return
+
+    forbidden = ("PRO_ACCESS_CODES", "stitchlab_workplan_pro")
+    for marker in forbidden:
+        if marker in page:
+            ERRORS.append(f"workplan-studio.html: legacy client-side Pro secret/state remains: {marker}")
+
+    required_page_markers = (
+        "/api/pro/verify",
+        "/api/pro/session",
+        "/assets/workplan-engine.js",
+        "reconstructPdfLines",
+        "runPdfOcr",
+        "runSemanticReview",
+        "buildAcceptanceDraft",
+        "findPotentialDuplicates",
+        "Free Builder",
+        "Pro Studio Pass",
+        "Architect + Audit",
+        "eff91843-cd5a-483b-8914-91ec196fdc7e",
+        "https://api.web3forms.com/submit",
+        "https://link.payoneer.com/Token?t=0CAC6D5A16304AD38B7E37B9BC607265&src=pl",
+        "https://link.payoneer.com/Token?t=787999581A694DA497E4BFC80A5B1D13&src=pl",
+        "03358074323",
+    )
+    for marker in required_page_markers:
+        if marker not in page:
+            ERRORS.append(f"workplan-studio.html: required product/payment marker missing: {marker}")
+
+    for relative in (
+        "functions/_shared/pro-access.js",
+        "functions/api/pro/verify.js",
+        "functions/api/pro/session.js",
+        "migrations/0001_pro_access.sql",
+        "assets/workplan-engine.js",
+        "tests/workplan-engine.test.cjs",
+        "scripts/generate-pro-credentials.mjs",
+    ):
+        if not (ROOT / relative).is_file():
+            ERRORS.append(f"Workplan Studio: required implementation file is missing: {relative}")
+
+    pro_access_path = ROOT / "functions/_shared/pro-access.js"
+    try:
+        pro_access_source = pro_access_path.read_text(encoding="utf-8")
+        if "PRO_ACCESS_DB" not in pro_access_source or "redeemed_at IS NULL" not in pro_access_source:
+            ERRORS.append("Pro access backend: D1 binding or atomic one-time redemption check is missing.")
+    except (OSError, UnicodeDecodeError) as exc:
+        ERRORS.append(f"Pro access backend: could not read D1 verifier: {exc}")
+
+    routes_path = ROOT / "_routes.json"
+    try:
+        routes = json.loads(routes_path.read_text(encoding="utf-8"))
+        if routes.get("version") != 1 or routes.get("include") != ["/api/*"]:
+            ERRORS.append("_routes.json: Pages Functions should be scoped to /api/* so static page requests stay static.")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        ERRORS.append(f"_routes.json: invalid or unreadable: {exc}")
+
+    ignore_path = ROOT / ".gitignore"
+    if not ignore_path.is_file() or "private-pro-credentials/" not in ignore_path.read_text(encoding="utf-8"):
+        ERRORS.append(".gitignore: private-pro-credentials/ must remain excluded from Git.")
+
 def main() -> int:
+    validate_workplan_studio_contract()
     titles: dict[str, str] = {}
     descriptions: dict[str, str] = {}
     canonicals: set[str] = set()

@@ -1,0 +1,36 @@
+name: Workplan Studio engine tests
+on:
+  pull_request:
+    paths:
+      - "assets/workplan-engine.js"
+      - "functions/**"
+      - "migrations/**"
+      - "scripts/generate-pro-credentials.mjs"
+      - "scripts/test_pro_access_migration.py"
+      - "tests/**"
+      - ".github/workflows/workplan-engine-tests.yml"
+  push:
+    branches:
+      - feature/workplan-studio-production-readiness
+    paths:
+      - "assets/workplan-engine.js"
+      - "functions/**"
+      - "migrations/**"
+      - "scripts/generate-pro-credentials.mjs"
+      - "scripts/test_pro_access_migration.py"
+      - "tests/**"
+      - ".github/workflows/workplan-engine-tests.yml"
+permissions:
+  contents: read
+jobs:
+  node-tests:
+    name: Workplan engine regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check scripts/generate-pro-credentials.mjs
+      - run: node --test tests/*.test.cjs tests/*.test.mjs
+      - run: python scripts/test_pro_access_migration.py
