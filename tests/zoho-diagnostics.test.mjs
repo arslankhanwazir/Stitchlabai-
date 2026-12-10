@@ -45,7 +45,7 @@ function fakeD1() {
                 if (sql.includes("SELECT") && sql.includes("COUNT(*)")) {
                   const eventType = values[4] || values[2];
                   const cutoff = Number(values[5] || 0);
-                  const limit = Number((sql.match(/<\\s*(\\d+)/) || [])[1] || 1);
+                  const limit = Number((sql.match(/<\s*(\d+)/) || [])[1] || 1);
                   const count = rows.filter(row => row.event_type === eventType && row.created_at > cutoff).length;
                   if (count >= limit) return { meta: { changes: 0 } };
                 }
