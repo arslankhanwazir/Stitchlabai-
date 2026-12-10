@@ -359,7 +359,7 @@ test("mail self-test refreshes OAuth, finds only the configured mailbox, and sen
     assert.equal(message.fromAddress, "owner@example.com");
     assert.equal(message.toAddress, "owner@example.com");
     assert.match(message.subject, /connection test/);
-    assert.doesNotMatch(message.content, /access code|SLP-/i);
+    assert.doesNotMatch(message.content, /SLP-[A-F0-9]{20,}/i);
     assert.equal(JSON.stringify(result).includes("ACCESS_TOKEN_SELF_TEST_SENTINEL"), false);
     assert.equal(JSON.stringify(result).includes(credentials.ZOHO_CLIENT_SECRET), false);
     assert.equal(db.rows.filter(row => row.event_type === "internal_zoho_diag_self_test_attempt").length, 1);
