@@ -42,9 +42,9 @@ export async function onRequestPost({ request, env }) {
         key: "pro_studio_pass",
         label: "Pro Studio Pass ($20 / PKR 5,600 mo)"
       },
-      "Architect + Vibe-Code Audit ($299 / PKR 83,000)": {
+      "Architect + Vibe-Code Audit ($249 / PKR 69,000)": {
         key: "architect_audit",
-        label: "Architect + Vibe-Code Audit ($299 / PKR 83,000)"
+        label: "Architect + Vibe-Code Audit ($249 / PKR 69,000)"
       }
     };
     const selectedPlan = plans[planLabel];
