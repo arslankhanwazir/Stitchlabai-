@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { resolveMx } from "node:dns/promises";
 
 const DATA_CENTERS = {
   "zoho.com": "https://accounts.zoho.com",
@@ -75,7 +74,32 @@ async function main() {
   const domain = email.split("@")[1]?.toLowerCase();
   if (!domain || !/^[a-z0-9.-]+$/.test(domain)) throw new Error("Enter a valid email address.");
 
-  const mx = await resolveMx(domain);
+  // Use DNS-over-HTTPS so this works even when the PC/router blocks direct DNS.
+  // This matches the production Pages Function's public MX lookup.
+  const dnsUrl = new URL("https://cloudflare-dns.com/dns-query");
+  dnsUrl.searchParams.set("name", domain);
+  dnsUrl.searchParams.set("type", "MX");
+  let dnsResponse;
+  try {
+    dnsResponse = await fetch(dnsUrl, {
+      headers: { Accept: "application/dns-json" }
+    });
+  } catch {
+    throw new Error("Could not reach public DNS over HTTPS. Check that this PC can open HTTPS websites.");
+  }
+  let dns = {};
+  try { dns = await dnsResponse.json(); } catch {}
+  if (!dnsResponse.ok || Number(dns.Status) !== 0) {
+    throw new Error("Public DNS could not return MX records for the sender domain.");
+  }
+
+  const mx = (Array.isArray(dns.Answer) ? dns.Answer : [])
+    .filter(answer => Number(answer.type) === 15)
+    .map(answer => {
+      const match = String(answer.data || "").trim().match(/^\\d+\\s+([a-z0-9.-]+)\\.?$/i);
+      return match ? { exchange: match[1] } : null;
+    })
+    .filter(Boolean);
   const region = regionFromMx(mx);
   const accountsBase = DATA_CENTERS[region];
   console.log("Detected Zoho data center: " + region);
