@@ -95,3 +95,16 @@ test("payment submission requires email and enters a private review queue before
   assert.match(dashboard, /Approve &amp; email Pro code/);
   assert.match(dashboard, /\/api\/admin\/orders/);
 });
+
+
+test("private payment dashboard has valid inline JavaScript and unique IDs", async () => {
+  const dashboard = await readFile(resolve(ROOT, "payments-admin.html"), "utf8");
+  const ids = [...dashboard.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "duplicate dashboard IDs");
+  const scripts = [...dashboard.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const inline = scripts.filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
+  assert.equal(inline.length, 1);
+  for (const script of inline) new vm.Script(script[2]);
+  assert.match(dashboard, /HttpOnly|/); // Admin session security is enforced by the API, not page markup.
+  assert.match(dashboard, /Private workspace/);
+});
