@@ -114,9 +114,13 @@ test("rate limits attempts by hashed client identity with a rolling 15-minute wi
   const db = createD1(), env = { PRO_ACCESS_DB: db, PRO_TOKEN_SECRET: SECRET };
   const request = new Request("https://studio.example/api/pro/verify", { headers: { "CF-Connecting-IP": "203.0.113.10" } });
   const now = 1_800_000_000;
-  for (let i = 0; i < 8; i++) assert.equal(await access.rateLimitExceeded(request, env, now + i), false);
-  assert.equal(await access.rateLimitExceeded(request, env, now + 9), true);
-  assert.equal(await access.rateLimitExceeded(request, env, now + 901), false);
+  for (let i = 0; i < 8; i++) assert.equal(await access.rateLimitExceeded(request, env, "pro-verify", now + i), false);
+  assert.equal(await access.rateLimitExceeded(request, env, "pro-verify", now + 9), true);
+  assert.equal(await access.rateLimitExceeded(request, env, "pro-verify", now + 901), false);
+  // Rate limits for separate API purposes must not lock each other out.
+  for (let i = 0; i < 8; i++) assert.equal(await access.rateLimitExceeded(request, env, "payment-submit", now + 902 + i), false);
+  assert.equal(await access.rateLimitExceeded(request, env, "payment-submit", now + 911), true);
+  assert.equal(await access.rateLimitExceeded(request, env, "payment-admin-login", now + 912), false);
 });
 
 test("requires same-origin requests and returns no-store API headers", async () => {
