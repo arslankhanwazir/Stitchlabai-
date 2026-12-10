@@ -79,3 +79,73 @@ test("Resend delivery uses the configured sender and recipient with escaped HTML
     globalThis.fetch = previousFetch;
   }
 });
+
+
+test("payment submissions accept only server-defined plans and payment methods", async () => {
+  const { onRequestPost } = await import("../functions/api/payments/submit.js");
+  let batchCalls = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            sql,
+            values,
+            async first() { return { attempts: 1 }; }
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      batchCalls.push(statements);
+      return statements.map(() => ({ meta: { changes: 1 } }));
+    }
+  };
+  const env = {
+    PRO_ACCESS_DB: db,
+    PRO_TOKEN_SECRET: "pro-token-secret-".repeat(4)
+  };
+  const base = {
+    name: "Test Buyer",
+    email: "Buyer@Example.com",
+    whatsapp: "+923001234567",
+    transaction_ref: "TXN-123456",
+    plan: "Pro Studio Pass ($20 / PKR 5,600 mo)",
+    payment_region: "Pakistan (JazzCash / U-Paisa 03358074323)"
+  };
+  const makeRequest = body => new Request("https://stitchlabai.space/api/payments/submit", {
+    method: "POST",
+    headers: {
+      Origin: "https://stitchlabai.space",
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "203.0.113.22"
+    },
+    body: JSON.stringify(body)
+  });
+
+  const validResponse = await onRequestPost({ request: makeRequest(base), env });
+  const valid = await validResponse.json();
+  assert.equal(validResponse.status, 201);
+  assert.equal(valid.ok, true);
+  const orderInsert = batchCalls[0][0];
+  assert.match(orderInsert.sql, /INSERT INTO payment_orders/);
+  assert.equal(orderInsert.values[4], "pro_studio_pass");
+  assert.equal(orderInsert.values[5], "Pro Studio Pass ($20 / PKR 5,600 mo)");
+  assert.equal(orderInsert.values[6], "jazzcash_upaisa");
+  assert.equal(orderInsert.values[2], "buyer@example.com");
+
+  const alteredPlan = await onRequestPost({
+    request: makeRequest({ ...base, plan: "Pro Studio Pass ($1 / PKR 1)" }),
+    env
+  });
+  assert.equal(alteredPlan.status, 400);
+  assert.equal((await alteredPlan.json()).error, "invalid_plan");
+
+  const alteredMethod = await onRequestPost({
+    request: makeRequest({ ...base, payment_region: "Some other payment service" }),
+    env
+  });
+  assert.equal(alteredMethod.status, 400);
+  assert.equal((await alteredMethod.json()).error, "invalid_payment_method");
+  assert.equal(batchCalls.length, 1);
+});
