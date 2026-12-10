@@ -198,6 +198,7 @@ async function main() {
   tokenUrl.searchParams.set("client_secret", clientSecret);
   tokenUrl.searchParams.set("redirect_uri", REDIRECT_URI);
   tokenUrl.searchParams.set("scope", SCOPES);
+  tokenUrl.searchParams.set("state", state);
 
   const tokenResponse = await fetch(tokenUrl, {
     method: "POST",
