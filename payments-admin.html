@@ -98,7 +98,7 @@
     function updateCounts() {
       $("#count-pending").textContent = state.orders.filter(order => order.status === "pending").length;
       $("#count-approved").textContent = state.orders.filter(order => order.status === "approved").length;
-      $("#count-failed").textContent = state.orders.filter(order => order.delivery_status === "failed" || order.delivery_status === "sending").length;
+      $("#count-failed").textContent = state.orders.filter(order => ["failed", "sending"].includes(order.delivery_status) || order.activation_email_status === "failed" || order.service_email_status === "failed" || order.expiry_reminder_status === "failed" || order.expiry_email_status === "failed").length;
     }
     function orderCard(order) {
       const isPro = order.plan_key === "pro_studio_pass";
@@ -124,8 +124,8 @@
           '<div class="detail"><span>Pro expires</span><strong>' + escapeHtml(date(order.expires_at)) + '</strong></div>' +
           '<div class="detail"><span>Subscription status</span><strong>' + escapeHtml(order.expires_at ? (Number(order.expires_at) <= Math.floor(Date.now()/1000) ? "EXPIRED" : "ACTIVE") : (order.activated_at ? "ACTIVE" : "AWAITING ACTIVATION")) + '</strong></div>' +
           '<div class="detail"><span>Activation email</span><strong>' + escapeHtml(String(order.activation_email_status || "not_sent").toUpperCase()) + (order.activation_email_sent_at ? ' · ' + escapeHtml(date(order.activation_email_sent_at)) : '') + '</strong></div>' +
-          '<div class="detail"><span>Expiry reminder</span><strong>' + escapeHtml(String(order.expiry_reminder_status || "not_sent").toUpperCase()) + '</strong></div>' +
-          '<div class="detail"><span>Expiry email</span><strong>' + escapeHtml(String(order.expiry_email_status || "not_sent").toUpperCase()) + '</strong></div>'
+          '<div class="detail"><span>Expiry reminder</span><strong>' + escapeHtml(String(order.expiry_reminder_status || "not_sent").toUpperCase()) + (order.expiry_reminder_sent_at ? ' · ' + escapeHtml(date(order.expiry_reminder_sent_at)) : '') + '</strong></div>' +
+          '<div class="detail"><span>Expiry email</span><strong>' + escapeHtml(String(order.expiry_email_status || "not_sent").toUpperCase()) + (order.expiry_email_sent_at ? ' · ' + escapeHtml(date(order.expiry_email_sent_at)) : '') + '</strong></div>'
         : '<div class="detail"><span>Service activated</span><strong>' + escapeHtml(order.status === "approved" ? date(order.reviewed_at) : "Not activated") + '</strong></div>' +
           '<div class="detail"><span>Project access email</span><strong>' + escapeHtml(String(order.service_email_status || "not_sent").toUpperCase()) + (order.service_email_sent_at ? ' · ' + escapeHtml(date(order.service_email_sent_at)) : '') + '</strong></div>' +
           '<div class="detail"><span>Service status</span><strong>' + escapeHtml(order.status === "approved" ? "ACTIVE · PROJECT SERVICE" : "AWAITING PAYMENT REVIEW") + '</strong></div>';
