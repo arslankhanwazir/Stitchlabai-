@@ -141,11 +141,12 @@
   .links a.active:hover{background:var(--acc); color:#fff;}
   .menu-btn{display:none; width:44px; height:44px; border:none; border-radius:12px; background:var(--bg); box-shadow:6px 6px 12px var(--sh1), -6px -6px 12px var(--sh2); padding:0; cursor:pointer; align-items:center; justify-content:center; flex-direction:column; gap:5px; flex:none;}
   .menu-btn span{display:block; width:18px; height:2px; background:var(--tx); border-radius:2px;}
-  @media(max-width:760px){
+  @media(max-width:960px){
     .menu-btn{display:inline-flex; margin-left:auto;}
     .brand{width:48px; height:48px; padding:3px; border-radius:12px;}
     nav.top .wrap{position:relative;}
-    .links{display:none; position:absolute; top:70px; left:0; right:0; flex-direction:column; gap:14px; padding:8px 24px 18px; background:var(--bg); box-shadow:0 6px 14px var(--sh1);}
+    .links{display:none; position:absolute; top:70px; left:0; right:0; flex-direction:column; align-items:stretch; gap:12px; padding:12px 24px 18px; background:var(--bg); box-shadow:0 6px 14px var(--sh1);}
+    .links a{width:100%; justify-content:flex-start;}
     .links.open{display:flex;}
   }
   .btn-sm{padding:10px 18px; font-size:13px; border-radius:12px;}
