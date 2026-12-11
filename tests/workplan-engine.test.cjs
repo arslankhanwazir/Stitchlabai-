@@ -25,3 +25,31 @@ test("keeps slightly offset text fragments on the same visual PDF row",()=>{
  assert.match(s,/Milestone\s+\|\s+Feature/);
  assert.match(s,/1\s+\|\s+Login/);
 });
+
+test("ZIP markdown document title and metadata do not become a fake milestone",()=>{
+ const source=[
+  "# ZIP source: workplan.md",
+  "## StitchLab Live Test Project — Six Milestones",
+  "",
+  "Project: StitchLab Live QA Wallet",
+  "Platform: Flutter mobile application",
+  "Owner: QA Test Owner",
+  "",
+  "## Milestone 1: Discovery and requirements",
+  "- Confirm user roles and account registration requirements.",
+  "## Milestone 2: UX and onboarding",
+  "- Design onboarding and identity verification screens.",
+  "## Milestone 3: Backend and API contracts",
+  "- Define account and wallet API resources.",
+  "## Milestone 4: Wallet and payments",
+  "- Display account balance and transaction history.",
+  "## Milestone 5: Notifications and analytics",
+  "- Notify users about transaction status changes.",
+  "## Milestone 6: Release and handoff",
+  "- Prepare release notes and rollback steps."
+ ].join("\\n");
+ const rows=E.parseWorkplan(source);
+ assert.equal(rows.length,6);
+ assert.equal(rows[0].title,"Milestone 1: Discovery and requirements");
+ assert.equal(rows[5].title,"Milestone 6: Release and handoff");
+});
