@@ -35,6 +35,37 @@
     document.head.appendChild(style);
   }
 
+  function getAnalyticsPageContext() {
+    var pageUrl = new URL(window.location.href);
+    var authKeys = [
+      'code', 'state', 'access_token', 'refresh_token',
+      'id_token', 'oauth_token', 'authorization_code', 'token'
+    ];
+    var authCallback = false;
+    var keysToRemove = [];
+
+    pageUrl.searchParams.forEach(function (value, key) {
+      if (authKeys.indexOf(key.toLowerCase()) !== -1) {
+        authCallback = true;
+        keysToRemove.push(key);
+      }
+    });
+
+    for (var i = 0; i < keysToRemove.length; i++) {
+      pageUrl.searchParams.delete(keysToRemove[i]);
+    }
+
+    if (authCallback) {
+      pageUrl.searchParams.delete('accounts-server');
+      pageUrl.searchParams.delete('location');
+    }
+
+    return {
+      pageLocation: pageUrl.toString(),
+      isOAuthCallback: authCallback
+    };
+  }
+
   function queueGtag() {
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () {
@@ -59,7 +90,7 @@
       ad_personalization: 'denied'
     });
     window.gtag('js', new Date());
-    window.gtag('config', GA_ID);
+    window.gtag('config', GA_ID, { page_location: getAnalyticsPageContext().pageLocation });
     var script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
@@ -70,6 +101,8 @@
   }
 
   function loadClarity() {
+    // OAuth callback URLs carry one-time credentials; do not send them to Clarity.
+    if (getAnalyticsPageContext().isOAuthCallback) return;
     if (window.__stitchlabClarityLoaded) {
       if (typeof window.clarity === 'function') {
         window.clarity('consentv2', {
