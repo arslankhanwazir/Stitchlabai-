@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobile App Workplan Checklist for AI Coding Agents</title>
+<meta name="description" content="A practical checklist for milestones, testable mobile requirements, EARS criteria, platform constraints and coding-agent handoffs.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Arslan Khan">
+<link rel="canonical" href="https://stitchlabai.space/resources/mobile-app-workplan-checklist">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e8edf4">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="StitchLab AI">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://stitchlabai.space/resources/mobile-app-workplan-checklist">
+<meta property="og:title" content="Mobile App Workplan Checklist for AI Coding Agents">
+<meta property="og:description" content="A practical checklist for milestones, testable mobile requirements, EARS criteria, platform constraints and coding-agent handoffs.">
+<meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png">
+<meta property="og:image:alt" content="StitchLab AI engineering guides and practical development checklists">
+<meta property="article:published_time" content="2026-12-12">
+<meta property="article:modified_time" content="2026-12-12">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mobile App Workplan Checklist for AI Coding Agents">
+<meta name="twitter:description" content="A practical checklist for milestones, testable mobile requirements, EARS criteria, platform constraints and coding-agent handoffs.">
+<meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png">
+<meta name="twitter:image:alt" content="StitchLab AI engineering guides and practical development checklists">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Article",
+      "@id":"https://stitchlabai.space/resources/mobile-app-workplan-checklist#article",
+      "headline":"Mobile App Workplan Checklist for AI-Assisted Development",
+      "description":"A practical checklist for milestones, testable mobile requirements, EARS criteria, platform constraints and coding-agent handoffs.",
+      "mainEntityOfPage":{"@type":"WebPage","@id":"https://stitchlabai.space/resources/mobile-app-workplan-checklist"},
+      "datePublished":"2026-12-12",
+      "dateModified":"2026-12-12",
+      "author":{"@type":"Person","@id":"https://stitchlabai.space/#arslan-khan","name":"Arslan Khan","url":"https://linkedin.com/in/arslankhanwazir"},
+      "publisher":{"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/"},
+      "inLanguage":"en"
+    },
+    {
+      "@type":"BreadcrumbList",
+      "@id":"https://stitchlabai.space/resources/mobile-app-workplan-checklist#breadcrumbs",
+      "itemListElement":[
+        {"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},
+        {"@type":"ListItem","position":2,"name":"Engineering guides","item":"https://stitchlabai.space/resources/"},
+        {"@type":"ListItem","position":3,"name":"Mobile App Workplan Checklist","item":"https://stitchlabai.space/resources/mobile-app-workplan-checklist"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#e8edf4;--ink:#222c3e;--muted:#66728a;--blue:#2f6fe0;--violet:#7b5cf0;--line:#d5ddea;--white:#fff;--shadow:8px 8px 18px #c5ccd8,-8px -8px 18px #fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 Poppins,system-ui,sans-serif}
+a{color:#245fc5;text-decoration:underline;text-underline-offset:3px}a:hover{color:#6044cf}
+.skip{position:absolute;left:12px;top:-60px;background:#fff;padding:10px 14px;z-index:5;border-radius:8px}.skip:focus{top:12px}
+.site-head{border-bottom:1px solid var(--line);background:rgba(232,237,244,.96)}.head-inner{max-width:1120px;margin:auto;padding:14px 24px;display:flex;gap:24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:700;text-decoration:none}.brand img{width:42px;height:42px;object-fit:contain}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.nav a{font-weight:600;text-decoration:none;color:var(--muted)}
+.container{width:min(900px,calc(100% - 40px));margin:0 auto}.breadcrumb{padding:26px 0 0;font-size:13px;color:var(--muted)}
+main{padding:12px 0 72px}article{padding:clamp(24px,5vw,54px);background:var(--white);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.eyebrow{font:600 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--blue)}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em;color:var(--ink)}h1{font-size:clamp(32px,5vw,48px);margin:12px 0 16px}h2{font-size:clamp(23px,3vw,30px);margin:38px 0 12px}h3{font-size:19px;margin:24px 0 8px}
+p{margin:0 0 17px}.lead{font-size:18px;color:#52617a}.byline{font-size:13px;color:var(--muted);margin:18px 0 26px}
+.toc,.callout,.resource-card{padding:18px 20px;border:1px solid var(--line);border-radius:15px;background:#f7f9fc;margin:22px 0}.toc strong{display:block;margin-bottom:8px}.toc ul{margin:0;padding-left:20px;columns:2}
+.callout{background:#f1f5ff;border-color:#d8e3ff}.callout strong{display:block;margin-bottom:6px}
+ul,ol{padding-left:24px;margin:8px 0 20px}li{margin:6px 0}code,pre{font-family:'JetBrains Mono',monospace}
+code{font-size:.9em;background:#edf1f7;padding:2px 5px;border-radius:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172943;color:#eef4ff;padding:18px;border-radius:13px;font-size:13px;line-height:1.6}
+.cta{display:inline-block;padding:13px 20px;background:linear-gradient(100deg,var(--blue),var(--violet));border-radius:12px;color:#fff;font-weight:700;text-decoration:none;margin:4px 8px 8px 0}
+.related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.resource-card{margin:0;background:#fff}.resource-card a{font-weight:700}
+footer{padding:28px 20px 44px;text-align:center;color:var(--muted);font-size:13px}footer a{margin:0 8px}
+@media(max-width:640px){.head-inner{align-items:flex-start;flex-direction:column;gap:10px}.nav{gap:12px}.toc ul{columns:1}.related{grid-template-columns:1fr}article{padding:24px 19px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="head-inner">
+<a class="brand" href="/"><img src="/assets/brand/stitchlab-ai-logo.png" width="42" height="42" alt="StitchLab AI"><span>StitchLab AI</span></a>
+<nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/workplan-studio">Workplan Studio</a><a href="/academy/">AI Engineering Lab</a><a href="/resources/">Guides</a></nav>
+</div></header>
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources/">Engineering guides</a> / Mobile app workplan checklist</nav>
+<main id="main"><article>
+<span class="eyebrow">MOBILE ENGINEERING · REQUIREMENTS</span>
+<h1>Mobile App Workplan Checklist for AI-Assisted Development</h1>
+<p class="lead">A practical checklist for defining milestones, testable mobile requirements, platform constraints and a reviewable handoff for coding agents.</p>
+<p class="byline">By Arslan Khan · StitchLab AI · Updated December 12, 2026</p>
+<div class="toc"><strong>On this page</strong><ul>
+<li><a href="#scope">Define the project scope</a></li><li><a href="#milestones">Design useful milestones</a></li>
+<li><a href="#requirements">Write testable requirements</a></li><li><a href="#ears">Add acceptance criteria</a></li>
+<li><a href="#platforms">Record platform constraints</a></li><li><a href="#operations">Plan delivery and operations</a></li>
+<li><a href="#traceability">Keep traceability</a></li>
+</ul></div>
+<p>A mobile-app workplan should do more than list features. It should define the intended outcome, delivery boundaries, platform expectations, failure behaviour and the evidence a reviewer will use to decide whether the work is complete. That matters even more when a developer uses Claude Code, Codex, Cursor or another coding agent: vague requirements become vague implementation instructions.</p>
+<h2 id="scope">1. Define the project before dividing it into milestones</h2>
+<p>Start with the product name, target users, supported platforms, intended release and known technical constraints. Separate approved decisions from assumptions that still need a product owner or technical lead to confirm. State explicit non-goals so a developer or coding agent does not silently expand the scope.</p>
+<ul><li>Identify the primary user roles and the job each role must complete.</li><li>List the iOS and Android targets, supported OS versions and chosen frameworks.</li><li>Describe external services, APIs, identity providers and data dependencies.</li><li>Record what is out of scope, undecided or dependent on an external approval.</li></ul>
+<h2 id="milestones">2. Give each milestone a clear boundary</h2>
+<p>A milestone should describe a reviewable outcome, not simply a collection of unrelated screens. A typical plan may group work into discovery and requirements, UX and onboarding, backend and API contracts, core workflows, testing and release. This is an example sequence, not a universal template; adapt it to the product and its risks.</p>
+<p>For each milestone, record its objective, deliverables, dependencies, owner, acceptance criteria and exit evidence. Keep a requirement in the milestone where it will be designed, implemented and verified. Avoid copying the same requirement into several milestones without explaining the dependency.</p>
+<h2 id="requirements">3. Write one testable requirement per task</h2>
+<p>Separate behaviours that can pass or fail independently. “Handle payments correctly” is too broad: it does not state the permitted states, duplicate-request behaviour, timeout handling or user-visible result.</p>
+<p>A stronger starting requirement is:</p>
+<pre>REQ-PAY-014
+When a user submits a payment request, the system shall record
+one transaction outcome and show the confirmed status to the user.
+
+Verification:
+- Submit a valid request.
+- Repeat the same request.
+- Simulate a timeout.
+- Confirm the displayed result and transaction record.</pre>
+<p>This example still needs project-specific rules. The owner must decide the permitted payment states, limits, retry policy and recovery behaviour. A generated sentence is a draft, not an approved business rule.</p>
+<h2 id="ears">4. Add observable acceptance criteria</h2>
+<p>Use consistent requirement wording so the expected behaviour can be inspected. A practical acceptance criterion identifies a trigger or condition, the expected system response, the observable result and relevant failure or recovery paths. EARS-style patterns can help structure this wording; see the <a href="/resources/ears-acceptance-criteria">EARS examples for mobile apps</a>.</p>
+<ul><li>Describe the event that starts the behaviour.</li><li>State what the application must do, not what a developer should “try” to do.</li><li>Define what a test, log, screen or reviewer can observe.</li><li>Include invalid input, denied access, network loss, timeout and retry behaviour where relevant.</li></ul>
+<h2 id="platforms">5. Make cross-platform and security constraints explicit</h2>
+<p>For iOS and Android, document whether business rules and API contracts are shared and where platform behaviour intentionally differs. State secure-storage expectations, session expiry, permission prompts, accessibility needs, offline behaviour and supported device or OS ranges. “Make it secure” is not a verifiable requirement.</p>
+<p>Also record access-control rules, data retention, logging restrictions, secret-management requirements and any privacy, store-policy or regulatory review that applies. Do not place real credentials, private certificates or sensitive production data in a prompt or sample workplan.</p>
+<h2 id="operations">6. Include delivery and operations</h2>
+<p>A plan is not finished when the feature list and unit tests are complete. Include the decisions needed to build, release and support the application:</p>
+<ul><li>Development, test and production environments, with configuration ownership.</li><li>Build, test, release and app-store submission gates.</li><li>Monitoring, crash reporting, incident ownership and support handover.</li><li>Rollback or recovery procedures for failed deployments or data migrations.</li><li>Named owner, priority and target date for important risks.</li></ul>
+<h2 id="traceability">7. Keep requirements traceable through sign-off</h2>
+<p>Assign each requirement a stable identifier and connect it to its source task, milestone, owner, acceptance criteria, verification evidence and status. A traceability register helps reviewers identify missing tests and unapproved changes. Similar wording does not automatically mean two requirements are duplicates; review possible overlap before merging or deleting items.</p>
+<p>Before a coding agent starts, check that the handoff includes approved scope, non-goals, relevant repository instructions, test commands, known gaps and a clear rule for reporting work that has not been verified.</p>
+<h2>Final review checklist</h2>
+<ul><li>Can every requirement be traced to a source task, milestone and owner?</li><li>Can a tester observe whether each requirement passes?</li><li>Are denied, interrupted and recovery paths addressed where relevant?</li><li>Are platform, API, security and data constraints explicit?</li><li>Are release, operations and rollback responsibilities assigned?</li><li>Are assumptions and unapproved decisions clearly labelled?</li></ul>
+<p>A structured handoff makes a plan easier to review; it does not replace product-owner decisions, engineering review, security testing or release approval.</p>
+<div class="callout"><strong>Put the workflow into practice</strong><p>For an existing mobile-app PDF workplan, Workplan Studio can extract milestone tasks, draft reviewable acceptance criteria and prepare coding-agent handoff files. Review generated requirements before implementation.</p><a class="cta" href="/workplan-studio">Explore Workplan Studio</a></div>
+<div class="related">
+<div class="resource-card"><a href="/resources/ears-acceptance-criteria">EARS acceptance criteria examples</a><p>See structured requirement wording and mobile-app scenarios.</p></div>
+<div class="resource-card"><a href="/resources/applied-ai-systems-engineering-checklist">Production AI engineering checklist</a><p>Review the wider release, evaluation and security lifecycle.</p></div>
+</div>
+</article></main>
+</div>
+<footer>© 2026 StitchLab AI · <a href="/">Home</a><a href="/academy/">Academy</a><a href="/workplan-studio">Workplan Studio</a><a href="/pages/privacy">Privacy</a></footer>
+</body>
+</html>
