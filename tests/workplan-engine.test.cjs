@@ -47,7 +47,7 @@ test("ZIP markdown document title and metadata do not become a fake milestone",(
   "- Notify users about transaction status changes.",
   "## Milestone 6: Release and handoff",
   "- Prepare release notes and rollback steps."
- ].join("\\n");
+ ].join("\n");
  const rows=E.parseWorkplan(source);
  assert.equal(rows.length,6);
  assert.equal(rows[0].title,"Milestone 1: Discovery and requirements");
