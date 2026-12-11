@@ -7,6 +7,7 @@ on:
       - main
       - feature/seo-geo-conversion-foundation
       - feature/advanced-ai-engineering-lab
+      - seo/technical-content-foundation
 
 permissions:
   contents: read
