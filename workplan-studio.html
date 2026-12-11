@@ -1748,7 +1748,9 @@ Milestone 4: Accessibility & Fastlane CI/CD
       const secBlock = state.security ? `\n### Security & Store Gate\n- ${p.security}` : '';
       const testBlock = state.tests ? `\n### Verification Gate\n- Write unit + UI smoke tests and run: \`${p.verify}\`` : '';
 
-      return `## ${m.title} — ${proj}\n**Agent:** ${AGENTS[state.agent].label} | **Stack:** ${p.label}\n\n### Scope\n${tasks.map((t, i) => `${i + 1}. ${t}`).join('\n')}${earsBlock}${nonGoalsBlock}${secBlock}${testBlock}`;
+      const milestoneHeading = String(m.title || "").trim();
+      const titleWithProject = milestoneHeading.toLowerCase().endsWith(proj.toLowerCase()) ? milestoneHeading : `${milestoneHeading} — ${proj}`;
+      return `## ${titleWithProject}\n**Agent:** ${AGENTS[state.agent].label} | **Stack:** ${p.label}\n\n### Scope\n${tasks.map((t, i) => `${i + 1}. ${t}`).join('\n')}${earsBlock}${nonGoalsBlock}${secBlock}${testBlock}`;
     }
 
     function compileClientHandoff(m) {
