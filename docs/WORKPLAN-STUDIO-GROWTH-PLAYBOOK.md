@@ -116,7 +116,62 @@ Do not start broad paid campaigns until:
 
 Start with a small test audience and compare qualified enquiries and completed projects, not likes alone. Pause anything producing low-quality traffic.
 
-## 9. What makes the offer distinctive
+## 9. Competitive landscape and the integration strategy
+
+Workplan Studio should not pretend that structured AI development is a new category. GitHub Spec Kit already provides a spec-driven workflow from specification to plan, tasks and implementation, with a broad set of coding-agent integrations. AWS Kiro also offers spec-driven development. These are useful downstream partners and comparison points, not enemies to misrepresent.
+
+| Tool | Best role in the workflow | How StitchLab should use it |
+|---|---|---|
+| GitHub Spec Kit | Open-source spec-driven development harness: specification, plan, tasks and implementation. | Offer a Spec Kit-ready export after requirements have been extracted and reviewed. Preserve stable requirement IDs, original source references and first-four-milestone boundaries. |
+| Claude Code / Codex / Cursor / Antigravity | Agent environments that implement against project-specific instructions. | Keep CLAUDE.md, AGENTS.md and Cursor rules accurate and platform-specific. Do not promise that any one agent always produces correct code. |
+| AWS Kiro | IDE/CLI with spec-driven workflows and a limited free plan. | Make the output portable so the customer can choose Kiro or another agent rather than being locked into one provider. |
+| Semgrep CE + Trivy + OSV-Scanner | Free/local static analysis, secret/configuration and dependency intelligence. | Generate a repeatable scan evidence pack, then require human triage. |
+| OWASP ZAP + Schemathesis | Authorized staging web/API dynamic and contract-driven testing. | Use only when the customer provides an agreed test target and authorization. |
+| OWASP ASVS | Human application-security verification reference. | Map applicable controls to evidence and exceptions; never label the result an OWASP certification. |
+
+The differentiator is the front door and evidence chain: a customer's existing PDF/ZIP plan becomes traceable engineering artefacts, then connects to the agent and verification stack the customer already trusts. The best next compatibility feature is an optional Spec Kit export folder containing a customer-approved spec, plan and tasks seed, while preserving source/page references and requirement IDs. Do not simply clone Spec Kit's CLI or duplicate its implementation workflow.
+
+As of the current official pricing page, Kiro Free is $0/month with 50 credits; Pro is $20/month with 1,000 credits. That is a useful free evaluation option, but credits are metered and do not make every coding-agent task unlimited. Check the provider's live pricing before quoting or promising a customer's usage costs.
+
+## 10. Four-week evidence-first launch campaign
+
+| Week | Main asset | Distribution | Decision signal |
+|---|---|---|---|
+| 1 — Explain the problem | Founder article + source-PDF-to-spec carousel | Company Page article, founder post, relevant agency/product communities | Do target visitors click through and start the free builder? |
+| 2 — Prove the workflow | 60–90 second uncut product demo + one technical walkthrough | Founder profile video, Company Page reshare, tutorial page | Do visitors successfully import a PDF/ZIP and generate milestone 1? |
+| 3 — Prove engineering depth | Synthetic sample architecture/API/security report with a transparent limitations section | Technical article, targeted conversations with agency owners and CTOs | Are qualified prospects asking for a review, repository assessment or proposal? |
+| 4 — Convert and learn | Public sample pack, FAQ and customer objection post | Retarget only consented/eligible visitors where configured; direct follow-up to opted-in leads | Do qualified enquiries become paid Pro activations or scoped $249 projects? |
+
+Publish one substantial piece and one short distribution post per week rather than flooding the feed. Repurpose each verified demonstration into a short clip, carousel, technical tutorial and FAQ. Do not publish the same article as several near-identical posts.
+
+### Audience priority
+
+1. Small software agencies and mobile-app studios that receive PDF workplans from clients and build with coding agents.
+2. Technical founders who have a workplan but need to reduce ambiguity before implementation.
+3. Product managers and delivery leads responsible for acceptance criteria and traceability.
+4. Developers learning structured AI-assisted delivery — a useful audience for the free builder and $20 Pro, but not necessarily buyers of the $249 service.
+
+Prioritize English-speaking global B2B buyers by problem and buying intent, not by claiming that Peshawar or Pakistan is the product's unique advantage. Show the team's ability to deliver professionally, communicate clearly and protect client information.
+
+### Weekly operating rhythm
+
+- Monday: publish one useful technical point or demo clip.
+- Tuesday–Wednesday: comment on relevant conversations and contact a small number of researched, relevant prospects with a specific observation.
+- Thursday: publish a deeper walkthrough, FAQ or anonymized lesson from the product.
+- Friday: review Search Console, GA4, form quality, successful imports and customer objections; decide the single biggest improvement for next week.
+
+Do not use automated scraping, mass connection requests, spam comments, fake founder accounts, fake testimonials, purchased followers or fabricated customer results.
+
+## 11. Important pre-launch website blocker
+
+A separate pricing inconsistency was found during the StitchLab AI website review and remains outside this PR:
+
+- Homepage private AI assistant offer: first three clients $500 fixed, then $1,000 fixed, maintenance $250/month.
+- /pricing and /vs-customgpt: first three clients $1,500 fixed, then $2,500 fixed, maintenance $1,000/month.
+
+This is unrelated to Workplan Studio's $0/$20/$249 plans. Reconcile the homepage, pricing page, comparison page, payment/admin labels and sales scripts for the private AI assistant offer before promoting that service or running broad paid campaigns. Do not silently pick one price. Until the owner confirms the intended offer, keep the Workplan Studio launch separate and quote private-assistant builds only from a current approved proposal.
+
+## 12. What makes the offer distinctive
 
 A strong customer story is a transparent, repeatable case study:
 
