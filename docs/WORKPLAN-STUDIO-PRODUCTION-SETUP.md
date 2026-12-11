@@ -77,3 +77,10 @@ PDF text extraction, table reconstruction, OCR and semantic similarity run in th
 ## Commercial flow preservation
 
 The Free Builder, Pro Studio Pass and Architect + Audit pricing, JazzCash/U-Paisa details, both Payoneer destinations, Web3Forms key, payment form and submission endpoint remain unchanged. The site owner confirmed payment inbox delivery and Payoneer transactions work; no payment integration changes were made.
+## Plan entitlement and source-workplan import
+
+- Free Builder unlocks milestone 1.
+- Pro Studio Pass unlocks all detected milestones and its unlimited self-service export features while the subscription is active.
+- Architect + Audit unlocks the first four milestones and project ZIP/PDF exports for the one approved project while the service session is active. It does not issue a Pro access code or become an unlimited subscription.
+- The Workplan Studio file picker accepts PDF, TXT, Markdown and ZIP. ZIPs are inspected locally in the browser and may contain a Workplan Studio project bundle with project/manifest.json or supported PDF/Markdown/TXT/CSV workplan files. The importer does not upload archive contents to the server and does not perform a source-code security audit on an arbitrary repository ZIP.
+- A source-code audit requires read-only repository access or a separately agreed secure, sanitized archive transfer. Do not send credentials or production customer data in ordinary email.
