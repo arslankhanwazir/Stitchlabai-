@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EARS Acceptance Criteria Examples for Mobile Apps</title>
+<meta name="description" content="Learn EARS requirement patterns with mobile-app examples for events, states, optional features, errors and test evidence.">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="author" content="Arslan Khan">
+<link rel="canonical" href="https://stitchlabai.space/resources/ears-acceptance-criteria"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#e8edf4">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StitchLab AI"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://stitchlabai.space/resources/ears-acceptance-criteria">
+<meta property="og:title" content="EARS Acceptance Criteria Examples for Mobile Apps"><meta property="og:description" content="Learn EARS requirement patterns with mobile-app examples for events, states, optional features, errors and test evidence.">
+<meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png"><meta property="og:image:alt" content="StitchLab AI engineering guides and practical development checklists">
+<meta property="article:published_time" content="2026-12-12"><meta property="article:modified_time" content="2026-12-12">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="EARS Acceptance Criteria Examples for Mobile Apps"><meta name="twitter:description" content="Learn EARS requirement patterns with mobile-app examples for events, states, optional features, errors and test evidence."><meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png"><meta name="twitter:image:alt" content="StitchLab AI engineering guides and practical development checklists">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Article",
+      "@id":"https://stitchlabai.space/resources/ears-acceptance-criteria#article",
+      "headline":"EARS Acceptance Criteria: Examples for Mobile Apps",
+      "description":"Learn EARS requirement patterns with mobile-app examples for events, states, optional features, errors and test evidence.",
+      "mainEntityOfPage":{"@type":"WebPage","@id":"https://stitchlabai.space/resources/ears-acceptance-criteria"},
+      "datePublished":"2026-12-12","dateModified":"2026-12-12",
+      "author":{"@type":"Person","@id":"https://stitchlabai.space/#arslan-khan","name":"Arslan Khan","url":"https://linkedin.com/in/arslankhanwazir"},
+      "publisher":{"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/"},
+      "inLanguage":"en"
+    },
+    {
+      "@type":"BreadcrumbList",
+      "@id":"https://stitchlabai.space/resources/ears-acceptance-criteria#breadcrumbs",
+      "itemListElement":[
+        {"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},
+        {"@type":"ListItem","position":2,"name":"Engineering guides","item":"https://stitchlabai.space/resources/"},
+        {"@type":"ListItem","position":3,"name":"EARS Acceptance Criteria","item":"https://stitchlabai.space/resources/ears-acceptance-criteria"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#e8edf4;--ink:#222c3e;--muted:#66728a;--blue:#2f6fe0;--violet:#7b5cf0;--line:#d5ddea;--white:#fff;--shadow:8px 8px 18px #c5ccd8,-8px -8px 18px #fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 Poppins,system-ui,sans-serif}
+a{color:#245fc5;text-decoration:underline;text-underline-offset:3px}a:hover{color:#6044cf}
+.skip{position:absolute;left:12px;top:-60px;background:#fff;padding:10px 14px;z-index:5;border-radius:8px}.skip:focus{top:12px}
+.site-head{border-bottom:1px solid var(--line);background:rgba(232,237,244,.96)}.head-inner{max-width:1120px;margin:auto;padding:14px 24px;display:flex;gap:24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:700;text-decoration:none}.brand img{width:42px;height:42px;object-fit:contain}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.nav a{font-weight:600;text-decoration:none;color:var(--muted)}
+.container{width:min(900px,calc(100% - 40px));margin:0 auto}.breadcrumb{padding:26px 0 0;font-size:13px;color:var(--muted)}
+main{padding:12px 0 72px}article{padding:clamp(24px,5vw,54px);background:var(--white);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.eyebrow{font:600 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--blue)}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em;color:var(--ink)}h1{font-size:clamp(32px,5vw,48px);margin:12px 0 16px}h2{font-size:clamp(23px,3vw,30px);margin:38px 0 12px}h3{font-size:19px;margin:24px 0 8px}
+p{margin:0 0 17px}.lead{font-size:18px;color:#52617a}.byline{font-size:13px;color:var(--muted);margin:18px 0 26px}
+.toc,.callout,.resource-card{padding:18px 20px;border:1px solid var(--line);border-radius:15px;background:#f7f9fc;margin:22px 0}.toc strong{display:block;margin-bottom:8px}.toc ul{margin:0;padding-left:20px;columns:2}
+.callout{background:#f1f5ff;border-color:#d8e3ff}.callout strong{display:block;margin-bottom:6px}
+ul,ol{padding-left:24px;margin:8px 0 20px}li{margin:6px 0}code,pre{font-family:'JetBrains Mono',monospace}
+code{font-size:.9em;background:#edf1f7;padding:2px 5px;border-radius:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172943;color:#eef4ff;padding:18px;border-radius:13px;font-size:13px;line-height:1.6}
+.cta{display:inline-block;padding:13px 20px;background:linear-gradient(100deg,var(--blue),var(--violet));border-radius:12px;color:#fff;font-weight:700;text-decoration:none;margin:4px 8px 8px 0}
+.related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.resource-card{margin:0;background:#fff}.resource-card a{font-weight:700}
+footer{padding:28px 20px 44px;text-align:center;color:var(--muted);font-size:13px}footer a{margin:0 8px}
+@media(max-width:640px){.head-inner{align-items:flex-start;flex-direction:column;gap:10px}.nav{gap:12px}.toc ul{columns:1}.related{grid-template-columns:1fr}article{padding:24px 19px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="head-inner">
+<a class="brand" href="/"><img src="/assets/brand/stitchlab-ai-logo.png" width="42" height="42" alt="StitchLab AI"><span>StitchLab AI</span></a>
+<nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/workplan-studio">Workplan Studio</a><a href="/academy/">AI Engineering Lab</a><a href="/resources/">Guides</a></nav>
+</div></header>
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources/">Engineering guides</a> / EARS acceptance criteria</nav>
+<main id="main"><article>
+<span class="eyebrow">REQUIREMENTS · TESTABLE BEHAVIOUR</span>
+<h1>EARS Acceptance Criteria: Examples for Mobile Apps</h1>
+<p class="lead">Learn practical EARS requirement patterns for events, states, optional features and error behaviour, with mobile-app examples and verification advice.</p>
+<p class="byline">By Arslan Khan · StitchLab AI · Updated December 12, 2026</p>
+<div class="toc"><strong>On this page</strong><ul>
+<li><a href="#what">What EARS does</a></li><li><a href="#patterns">Five useful patterns</a></li><li><a href="#examples">Mobile-app examples</a></li><li><a href="#review">How to review criteria</a></li><li><a href="#trace">Traceability and verification</a></li>
+</ul></div>
+<p>Acceptance criteria turn a requirement into behaviour that a product owner, developer and tester can review. EARS (Easy Approach to Requirements Syntax) provides structured wording patterns for describing system behaviour. Used carefully, it can reduce ambiguity in mobile-app workplans and make requirements easier to test. It does not decide the product's business rules for you.</p>
+<h2 id="what">What EARS helps you express</h2>
+<p>A useful criterion says what triggers the behaviour, what the system must do and what result can be observed. It should be specific enough to test without dictating unnecessary implementation details. Add measurable values, permitted states and recovery rules when the product owner has approved them.</p>
+<h2 id="patterns">Five practical requirement patterns</h2>
+<h3>1. Ubiquitous requirements</h3><p>Use this for behaviour that applies continuously or across the relevant system scope.</p>
+<pre>The mobile app shall display the current account name
+on the authenticated home screen.</pre>
+<h3>2. Event-driven requirements</h3><p>Use a clear event to state when the system must respond.</p>
+<pre>WHEN a user selects Sign out,
+THE SYSTEM SHALL end the active session
+and return the user to the signed-out screen.</pre>
+<h3>3. State-driven requirements</h3><p>Use this when behaviour applies while the system is in a defined state.</p>
+<pre>WHILE the app is offline,
+THE SYSTEM SHALL show the last successful sync time
+and disable actions that require a live connection.</pre>
+<h3>4. Optional-feature requirements</h3><p>Use a condition to define behaviour that applies only when a capability or configuration is enabled.</p>
+<pre>WHERE biometric sign-in is enabled for the account,
+THE SYSTEM SHALL offer the device-supported biometric prompt
+after the user has completed the required initial sign-in.</pre>
+<h3>5. Unwanted-behaviour requirements</h3><p>Describe what should happen when an invalid or exceptional condition occurs.</p>
+<pre>IF the submitted form is missing a required field,
+THEN THE SYSTEM SHALL identify the field
+and prevent the request from being submitted.</pre>
+<h2 id="examples">Improve a vague mobile-app requirement</h2>
+<p>Weak requirement: “The app should handle login errors.” This does not say which errors matter, what the user sees or whether the session is created.</p>
+<p>More useful starting point:</p>
+<pre>WHEN the authentication service rejects a sign-in request,
+THE SYSTEM SHALL display a non-sensitive error message,
+retain the user's editable email field,
+and leave the session unauthenticated.</pre>
+<p>Verification can include an invalid credential response, a network timeout, a disabled account and a successful retry. The product owner must still define the exact message, rate limits, lockout policy and recovery journey.</p>
+<h2 id="review">A practical review test</h2>
+<ul>
+<li><strong>One behaviour:</strong> Does the statement describe one main obligation?</li>
+<li><strong>Known trigger:</strong> Is the event, state, condition or scope clear?</li>
+<li><strong>Observable response:</strong> Can a test or reviewer see what happened?</li>
+<li><strong>Defined boundaries:</strong> Are error, denial and recovery paths covered when they matter?</li>
+<li><strong>Approved values:</strong> Are limits, timeouts and thresholds confirmed rather than invented?</li>
+<li><strong>Test evidence:</strong> Is there a way to show that the requirement passed?</li>
+</ul>
+<h2 id="trace">Connect criteria to source requirements</h2>
+<p>Give each source task a stable requirement ID. Link the ID to its milestone, criterion, owner, test or review evidence and current status. This preserves the relationship between the original workplan and the final implementation. If two requirements look similar, review their intent and conditions before treating them as duplicates.</p>
+<p>Generated criteria should remain review drafts until the product owner and technical lead approve the exact behaviour. For safety-, privacy-, payment- or identity-sensitive workflows, add the necessary specialist review and explicit tests.</p>
+<div class="callout"><strong>Use these patterns with a real delivery plan</strong><p>Workplan Studio turns mobile-app PDF workplans into milestone-level specifications, draft acceptance criteria and coding-agent handoff files. Review every generated requirement before implementation.</p><a class="cta" href="/workplan-studio">Explore Workplan Studio</a></div>
+<div class="related">
+<div class="resource-card"><a href="/resources/mobile-app-workplan-checklist">Mobile app workplan checklist</a><p>Connect acceptance criteria to milestones and traceability.</p></div>
+<div class="resource-card"><a href="/resources/applied-ai-systems-engineering-checklist">Production AI engineering checklist</a><p>Review testing, security and release readiness.</p></div>
+</div>
+</article></main>
+</div>
+<footer>© 2026 StitchLab AI · <a href="/">Home</a><a href="/academy/">Academy</a><a href="/workplan-studio">Workplan Studio</a><a href="/pages/privacy">Privacy</a></footer>
+</body>
+</html>

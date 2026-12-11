@@ -19,6 +19,7 @@ HTML_FILES = sorted(
     ]
     + list((ROOT / "pages").glob("*.html"))
     + list((ROOT / "academy").rglob("*.html"))
+    + list((ROOT / "resources").rglob("*.html"))
 )
 ERRORS: list[str] = []
 WARNINGS: list[str] = []

@@ -1,0 +1,137 @@
+name: Submit changed canonical URLs to IndexNow
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "*.html"
+      - "academy/**"
+      - "resources/**"
+      - "pages/**"
+      - "sitemap.xml"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out site history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Submit only changed canonical URLs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          import { execFileSync } from "node:child_process";
+
+          const host = "stitchlabai.space";
+          const keyFile = "bf0e9ab598737fce0d6457026bcf9528.txt";
+          const key = readFileSync(keyFile, "utf8").trim();
+          if (!/^[a-zA-Z0-9]+$/.test(key)) {
+            throw new Error("The IndexNow verification key file is invalid.");
+          }
+
+          const parseSitemap = (xml) => {
+            const rows = new Map();
+            for (const match of xml.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
+              const loc = match[1].match(/<loc>\s*([^<]+?)\s*<\/loc>/i)?.[1]?.trim();
+              const lastmod = match[1].match(/<lastmod>\s*([^<]+?)\s*<\/lastmod>/i)?.[1]?.trim() ?? "";
+              if (loc) rows.set(loc, lastmod);
+            }
+            return rows;
+          };
+
+          const currentUrls = parseSitemap(readFileSync("sitemap.xml", "utf8"));
+          const changedUrls = new Set();
+          const addCanonical = (html) => {
+            if (!html) return;
+            const tag = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i)?.[0];
+            const href = tag?.match(/\bhref=["']([^"']+)["']/i)?.[1];
+            if (href && href.startsWith("https://" + host + "/")) changedUrls.add(href);
+          };
+          const readAt = (sha, path) => {
+            if (!sha || /^0+$/.test(sha)) return null;
+            try {
+              return execFileSync("git", ["show", sha + ":" + path], { encoding: "utf8" });
+            } catch {
+              return null;
+            }
+          };
+
+          const before = process.env.BEFORE_SHA;
+          const after = process.env.COMMIT_SHA;
+
+          if (process.env.EVENT_NAME === "workflow_dispatch" || !before || /^0+$/.test(before)) {
+            for (const url of currentUrls.keys()) changedUrls.add(url);
+          } else {
+            const previousXml = readAt(before, "sitemap.xml");
+            if (previousXml) {
+              const previousUrls = parseSitemap(previousXml);
+              for (const [url, lastmod] of currentUrls) {
+                if (!previousUrls.has(url) || previousUrls.get(url) !== lastmod) changedUrls.add(url);
+              }
+              for (const url of previousUrls.keys()) {
+                if (!currentUrls.has(url)) changedUrls.add(url);
+              }
+            }
+
+            const diff = execFileSync("git", ["diff", "--name-status", "--find-renames", before, after], { encoding: "utf8" });
+            for (const line of diff.split("\n").filter(Boolean)) {
+              const [status, oldPath, newPath] = line.split("\t");
+              if (status === "M" || status === "A") {
+                if (oldPath?.endsWith(".html")) addCanonical(readAt(after, oldPath));
+              } else if (status === "D") {
+                if (oldPath?.endsWith(".html")) addCanonical(readAt(before, oldPath));
+              } else if (status.startsWith("R")) {
+                if (oldPath?.endsWith(".html")) addCanonical(readAt(before, oldPath));
+                if (newPath?.endsWith(".html")) addCanonical(readAt(after, newPath));
+              }
+            }
+          }
+
+          const urlList = [...changedUrls].filter((url) =>
+            url.startsWith("https://" + host + "/") && !url.includes("#")
+          );
+
+          if (urlList.length === 0) {
+            console.log("No canonical URLs changed; skipping IndexNow submission.");
+            process.exit(0);
+          }
+
+          const keyLocation = "https://" + host + "/" + keyFile;
+          let keyVerified = false;
+          for (let attempt = 0; attempt < 12; attempt += 1) {
+            const keyResponse = await fetch(keyLocation, { cache: "no-store" });
+            if (keyResponse.ok && (await keyResponse.text()).trim() === key) {
+              keyVerified = true;
+              break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 15000));
+          }
+          if (!keyVerified) {
+            throw new Error("The IndexNow key file is not yet visible on the production host. No URLs were submitted.");
+          }
+
+          const response = await fetch("https://api.indexnow.org/indexnow", {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: JSON.stringify({ host, key, keyLocation, urlList })
+          });
+
+          if (response.status !== 200 && response.status !== 202) {
+            const body = await response.text();
+            throw new Error("IndexNow rejected the submission: " + response.status + " " + body);
+          }
+
+          console.log("IndexNow accepted " + urlList.length + " changed canonical URLs.");
+          NODE
