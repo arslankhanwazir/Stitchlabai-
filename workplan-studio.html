@@ -2387,17 +2387,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         return item && item.first && item.duplicate &&
           milestoneNames.has(item.first.milestone) && milestoneNames.has(item.duplicate.milestone);
       });
-      var checks = [
-        {key:'milestones',title:'Milestone structure',ok:milestones.length>0&&requirements.length>0,fix:'Add clear Milestone, Phase or Sprint headings and break the work into deliverable tasks.'},
-        {key:'acceptance',title:'Acceptance criteria',ok:/acceptance criteria|ears|given .{1,80}when|when .{1,100}shall|the system shall/i.test(source),fix:'Define observable Given / When / Then or EARS-style outcomes for important requirements.'},
-        {key:'verification',title:'Test and verification plan',ok:/unit test|integration test|e2e|end.to.end|test plan|test case|verification|qa checklist|automated test/i.test(source),fix:'Add test cases, verification commands and milestone exit criteria.'},
-        {key:'recovery',title:'Failure and recovery behaviour',ok:/retry|error state|failure|timeout|offline|recovery|fallback|invalid input|rate limit/i.test(source),fix:'Describe empty, loading, offline, timeout, validation and retry behaviour.'},
-        {key:'security',title:'Security and privacy controls',ok:/security|authentication|authorization|permission|rbac|encrypt|keychain|keystore|privacy|secret|access control|token/i.test(source),fix:'State identity, authorization, data protection, secret handling and privacy requirements.'},
-        {key:'boundaries',title:'Scope boundaries and non-goals',ok:/non.goal|out of scope|excluded|will not|not included|do not implement/i.test(source),fix:'Write explicit non-goals so the coding agent does not invent adjacent features.'},
-        {key:'dependencies',title:'Dependencies and assumptions',ok:/depends on|dependency|dependencies|prerequisite|blocked by|third.party|api contract|migration|integration|assumption/i.test(source),fix:'Record external services, API contracts, prerequisites, assumptions and blocking dependencies.'},
-        {key:'release',title:'Release and operations plan',ok:/release|deployment|deploy|rollback|ci\/cd|monitoring|crash reporting|app store|play store|observability/i.test(source),fix:'Define environments, release gates, rollback, monitoring and store submission where relevant.'},
-        {key:'ownership',title:'Owners, priority or dates',ok:/owner|assignee|responsible|priority|due date|deadline|acceptance owner/i.test(source),fix:'Add a responsible owner, priority or target date to high-risk milestones.'}
-      ];
+      var checks = window.WorkplanEngine.reviewCoverage(source, milestones.length, requirements.length);
       var vaguePattern=/\b(improve|enhance|optimi[sz]e|support|handle|manage|robust|seamless|user.friendly|fast|easy|properly|as needed|etc)\b/i;
       var vague=requirements.filter(function(r){return vaguePattern.test(r.requirement);});
       var duplicateAnalysisSkipped = requirements.length > 600;
