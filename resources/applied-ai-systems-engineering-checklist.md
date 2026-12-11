@@ -100,4 +100,8 @@ A "no" is not automatically a reason to cancel a release. It is a signal to docu
 
 ---
 
+**Related workflow:** For mobile-app projects where the initial requirements arrive as a PDF workplan, [Workplan Studio](https://stitchlabai.space/workplan-studio) turns the document into milestone-level engineering specifications, acceptance criteria, and handoff files for coding agents.
+
+---
+
 **Further learning:** StitchLab AI Academy runs a six-week, live-online Applied AI Systems Engineering programme covering specification, implementation, retrieval and integrations, evaluation, security, deployment, and a final technical defence. See the [programme and curriculum](https://stitchlabai.space/academy/). This checklist is free to use independently; the programme is an optional structured learning route.
