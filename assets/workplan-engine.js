@@ -114,8 +114,73 @@ function jac(a,b){if(!a.size||!b.size)return 0;let n=0;a.forEach(x=>{if(b.has(x)
 function grams(v){const s=normalize(v).replace(/\s/g,""),out=new Set();for(let i=0;i<s.length-1;i++)out.add(s.slice(i,i+2));return out;}
 function findPotentialDuplicates(rows){const list=(rows||[]).filter(r=>r&&r.requirement).map(row=>({row,n:normalize(row.requirement),t:new Set(tokens(row.requirement)),g:grams(row.requirement)})),out=[];for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(!a.n||!b.n)continue;const exact=a.n===b.n,score=exact?1:jac(a.t,b.t)*.72+jac(a.g,b.g)*.28;if(score>=.76)out.push({first:a.row,duplicate:b.row,score:Number(score.toFixed(3)),method:exact?"exact-normalized":"lexical-overlap"});}return out.sort((a,b)=>b.score-a.score);}
 function classify(s){s=clean(s);if(/^(if|unless|when .*?(?:fails?|is invalid|is unavailable|times out|is rejected))/i.test(s)||/\b(prevent|reject|deny|block|forbid|invalid|unauthorized|failure path)\b/i.test(s))return"unwanted-behaviour";if(/^(while|during|as long as|until)\b/i.test(s))return"state-driven";if(/^(where|when enabled|if .* feature is enabled|for customers who)\b/i.test(s))return"optional-feature";if(/^(when|on |after |upon |whenever|once )/i.test(s))return"event-driven";return"ubiquitous";}
-function verificationHint(s){if(/login|sign.?in|auth|session|permission|role|access control/i.test(s))return"Test valid identity, invalid credentials, expired sessions and unauthorized roles; verify protected data remains inaccessible.";if(/payment|checkout|billing|refund|subscription|transfer/i.test(s))return"Test success, rejection, cancellation, duplicate submission and interrupted network responses; verify the final transaction state.";if(/upload|import|pdf|file|document|attachment/i.test(s))return"Test valid, unsupported, empty, oversized and corrupt files plus extraction failure; verify source data is preserved.";if(/search|filter|sort|lookup|find/i.test(s))return"Test matching and non-matching queries, empty results, combined filters, cleared filters and case/spacing variations.";if(/offline|network|sync|retry|timeout|websocket|realtime/i.test(s))return"Test online success, offline transition, timeout, retry, duplicate delivery and reconnect; verify state consistency.";if(/save|persist|store|update|edit|delete|remove/i.test(s))return"Verify the state change, persistence after reload, validation failure and recovery from failed save/update.";if(/notification|push|alert|email|sms/i.test(s))return"Test permission granted and denied, foreground/background delivery, duplicate events and delivery failure.";if(/form|submit|validate|input|field/i.test(s))return"Test required fields, valid/invalid input, boundary values, double submission and clear success/error states.";return"Verify the stated positive outcome, then test invalid or empty input and one failure/recovery path with an observable result.";}
+function verificationHint(s){
+ s=clean(s);
+ if(/\b(user roles?|role matrix|account registration|registration requirements)\b/i.test(s))return"Check that every user role has a documented purpose and permitted actions; verify registration rules define required inputs, validation outcomes and approval/rejection conditions, then obtain product-owner sign-off.";
+ if(/\b(wallet balance|balance terminology|transaction terminology|ledger terminology)\b/i.test(s))return"Check that the glossary defines the wallet-balance and transaction terms used by the project, applies each term consistently in examples and identifies the authoritative source for each value or state; obtain product-owner sign-off.";
+ if(/\b(acceptance criteria|non-goals?|scope boundaries)\b/i.test(s))return"Trace every in-scope requirement to an observable acceptance condition, list explicit exclusions and check that the acceptance conditions do not contradict the non-goals; record stakeholder review.";
+ if(/\b(onboarding|identity verification|kyc)\b/i.test(s)&&/\b(screen|flow|journey|design)\b/i.test(s))return"Review the onboarding and identity-verification screen flow against the approved journey; check entry, progression, completion and rejection/error states, and confirm that each screen has an accessible label and a defined next action.";
+ if(/\b(validation|accessible error|accessibility|error states?)\b/i.test(s))return"Test valid, missing, invalid and boundary inputs; verify that each error is understandable, associated with the relevant control, available to assistive technology and gives the user a clear correction path.";
+ if(/\bnavigation\b/i.test(s)&&/\bsigned[- ]?in\b.*\bsigned[- ]?out\b|\bsigned[- ]?out\b.*\bsigned[- ]?in\b/i.test(s))return"Exercise the approved navigation paths in both signed-in and signed-out states; confirm the available destinations are correct and protected screens cannot be reached without the required session.";
+ if(/\bidempotency\b/i.test(s))return"Submit the same transaction request repeatedly with the same idempotency key, including a retry after a timeout and concurrent duplicate requests; verify that only one transaction side effect occurs and that reuse with a different payload follows a documented conflict rule.";
+ if(/\b(api resources?|account and wallet api|wallet api resources?)\b/i.test(s))return"Review each account and wallet API resource against the agreed contract; verify its operation, request and response schema, authorization requirement and success/error responses, then run contract or schema validation.";
+ if(/\bauthentication\b.*\bauthorization\b|\bauthorization\b.*\bauthentication\b|\bauthentication\b.*\berror responses\b/i.test(s)||/\b(login|sign.?in|auth|session|permission|role|access control)\b/i.test(s))return"Test valid and invalid credentials, expired sessions, missing or unauthorized roles and denied access; verify consistent error responses and confirm protected data remains inaccessible.";
+ if(/\b(failed|failure)\b.*\bpending\b.*\bduplicate\b.*\btransactions?\b/i.test(s))return"Exercise failed, pending and duplicate transaction paths; verify each outcome has a distinct status and user-visible explanation, define retry/reconciliation behaviour, and confirm a duplicate request cannot create a second debit.";
+ if(/\b(account balance)\b.*\b(transaction history)\b|\b(transaction history)\b.*\b(account balance)\b/i.test(s))return"Compare the displayed balance with the authoritative wallet or ledger response and reconcile each history item with its transaction record; check empty and unavailable states and verify refresh does not create duplicate or stale entries.";
+ if(/\bpayment|checkout|billing|refund|subscription|transfer/i.test(s))return"Test successful confirmation, rejection, cancellation, double submission and interrupted or timed-out responses; verify the final transaction state and confirm that a retry cannot create a duplicate payment.";
+ if(/\b(search|filter|sort|lookup|find)\b/i.test(s))return"Test matching and non-matching queries, empty results, combined filters, cleared filters and case/spacing variations.";
+ if(/\b(offline|network|sync|retry|timeout|websocket|realtime)\b/i.test(s))return"Test online success, offline transition, timeout, retry, duplicate delivery and reconnect; verify state consistency.";
+ if(/\b(save|persist|store|update|edit|delete|remove)\b/i.test(s))return"Verify the state change, persistence after reload, validation failure and recovery from failed save/update.";
+ if(/\b(notification|push|alert|email|sms)\b/i.test(s))return"Test permission granted and denied, foreground/background delivery, duplicate events and delivery failure.";
+ if(/\b(upload|import|extract|parse|attach|download|export)\b.{0,100}\b(files?|documents?|attachments?|pdfs?)\b|\b(files?|documents?|attachments?|pdfs?)\b.{0,100}\b(upload|import|extract|parse|attach|download|export)\b|\b(pdf|file upload|document upload)\b/i.test(s))return"Test valid, unsupported, empty, oversized and corrupt files plus extraction failure; verify source data is preserved.";
+ if(/\b(form|submit|validate|input|field)\b/i.test(s))return"Test required fields, valid/invalid input, boundary values, double submission and clear success/error states.";
+ return"Verify the stated positive outcome, then test invalid or empty input and one failure/recovery path with an observable result.";
+}
+function isConcreteValue(value){
+ const v=clean(value).replace(/^["']|["']$/g,"");
+ if(!v||/^[_\-\s.]+$/.test(v))return false;
+ if(/\b(tbd|tbc|pending|to be determined|to be assigned|not assigned|n\/a|none|unknown)\b/i.test(v))return false;
+ if(/\b(add|define|enter|confirm)\b.*\b(owner|priority|date|limit|value)\b/i.test(v))return false;
+ return true;
+}
+function hasExplicitOwnershipEvidence(source){
+ const lines=String(source||"").split(/\r?\n/);
+ for(const raw of lines){
+  const line=clean(raw).replace(/^(?:[-*•▪◦]|\[\s?[x ]\s?\])\s*/,"");
+  let m=line.match(/^(?:owner|assignee|responsible(?: person)?|assigned to)\s*[:=|]\s*(.+)$/i);
+  if(m&&isConcreteValue(m[1]))return true;
+  m=line.match(/^priority\s*[:=|]\s*(.+)$/i);
+  if(m&&/^(?:critical|high|medium|low|urgent|p[0-3]|[1-5])(?:\b.*)?$/i.test(clean(m[1])))return true;
+  m=line.match(/^(?:target date|due date|deadline|date)\s*[:=|]\s*(.+)$/i);
+  if(m&&isConcreteValue(m[1])&&/\b(?:20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:,?\s+20\d{2})?|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+20\d{2})\b/i.test(m[1]))return true;
+ }
+ return false;
+}
+function hasReleaseOperationsEvidence(source){
+ const groups=[
+  /\b(?:deployment|deploy|ci\s*\/\s*cd|release pipeline|rollout)\b/i,
+  /\b(?:rollback|roll back|rollforward|roll forward)\b/i,
+  /\b(?:monitoring|observability|crash reporting|alerting|metrics|logging)\b/i,
+  /\b(?:app store|play store|store submission|testflight|app review|play console)\b/i,
+  /\b(?:staging|production|test environment|development environment|release environment)\b/i
+ ];
+ return groups.filter(re=>re.test(String(source||""))).length>=2;
+}
+function reviewCoverage(source,milestoneCount,requirementCount){
+ const text=String(source||"");
+ return [
+  {key:"milestones",title:"Milestone structure",ok:milestoneCount>0&&requirementCount>0,fix:"Add clear Milestone, Phase or Sprint headings and break the work into deliverable tasks."},
+  {key:"acceptance",title:"Acceptance criteria",ok:/acceptance criteria|ears|given .{1,80}when|when .{1,100}shall|the system shall/i.test(text),fix:"Define observable Given / When / Then or EARS-style outcomes for important requirements."},
+  {key:"verification",title:"Test and verification plan",ok:/unit test|integration test|e2e|end.to.end|test plan|test case|verification|qa checklist|automated test/i.test(text),fix:"Add test cases, verification commands and milestone exit criteria."},
+  {key:"recovery",title:"Failure and recovery behaviour",ok:/retry|error state|failure|timeout|offline|recovery|fallback|invalid input|rate limit/i.test(text),fix:"Describe empty, loading, offline, timeout, validation and retry behaviour."},
+  {key:"security",title:"Security and privacy controls",ok:/security|authentication|authorization|permission|rbac|encrypt|keychain|keystore|privacy|secret|access control|token/i.test(text),fix:"State identity, authorization, data protection, secret handling and privacy requirements."},
+  {key:"boundaries",title:"Scope boundaries and non-goals",ok:/non.goal|out of scope|excluded|will not|not included|do not implement/i.test(text),fix:"Write explicit non-goals so the coding agent does not invent adjacent features."},
+  {key:"dependencies",title:"Dependencies and assumptions",ok:/depends on|dependency|dependencies|prerequisite|blocked by|third.party|api contract|migration|integration|assumption/i.test(text),fix:"Record external services, API contracts, prerequisites, assumptions and blocking dependencies."},
+  {key:"release",title:"Release and operations plan",ok:hasReleaseOperationsEvidence(text),fix:"Define environments, deployment/release gates, rollback, monitoring and store submission where relevant."},
+  {key:"ownership",title:"Owners, priority or dates",ok:hasExplicitOwnershipEvidence(text),fix:"Add a named responsible owner, an explicit priority or a concrete target date to high-risk milestones."}
+ ];
+}
 function action(v){return clean(v);}
 function buildAcceptanceDraft(req){const s=clean(req);if(!s)return{type:"ubiquitous",criteria:"THE SYSTEM SHALL define the expected behaviour.",verification:"Add a concrete test with an observable expected result.",needsOwnerReview:true};if(/\b(the system shall|the application shall|the app shall)\b/i.test(s))return{type:classify(s),criteria:/[.!?]$/.test(s)?s:s+".",verification:verificationHint(s),needsOwnerReview:!/\b(within|at least|no more than|exactly|must return|must display|must reject|must persist)\b/i.test(s)};let type=classify(s),condition="",act=s,match=s.match(/^(when|on|after|upon|whenever|once)\s+([^,;]+)[,;]?\s*(.*)$/i);if(match){type="event-driven";condition=match[2].trim();act=match[3].trim()||s;}else if((match=s.match(/^(while|during|as long as|until)\s+([^,;]+)[,;]?\s*(.*)$/i))){type="state-driven";condition=match[2].trim();act=match[3].trim()||s;}else if((match=s.match(/^(where|if)\s+([^,;]+?)(?:,|;|\s+then\s+)(.*)$/i))&&type!=="unwanted-behaviour"){type="optional-feature";condition=match[2].trim();act=match[3].trim()||s;}else if((match=s.match(/^(if|unless)\s+([^,;]+?)(?:,|;|\s+then\s+)(.*)$/i))){type="unwanted-behaviour";condition=match[2].trim();act=match[3].trim()||"follow the defined rejection or recovery behaviour";}act=action(act);if(act)act=act[0].toLowerCase()+act.slice(1);const end=/[.!?]$/.test(act)?"":".";let criteria;if(type==="event-driven"&&condition)criteria="WHEN "+condition+", THE SYSTEM SHALL "+act+end;else if(type==="state-driven"&&condition)criteria="WHILE "+condition+", THE SYSTEM SHALL "+act+end;else if(type==="optional-feature"&&condition)criteria="WHERE "+condition+", THE SYSTEM SHALL "+act+end;else if(type==="unwanted-behaviour"&&condition)criteria="IF "+condition+", THE SYSTEM SHALL "+act+end;else if(type==="unwanted-behaviour")criteria="THE SYSTEM SHALL prevent or safely handle "+act+end;else criteria="THE SYSTEM SHALL "+act+end;const measurable=/\b(within\s+\d+|at least\s+\d+|no more than\s+\d+|exactly\s+\d+|must return|must display|must reject|must persist|status code|error code|percentage|seconds?|minutes?|milliseconds?)\b/i.test(s);return{type,criteria,verification:verificationHint(s),needsOwnerReview:!measurable||/\b(improve|enhance|optimize|optimise|robust|seamless|easy|fast|properly|as needed|etc)\b/i.test(s)};}
-return{parseWorkplan,reconstructPdfLines,normalizeForComparison:normalize,findPotentialDuplicates,classifyRequirement:classify,buildAcceptanceDraft,verificationHint};
+return{parseWorkplan,reconstructPdfLines,normalizeForComparison:normalize,findPotentialDuplicates,classifyRequirement:classify,buildAcceptanceDraft,verificationHint,reviewCoverage,hasExplicitOwnershipEvidence,hasReleaseOperationsEvidence};
 });

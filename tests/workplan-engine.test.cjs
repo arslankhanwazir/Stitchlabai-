@@ -202,3 +202,79 @@ test("re-importing a StitchLab PDF keeps only original Scope tasks for each real
  assert.ok(!rows[0].tasks.some(task=>/Duplicate handoff/.test(task)));
 });
 
+
+
+test("generated handoff boilerplate does not falsely satisfy release or ownership evidence",()=>{
+ const source=[
+  "## Security & Release Gates",
+  "- Enforce iOS Keychain and Android Keystore parity.",
+  "## Verification Gate",
+  "- Run unit and UI tests.",
+  "- Owner review: add measurable limits, expected values or failure rules before implementation.",
+  "CLIENT MILESTONE BRIEF",
+  "Reviewed by: ______________________________",
+  "Date: _____________________________________",
+  "This handoff is a project review draft. Acceptance, scope and release readiness must be confirmed by stakeholders.",
+  "## Strict Non-Goals (Out of Scope)",
+  "- Do not invent unrelated features.",
+  "## Requirement-specific EARS-style Acceptance Drafts",
+  "- THE SYSTEM SHALL define account and wallet API resources.",
+  "- Test failure and recovery behaviour against the API contract."
+ ].join("\n");
+ const checks=E.reviewCoverage(source,4,12);
+ assert.equal(checks.length,9);
+ assert.equal(checks.find(c=>c.key==="release").ok,false);
+ assert.equal(checks.find(c=>c.key==="ownership").ok,false);
+ assert.equal(checks.filter(c=>c.ok).length,7);
+});
+
+test("concrete release operations and owner metadata count as evidence",()=>{
+ const source=[
+  "Deployment: staging and production environments.",
+  "Rollback: restore the previously approved release.",
+  "Monitoring: track service errors and crash reports.",
+  "Store submission: prepare TestFlight and Play Console releases.",
+  "Owner: Mobile Engineering Team",
+  "Priority: High",
+  "Due date: 2026-12-30"
+ ].join("\n");
+ const checks=E.reviewCoverage(source,2,6);
+ assert.equal(checks.find(c=>c.key==="release").ok,true);
+ assert.equal(checks.find(c=>c.key==="ownership").ok,true);
+});
+
+test("one generic release word and placeholder ownership fields are not enough",()=>{
+ const source=[
+  "Security & Release Gates",
+  "Release readiness must be confirmed.",
+  "Owner review: add an owner.",
+  "Owner: __________________",
+  "Reviewed by: __________________",
+  "Date: __________________"
+ ].join("\n");
+ assert.equal(E.hasReleaseOperationsEvidence(source),false);
+ assert.equal(E.hasExplicitOwnershipEvidence(source),false);
+});
+
+test("NovaPay requirements receive task-specific verification hints",()=>{
+ const cases=[
+  ["Confirm user roles and account registration requirements",/every user role|registration rules/i],
+  ["Define wallet balance and transaction terminology",/glossary|wallet-balance/i],
+  ["Document acceptance criteria and non-goals",/in-scope requirement|exclusions/i],
+  ["Design onboarding and identity verification screens",/onboarding|identity-verification screen/i],
+  ["Provide validation and accessible error states",/assistive technology|correction path/i],
+  ["Confirm navigation for signed-in and signed-out users",/navigation paths|protected screens/i],
+  ["Define account and wallet API resources",/API resource|request and response schema/i],
+  ["Document authentication, authorization, and error responses",/expired sessions|error responses/i],
+  ["Add idempotency rules for transaction requests",/idempotency key|one transaction side effect/i],
+  ["Display account balance and transaction history",/authoritative wallet|transaction record/i],
+  ["Submit a payment request with confirmation",/successful confirmation|duplicate payment/i],
+  ["Handle failed, pending, and duplicate transactions",/failed, pending and duplicate|second debit/i]
+ ];
+ for(const [requirement,expected] of cases){
+  const draft=E.buildAcceptanceDraft(requirement);
+  assert.match(draft.verification,expected,requirement);
+ }
+ const documentation=E.buildAcceptanceDraft("Document acceptance criteria and non-goals");
+ assert.doesNotMatch(documentation.verification,/unsupported|corrupt files/i);
+});
