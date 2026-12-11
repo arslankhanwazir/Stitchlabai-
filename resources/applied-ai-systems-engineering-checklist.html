@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production AI Systems Engineering Checklist</title>
+<meta name="description" content="A practical release checklist for AI products covering requirements, retrieval, tool controls, evaluation, security and handover.">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="author" content="Arslan Khan">
+<link rel="canonical" href="https://stitchlabai.space/resources/applied-ai-systems-engineering-checklist"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#e8edf4">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StitchLab AI"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://stitchlabai.space/resources/applied-ai-systems-engineering-checklist">
+<meta property="og:title" content="Production AI Systems Engineering Checklist"><meta property="og:description" content="A practical release checklist for AI products covering requirements, retrieval, tool controls, evaluation, security and handover.">
+<meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png"><meta property="og:image:alt" content="StitchLab AI engineering guides and practical development checklists">
+<meta property="article:published_time" content="2026-12-12"><meta property="article:modified_time" content="2026-12-12">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Production AI Systems Engineering Checklist"><meta name="twitter:description" content="A practical release checklist for AI products covering requirements, retrieval, tool controls, evaluation, security and handover."><meta name="twitter:image" content="https://stitchlabai.space/assets/og-cover.png"><meta name="twitter:image:alt" content="StitchLab AI engineering guides and practical development checklists">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Article",
+      "@id":"https://stitchlabai.space/resources/applied-ai-systems-engineering-checklist#article",
+      "headline":"A Practical Engineering Checklist for Shipping AI-Enabled Products",
+      "description":"A practical release checklist for AI products covering requirements, retrieval, tool controls, evaluation, security and handover.",
+      "mainEntityOfPage":{"@type":"WebPage","@id":"https://stitchlabai.space/resources/applied-ai-systems-engineering-checklist"},
+      "datePublished":"2026-12-12","dateModified":"2026-12-12",
+      "author":{"@type":"Person","@id":"https://stitchlabai.space/#arslan-khan","name":"Arslan Khan","url":"https://linkedin.com/in/arslankhanwazir"},
+      "publisher":{"@type":"Organization","@id":"https://stitchlabai.space/#organization","name":"StitchLab AI","url":"https://stitchlabai.space/"},
+      "inLanguage":"en"
+    },
+    {
+      "@type":"BreadcrumbList",
+      "@id":"https://stitchlabai.space/resources/applied-ai-systems-engineering-checklist#breadcrumbs",
+      "itemListElement":[
+        {"@type":"ListItem","position":1,"name":"StitchLab AI","item":"https://stitchlabai.space/"},
+        {"@type":"ListItem","position":2,"name":"Engineering guides","item":"https://stitchlabai.space/resources/"},
+        {"@type":"ListItem","position":3,"name":"Applied AI Systems Engineering Checklist","item":"https://stitchlabai.space/resources/applied-ai-systems-engineering-checklist"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#e8edf4;--ink:#222c3e;--muted:#66728a;--blue:#2f6fe0;--violet:#7b5cf0;--line:#d5ddea;--white:#fff;--shadow:8px 8px 18px #c5ccd8,-8px -8px 18px #fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 Poppins,system-ui,sans-serif}
+a{color:#245fc5;text-decoration:underline;text-underline-offset:3px}a:hover{color:#6044cf}
+.skip{position:absolute;left:12px;top:-60px;background:#fff;padding:10px 14px;z-index:5;border-radius:8px}.skip:focus{top:12px}
+.site-head{border-bottom:1px solid var(--line);background:rgba(232,237,244,.96)}.head-inner{max-width:1120px;margin:auto;padding:14px 24px;display:flex;gap:24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:700;text-decoration:none}.brand img{width:42px;height:42px;object-fit:contain}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.nav a{font-weight:600;text-decoration:none;color:var(--muted)}
+.container{width:min(900px,calc(100% - 40px));margin:0 auto}.breadcrumb{padding:26px 0 0;font-size:13px;color:var(--muted)}
+main{padding:12px 0 72px}article{padding:clamp(24px,5vw,54px);background:var(--white);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.eyebrow{font:600 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--blue)}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em;color:var(--ink)}h1{font-size:clamp(32px,5vw,48px);margin:12px 0 16px}h2{font-size:clamp(23px,3vw,30px);margin:38px 0 12px}h3{font-size:19px;margin:24px 0 8px}
+p{margin:0 0 17px}.lead{font-size:18px;color:#52617a}.byline{font-size:13px;color:var(--muted);margin:18px 0 26px}
+.toc,.callout,.resource-card{padding:18px 20px;border:1px solid var(--line);border-radius:15px;background:#f7f9fc;margin:22px 0}.toc strong{display:block;margin-bottom:8px}.toc ul{margin:0;padding-left:20px;columns:2}
+.callout{background:#f1f5ff;border-color:#d8e3ff}.callout strong{display:block;margin-bottom:6px}
+ul,ol{padding-left:24px;margin:8px 0 20px}li{margin:6px 0}
+.cta{display:inline-block;padding:13px 20px;background:linear-gradient(100deg,var(--blue),var(--violet));border-radius:12px;color:#fff;font-weight:700;text-decoration:none;margin:4px 8px 8px 0}
+.related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.resource-card{margin:0;background:#fff}.resource-card a{font-weight:700}
+footer{padding:28px 20px 44px;text-align:center;color:var(--muted);font-size:13px}footer a{margin:0 8px}
+@media(max-width:640px){.head-inner{align-items:flex-start;flex-direction:column;gap:10px}.nav{gap:12px}.toc ul{columns:1}.related{grid-template-columns:1fr}article{padding:24px 19px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="head-inner">
+<a class="brand" href="/"><img src="/assets/brand/stitchlab-ai-logo.png" width="42" height="42" alt="StitchLab AI"><span>StitchLab AI</span></a>
+<nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/workplan-studio">Workplan Studio</a><a href="/academy/">AI Engineering Lab</a><a href="/resources/">Guides</a></nav>
+</div></header>
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources/">Engineering guides</a> / Applied AI engineering checklist</nav>
+<main id="main"><article>
+<span class="eyebrow">APPLIED AI · PRODUCTION ENGINEERING</span>
+<h1>A Practical Engineering Checklist for Shipping AI-Enabled Products</h1>
+<p class="lead">A release checklist for teams taking an AI feature from prototype to a product that can be tested, operated and handed over.</p>
+<p class="byline">By Arslan Khan · StitchLab AI · Updated December 12, 2026</p>
+<div class="toc"><strong>On this page</strong><ul>
+<li><a href="#problem">Specify the problem</a></li><li><a href="#contracts">Define boundaries and contracts</a></li><li><a href="#retrieval">Control retrieval and tools</a></li><li><a href="#evaluation">Build an evaluation set</a></li><li><a href="#security">Review security and operations</a></li><li><a href="#release">Make releases reproducible</a></li><li><a href="#handover">Prepare a useful handover</a></li>
+</ul></div>
+<p>An AI demonstration can produce a convincing answer while still failing on incomplete inputs, ambiguous requirements, permissions, retrieval errors, provider outages or unsafe tool calls. Shipping an AI-enabled product requires more than selecting a model: it requires a defined system boundary, repeatable evaluation, controlled access and an operational handover.</p>
+<h2 id="problem">1. Specify the problem before choosing the model</h2>
+<ul><li>Name the intended user and the job the system must complete.</li><li>Describe the current workflow and the specific failure, delay or cost to reduce.</li><li>Define observable success instead of vague goals such as “make the AI smarter”.</li><li>Separate required behaviour from optional enhancements and non-goals.</li><li>Identify decisions that must remain with a human.</li><li>Write acceptance criteria for normal, boundary and failure cases.</li></ul>
+<p>For a document assistant, an important requirement may be: when a question is not supported by approved source material, the assistant must say that the material does not contain an answer rather than invent one.</p>
+<h2 id="contracts">2. Define the system boundary and data contracts</h2>
+<p>Draw the request path from the interface to the API, model, tools, data stores and external services. Define typed request and response shapes at each service boundary. Validate inputs before they reach prompts or privileged tools. Decide how identifiers, tenant ownership, versioning, retries, timeouts and idempotency work.</p>
+<p>Keep privileged credentials server-side. Do not place secrets in browser code, logs, exported project instructions or client-visible configuration. Make error responses predictable and safe to display.</p>
+<h2 id="retrieval">3. Treat retrieval and tool use as controlled interfaces</h2>
+<ul><li>Restrict retrieval to approved sources and the current user's authorised scope.</li><li>Preserve document version, source record, chunk or passage identifier and useful metadata.</li><li>Show evidence that a person can inspect; make “not found” a valid outcome.</li><li>Handle conflicting, stale, incomplete and unavailable sources explicitly.</li><li>Give each tool narrow permissions and validate its arguments.</li><li>Require human approval for high-impact or irreversible actions.</li><li>Treat retrieved documents and tool outputs as untrusted data, not instructions.</li></ul>
+<p>A confident answer is not proof of correctness. The application should let a reviewer inspect the evidence and understand when a response could not be supported.</p>
+<h2 id="evaluation">4. Build an evaluation set before launch</h2>
+<p>Collect representative questions, tasks and inputs from the real workflow. Include ordinary cases, edge cases, ambiguous requests, missing-data cases and malformed or adversarial inputs relevant to the threat model. Record expected behaviour and the evidence needed to pass each case.</p>
+<p>Measure the outcomes that matter to the product: task completion, factual support, citation quality, refusal behaviour, latency and cost. Re-run the same evaluation after changing prompts, models, retrieval logic or application code. Keep a failure register and assign owners to important defects.</p>
+<h2 id="security">5. Review security, privacy and operational risks</h2>
+<ul><li>Map what data is collected, processed, stored, logged and sent to third parties.</li><li>Minimise sensitive information in prompts, logs, analytics and error reports.</li><li>Enforce authentication, authorisation, tenant isolation and least privilege at the API.</li><li>Test prompt-injection paths through user input, retrieved documents and tool results.</li><li>Protect credentials and define a rotation process.</li><li>Set limits for uploads, tokens, tool calls, retries and request rates.</li><li>Define behaviour when models, databases, vector stores or APIs are unavailable.</li><li>Document limitations and residual risks; testing does not eliminate every risk.</li></ul>
+<h2 id="release">6. Make the release reproducible</h2>
+<p>Provide setup instructions, configuration examples and dependency versions. Separate development, test and production settings. Add automated checks for critical application logic and service contracts. Document database migrations and rollback expectations. Check logging, monitoring, alerting and support ownership. Test the deployed build, not only a local development environment.</p>
+<h2 id="handover">7. Prepare a handover another engineer can use</h2>
+<ul><li>Describe the architecture and important design decisions.</li><li>List services, data stores, integrations and owners.</li><li>Document roles, permissions and operating procedures.</li><li>Include evaluation results and known limitations.</li><li>Explain how to update data, prompts, models and integrations safely.</li><li>Provide recovery, escalation and support paths.</li></ul>
+<div class="callout"><strong>A practical release gate</strong><p>Can the team explain what the product must and must not do? Can a reviewer reproduce expected behaviour? Can important outputs be traced to source data or an execution path? Are permissions, secrets and external actions bounded? Can another engineer configure, test, deploy and support the system?</p></div>
+<p>A “no” does not automatically mean a release must be cancelled. It is a signal to document the gap, reduce the release scope or complete the missing control before the affected capability is enabled.</p>
+<div class="callout"><strong>Go deeper with the engineering programme</strong><p>The StitchLab AI Academy's six-week live online Applied AI Systems Engineering programme develops these disciplines through an individual product, evaluation work, security review and technical handover.</p><a class="cta" href="/academy/">Explore the Academy</a></div>
+<div class="related">
+<div class="resource-card"><a href="/resources/mobile-app-workplan-checklist">Mobile app workplan checklist</a><p>Start with a clear plan, requirements and milestone handoff.</p></div>
+<div class="resource-card"><a href="/resources/ears-acceptance-criteria">EARS acceptance criteria examples</a><p>Write observable system behaviours and reviewable tests.</p></div>
+</div>
+</article></main>
+</div>
+<footer>© 2026 StitchLab AI · <a href="/">Home</a><a href="/academy/">Academy</a><a href="/workplan-studio">Workplan Studio</a><a href="/pages/privacy">Privacy</a></footer>
+</body>
+</html>
