@@ -98,7 +98,7 @@ test("StitchLab exported PDF counts only unique explicit milestones, not spec se
   "## Coverage checks",
   "## Clarity issues",
   "FINAL PROJECT ACCEPTANCE"
- ].join("\\n");
+ ].join("\n");
  const rows=E.parseWorkplan(source);
  assert.equal(rows.length,4);
  assert.deepEqual(rows.map(row=>row.title),[
@@ -120,7 +120,7 @@ test("repeated numbered milestone headings are deduplicated even without a Studi
   "- Create onboarding screens.",
   "## Milestone 1: Discovery — NovaPay",
   "- Repeated client handoff text."
- ].join("\\n"));
+ ].join("\n"));
  assert.equal(rows.length,2);
  assert.equal(rows[0].title,"Milestone 1: Discovery");
  assert.ok(!rows[0].tasks.some(task=>/Repeated client handoff/.test(task)));
