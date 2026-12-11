@@ -2381,7 +2381,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
       var requirements = flattenRequirements(milestones);
       var source = Number.isFinite(milestoneLimit)
         ? milestones.map(function(m){return [m.title].concat(m.tasks || []).join('\n');}).join('\n\n')
-        : ((document.getElementById('workplan-text') || {}).value || '');
+        : window.WorkplanEngine.reviewEvidenceText(((document.getElementById('workplan-text') || {}).value || ''));
       var milestoneNames = new Set(milestones.map(function(m){return m.title;}));
       var scopedSemanticDuplicates = semanticDuplicates.filter(function(item){
         return item && item.first && item.duplicate &&
