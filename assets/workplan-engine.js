@@ -7,7 +7,7 @@ const clean=v=>String(v==null?"":v).replace(/\u00a0/g," ").replace(/[ \t]+/g," "
 const strip=v=>clean(v).replace(/^#{1,6}\s*/,"").replace(/^\s*(?:[-*•▪◦]|\[\s?[x ]\s?\])\s*/,"").replace(/^\s*(?:\(\d+\)|\d+[.)])\s*/,"").trim();
 function heading(v){
  const s=strip(v);if(!s)return null;
- let m=s.match(/^(milestone|phase|sprint|stage|step|week|release|workstream|epic|iteration|work package)\s*(?:(?:#|no\.?\s*)\s*)?(\d+[a-z]?|[a-z])?(?:\s*[:\-–—|.]\s*|\s{2,}|$)(.*?)\s*$/i);
+ let m=s.match(/^(milestone|phase|sprint|stage|step|week|release|workstream|epic|iteration|work package)\s*(?:(?:#|no\.?\s*)\s*)?(\d+[a-z]?|[a-z])?(?:[:\-–—|.]|\s{2,})(.*?)\s*$/i);
  if(m){const kind=m[1].toLowerCase().replace(/\s+/g,"-"),number=(m[2]||"").toLowerCase(),detail=clean(m[3]||"");return{title:s,key:number?kind+":"+number:kind+":"+normalize(detail||s)};}
  m=s.match(/^(M|WP)\s*[-#]?\s*(\d+[a-z]?)\s*[:\-–—|.]?\s*(.*?)\s*$/i);
  if(m)return{title:s,key:(m[1].toUpperCase()==="M"?"milestone":"work-package")+":"+m[2].toLowerCase()};
