@@ -181,6 +181,20 @@ Show the original input (synthetic), generated artefacts, human changes, exact c
 
 ## Research and platform references
 
+- GitHub Spec Kit documentation and MIT license: https://github.github.com/spec-kit/ and https://github.com/github/spec-kit/blob/main/LICENSE
+- AWS Kiro current plan and credit pricing: https://kiro.dev/pricing/
+- Semgrep Community Edition: https://semgrep.dev/products/community-edition/
+- Trivy filesystem scanning: https://trivy.dev/docs/latest/target/filesystem/
+- Google OSV-Scanner usage, license scanning and offline mode: https://google.github.io/osv-scanner/usage/ and https://google.github.io/osv-scanner/usage/license-scanning/ and https://google.github.io/osv-scanner/usage/offline-mode/
+- OWASP ZAP Automation Framework: https://www.zaproxy.org/docs/automate/automation-framework/
+- Schemathesis docs and MIT license: https://schemathesis.readthedocs.io/en/stable/ and https://github.com/schemathesis/schemathesis/blob/master/LICENSE
+- OWASP ASVS stable release: https://asvs.owasp.org/
+- n8n Sustainable Use License use-case FAQ (updated 6 October 2026): https://support.n8n.io/article/can-i-use-your-license-for-my-use-case
+- Google Analytics recommended lead-generation events: https://support.google.com/analytics/answer/9267735
+- Search Console performance reports: https://support.google.com/webmasters/answer/10268906
+- LinkedIn Page best practices: https://business.linkedin.com/advertise/linkedin-pages/best-practices
+- Google Search Essentials and people-first content guidance: https://developers.google.com/search/docs/essentials and https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+
 - Google Search Essentials: https://developers.google.com/search/docs/essentials
 - Google people-first helpful content guidance: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
 - Google SEO Starter Guide: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
