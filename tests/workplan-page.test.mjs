@@ -140,3 +140,8 @@ test("private payment dashboard has valid inline JavaScript and unique IDs", asy
   assert.match(dashboard, /SEND_ONE_OWNER_NOTIFICATION_TEST/);
   assert.match(dashboard, /arslankhanwazir@gmail\.com/);
 });
+
+test("imported milestone specs do not append the project name twice", () => {
+  assert.match(html, /titleWithProject/);
+  assert.match(html, /milestoneHeading\.toLowerCase\(\)\.endsWith\(proj\.toLowerCase\(\)\)/);
+});
