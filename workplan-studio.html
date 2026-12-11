@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>PDF to CLAUDE.md &amp; AGENTS.md Spec Generator | StitchLab AI</title>
+  <title>PDF Workplan to Claude Code &amp; Codex Specs | StitchLab AI</title>
   <meta name="description" content="Convert PDF app workplans into Claude Code and Codex specs, EARS criteria, QA checks and traceable requirements—all in your browser." />
   <meta name="theme-color" content="#e8edf4" />
   <meta name="author" content="Arslan Khan — StitchLab AI" />
@@ -15,7 +15,7 @@
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StitchLab AI" />
-  <meta property="og:title" content="PDF Workplan to AI Coding Specs &amp; EARS Criteria | StitchLab AI" />
+  <meta property="og:title" content="PDF Workplan to Claude Code &amp; Codex Specs | StitchLab AI" />
   <meta property="og:description" content="Turn PDF workplans into Claude Code and Codex instructions, EARS criteria, traceable requirements and engineering handoffs." />
   <meta property="og:url" content="https://stitchlabai.space/workplan-studio" />
   <meta property="og:image" content="https://stitchlabai.space/assets/og-cover.png" />
@@ -647,8 +647,8 @@
         </div>
 
         <div class="dropzone" id="pdf-dropzone">
-          <input id="pdf-input" type="file" accept=".pdf,.txt,.md" aria-label="Upload PDF Workplan" />
-          <p style="font-size:13px;font-weight:600;color:var(--tx);">Drop PDF Workplan Here (or Click to Browse)</p>
+          <input id="pdf-input" type="file" accept=".pdf,.txt,.md,.zip" aria-label="Upload PDF, ZIP or text workplan" />
+          <p style="font-size:13px;font-weight:600;color:var(--tx);">Drop PDF or ZIP Workplan Here (or Click to Browse)</p>
           <p id="pdf-status" style="font-size:11px;color:var(--mut);margin-top:4px;" aria-live="polite">Extracts selectable text locally and preserves column gaps for table reconstruction</p>
         </div>
 
@@ -885,7 +885,8 @@
               <span class="price-pkr">/ PKR 69,000</span>
             </div>
             <ul class="feat-list">
-              <li>Senior Architect reviews your PDF workplan</li>
+              <li>Four milestone specifications unlocked for one project</li>
+              <li>Senior architect reviews your PDF workplan and technical scope</li>
               <li>Custom n8n / Backend + API Contract setup</li>
               <li>Vibe-coded app security &amp; bug audit</li>
               <li>1-on-1 handoff call with your dev/client</li>
@@ -1061,6 +1062,7 @@
   </div>
 
   <script src="/assets/workplan-engine.js"></script>
+  <script src="/assets/workplan-entitlements.js"></script>
   <script>
     let pdfjsModulePromise = null;
     let jsZipPromise = null;
@@ -1509,7 +1511,7 @@ Milestone 4: Accessibility & Fastlane CI/CD
         document.getElementById('audit-plan-activated').textContent = planDate(audit.activatedAt);
         document.getElementById('audit-project-status').textContent = audit.projectStatus || 'Awaiting kickoff';
         document.getElementById('audit-plan-summary').textContent =
-          'Your Architect + Audit project is activated. This is a one-time project service, not a Pro subscription.';
+          'Your one-project Architect + Audit service is active. The first four milestone specifications and project ZIP/PDF exports are unlocked, alongside the senior architect review, backend/API setup, application security and bug audit, and one-to-one handoff.';
         document.getElementById('audit-order-reference').textContent =
           'Project reference: ' + (audit.orderReference || '—') + ' · No subscription expiry';
       }
@@ -1550,19 +1552,22 @@ Milestone 4: Accessibility & Fastlane CI/CD
       render();
     }
 
-    async function ensureProSession() {
-      state.proSubscription = await fetchProSubscription();
-      state.isPro = Boolean(state.proSubscription && state.proSubscription.status === 'active' && state.proSubscription.ok === true);
+    async function ensureWorkplanExportAccess() {
+      const [pro, audit] = await Promise.all([fetchProSubscription(), fetchAuditService()]);
+      state.proSubscription = pro;
+      state.isPro = Boolean(pro && pro.status === 'active' && pro.ok === true);
+      state.auditService = audit;
       renderPlanCards();
-      if (!state.isPro) {
-        openModal('Activate Pro Studio', 'unlock', 'pro');
-        showToast(state.proSubscription && state.proSubscription.status === 'expired'
-          ? 'Your Pro Studio Pass has expired. Activate a renewal code to restore access.'
-          : state.proSubscription && state.proSubscription.status === 'revoked'
-            ? 'Your Pro Studio Pass is revoked. Contact support.'
-            : 'Verify your Pro access code to continue');
+      render();
+      const access = getWorkplanAccess();
+      if (!access.canExport) {
+        openModal('Activate Workplan Studio', 'unlock', 'pro');
+        showToast(pro && pro.status === 'expired'
+          ? 'Your Pro Studio Pass has expired. Renew to restore unlimited access.'
+          : 'An active Pro Studio Pass or Architect + Audit project is required for ZIP and PDF exports.');
+        return null;
       }
-      return state.isPro;
+      return access;
     }
 
     let lastUploadedPdf = null;
@@ -1591,6 +1596,130 @@ Milestone 4: Accessibility & Fastlane CI/CD
 
     function parseWorkplan(text) {
       return window.WorkplanEngine.parseWorkplan(text || '');
+    }
+
+    function getWorkplanAccess() {
+      return window.WorkplanEntitlements.resolve(state.proSubscription, state.auditService);
+    }
+
+    function workplanTextFromMilestones(milestones) {
+      return milestones.map((milestone, index) => {
+        const title = String(milestone && milestone.title || 'Milestone ' + (index + 1)).trim();
+        const tasks = Array.isArray(milestone && milestone.tasks) ? milestone.tasks : [];
+        const normalizedTitle = title.replace(/^Milestone\s+\d+\s*[:—-]?\s*/i, '');
+        return 'Milestone ' + (index + 1) + ': ' + normalizedTitle +
+          (tasks.length ? '\n' + tasks.map(task => '- ' + String(task || '').trim()).filter(Boolean).join('\n') : '');
+      }).join('\n\n');
+    }
+
+    async function importWorkplanZip(file) {
+      const JSZip = await loadJsZip();
+      const archive = await JSZip.loadAsync(file, { checkCRC32: false });
+      const entries = Object.values(archive.files).filter(entry => !entry.dir);
+      if (!entries.length) throw new Error('The ZIP archive is empty.');
+      if (entries.length > 150) throw new Error('The ZIP contains more than 150 files. Upload a smaller workplan bundle.');
+
+      const declaredTotal = entries.reduce((total, entry) => {
+        const size = Number(entry._data && entry._data.uncompressedSize || 0);
+        return total + (Number.isFinite(size) && size > 0 ? size : 0);
+      }, 0);
+      if (declaredTotal > 100 * 1024 * 1024) throw new Error('The ZIP expands beyond the 100 MB safety limit.');
+      if (entries.some(entry => Number(entry._data && entry._data.uncompressedSize || 0) > 25 * 1024 * 1024)) {
+        throw new Error('A file inside the ZIP exceeds the 25 MB extraction limit.');
+      }
+
+      const normalizedName = entry => String(entry.name || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      const manifestEntry = entries.find(entry => normalizedName(entry) === 'project/manifest.json');
+      if (manifestEntry) {
+        const manifestText = await manifestEntry.async('string');
+        if (manifestText.length > 1024 * 1024) throw new Error('The project manifest is too large.');
+        const manifest = JSON.parse(manifestText);
+        if (!manifest || !Array.isArray(manifest.milestones) || !manifest.milestones.length || manifest.milestones.length > 100) {
+          throw new Error('The project manifest does not contain a valid milestone list.');
+        }
+        const normalized = manifest.milestones.map((milestone, index) => {
+          const title = String(milestone && milestone.title || '').trim().slice(0, 240);
+          const tasks = Array.isArray(milestone && milestone.tasks)
+            ? milestone.tasks.map(task => String(task || '').trim().slice(0, 4000)).filter(Boolean).slice(0, 250)
+            : [];
+          if (!title) throw new Error('Milestone ' + (index + 1) + ' is missing a title.');
+          return { index: index + 1, title, tasks };
+        });
+        return {
+          projectName: String(manifest.project || '').trim().slice(0, 120),
+          text: workplanTextFromMilestones(normalized),
+          source: 'Workplan Studio project manifest',
+          milestoneCount: normalized.length
+        };
+      }
+
+      const preferred = entries.filter(entry => {
+        const name = normalizedName(entry);
+        if (!/\.(pdf|md|markdown|txt|csv)$/i.test(name)) return false;
+        if (/(^|\/)(node_modules|vendor|dist|build|coverage|\.git)(\/|$)/i.test(name)) return false;
+        if (/(client_handoff|changelog|license|package-lock|pnpm-lock|yarn\.lock|(^|\/)claude\.md$|(^|\/)agents\.md$|\.cursorrules$)/i.test(name)) return false;
+        return true;
+      }).sort((a, b) => {
+        const priority = name => /milestone|workplan|plan|requirement|scope|brief/i.test(name) ? 0 : /\.pdf$/i.test(name) ? 1 : 2;
+        return priority(normalizedName(a)) - priority(normalizedName(b)) ||
+          normalizedName(a).localeCompare(normalizedName(b));
+      }).slice(0, 12);
+
+      if (!preferred.length) {
+        throw new Error('No workplan files found. ZIP import supports PDF, Markdown, TXT and CSV workplan documents, or a Workplan Studio project bundle.');
+      }
+
+      const parts = [];
+      let totalText = 0;
+      let totalExpandedBytes = 0;
+      for (const entry of preferred) {
+        let content = '';
+        if (/\.pdf$/i.test(normalizedName(entry))) {
+          const bytes = await entry.async('uint8array');
+          totalExpandedBytes += bytes.byteLength;
+          if (bytes.byteLength > 25 * 1024 * 1024) throw new Error(normalizedName(entry) + ' exceeds the 25 MB extraction limit.');
+          if (totalExpandedBytes > 100 * 1024 * 1024) throw new Error('The ZIP expands beyond the 100 MB safety limit.');
+          const pdfjsLib = await loadPdfJs();
+          let pdf = null;
+          try {
+            pdf = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true }).promise;
+            if (pdf.numPages > 150) throw new Error(normalizedName(entry) + ' has more than 150 pages.');
+            const pageParts = [];
+            for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+              const page = await pdf.getPage(pageNumber);
+              const textContent = await page.getTextContent();
+              pageParts.push(window.WorkplanEngine.reconstructPdfLines(textContent.items));
+              if (typeof page.cleanup === 'function') page.cleanup();
+            }
+            content = pageParts.join('\n\n');
+          } finally {
+            if (pdf && typeof pdf.destroy === 'function') {
+              try { await pdf.destroy(); } catch (cleanupError) {}
+            }
+          }
+        } else {
+          const bytes = await entry.async('uint8array');
+          totalExpandedBytes += bytes.byteLength;
+          if (bytes.byteLength > 25 * 1024 * 1024) throw new Error(normalizedName(entry) + ' exceeds the 25 MB extraction limit.');
+          if (totalExpandedBytes > 100 * 1024 * 1024) throw new Error('The ZIP expands beyond the 100 MB safety limit.');
+          content = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        }
+        totalText += new TextEncoder().encode(content).byteLength;
+        if (totalText > 8 * 1024 * 1024) throw new Error('Extracted workplan text exceeds the 8 MB safety limit.');
+        if (content.trim()) parts.push('# ZIP source: ' + normalizedName(entry) + '\n' + content.trim());
+      }
+
+      const text = parts.join('\n\n');
+      const detected = parseWorkplan(text);
+      if (!detected.length) {
+        throw new Error('The ZIP files were read, but no milestone headings were detected. Use headings such as “Milestone 1: Setup” and list tasks beneath them.');
+      }
+      return {
+        projectName: '',
+        text,
+        source: preferred.length + ' workplan file(s) extracted from ZIP',
+        milestoneCount: detected.length
+      };
     }
 
     function compileRepoFile() {
@@ -1700,7 +1829,11 @@ Milestone 4: Accessibility & Fastlane CI/CD
     function render() {
       state.milestones = parseWorkplan(state.workplanText);
       const count = state.milestones.length;
-      document.getElementById('milestone-badge').textContent = `${count} milestone${count === 1 ? '' : 's'}`;
+      const access = getWorkplanAccess();
+      const unlockedCount = Math.min(count, access.milestoneLimit);
+      document.getElementById('milestone-badge').textContent = access.tier === 'architect_audit'
+        ? `${unlockedCount} of ${count} milestones unlocked`
+        : `${count} milestone${count === 1 ? '' : 's'}`;
 
       document.querySelectorAll('#platform-btns button').forEach(b => {
         b.classList.toggle('active', b.dataset.platform === state.platform);
@@ -1717,16 +1850,24 @@ Milestone 4: Accessibility & Fastlane CI/CD
       const gateDesc = document.getElementById('gate-desc');
       const btnHaveCode = document.getElementById('btn-have-code');
       const btnUnlockPro = document.getElementById('btn-unlock-pro');
-      if (state.isPro) {
+      if (access.tier === 'pro') {
         gateBanner.classList.add('unlocked');
-        gateTitle.textContent = '✓ Pro Studio Unlocked — Full Access Active';
-        gateDesc.textContent = 'All milestones, .ZIP Repo Bundles, and Client Handoff PDFs are unlocked on this browser.';
+        gateTitle.textContent = '✓ Pro Studio Unlocked — Unlimited Access Active';
+        gateDesc.textContent = 'Unlimited milestones, PDF workplans, ZIP Repo Bundles and Client Handoff PDFs are unlocked.';
         btnHaveCode.style.display = 'none';
         btnUnlockPro.style.display = 'none';
+      } else if (access.tier === 'architect_audit') {
+        gateBanner.classList.add('unlocked');
+        gateTitle.textContent = '✓ Architect + Audit Project Active — Four Milestones Unlocked';
+        gateDesc.textContent = 'Your $249 project unlocks the first four milestone specifications and project exports. Your architect review, backend/API setup, security and bug audit, and handoff are delivered as professional project work.';
+        btnHaveCode.style.display = 'none';
+        btnUnlockPro.textContent = 'Upgrade to Pro for Unlimited Milestones';
+        btnUnlockPro.style.display = 'inline-flex';
       } else {
+        btnUnlockPro.textContent = 'View Plans';
         gateBanner.classList.remove('unlocked');
         gateTitle.textContent = 'Free Preview Mode (Milestone 1 Unlocked)';
-        gateDesc.textContent = 'Pay via JazzCash/U-Paisa (03358074323) or Payoneer ($20) to unlock all milestones, .ZIP bundles & Client PDFs.';
+        gateDesc.textContent = 'Free includes the first milestone. Pro Studio Pass unlocks unlimited self-service milestones and exports; Architect + Audit includes four project milestones and professional engineering services.';
         btnHaveCode.style.display = 'inline-flex';
         btnUnlockPro.style.display = 'inline-flex';
       }
@@ -1758,19 +1899,19 @@ Milestone 4: Accessibility & Fastlane CI/CD
         out.appendChild(card);
       } else if (state.tab === 'milestones') {
         state.milestones.forEach((m, idx) => {
-          const locked = !state.isPro && idx > 0;
+          const locked = idx >= access.milestoneLimit;
           if (locked) {
             const lockEl = document.createElement('div');
             lockEl.className = 'locked-card';
             lockEl.innerHTML = `
               <div>
-                <span class="label">Pro Milestone • M${m.index}</span>
+                <span class="label">Additional Milestone • M${m.index}</span>
                 <h3 style="font-size:16px;margin-top:2px;">🔒 ${esc(m.title)}</h3>
-                <p style="font-size:12px;color:var(--mut);margin-top:3px;">Unlock Pro Studio Pass ($20 / PKR 5,600) to view &amp; export this milestone spec.</p>
+                <p style="font-size:12px;color:var(--mut);margin-top:3px;">${access.tier === 'architect_audit' ? 'Your Architect + Audit project includes four milestones. Pro Studio Pass unlocks unlimited additional milestones.' : 'Pro Studio Pass unlocks unlimited milestones. Architect + Audit includes the first four milestones with professional project services.'}</p>
               </div>
-              <button type="button" class="btn btn-sm unlock-trigger">Unlock Pro</button>
+              <button type="button" class="btn btn-sm unlock-trigger">View plans</button>
             `;
-            lockEl.querySelector('.unlock-trigger').addEventListener('click', () => openModal('Pro Studio Pass ($20 / PKR 5,600 mo)', 'pk', 'pro'));
+            lockEl.querySelector('.unlock-trigger').addEventListener('click', () => { window.location.hash = '#pricing'; });
             out.appendChild(lockEl);
             return;
           }
@@ -1794,19 +1935,19 @@ Milestone 4: Accessibility & Fastlane CI/CD
         });
       } else {
         state.milestones.forEach((m, idx) => {
-          const locked = !state.isPro && idx > 0;
+          const locked = idx >= access.milestoneLimit;
           if (locked) {
             const lockEl = document.createElement('div');
             lockEl.className = 'locked-card';
             lockEl.innerHTML = `
               <div>
-                <span class="label">Pro Client Brief • M${m.index}</span>
+                <span class="label">Additional Client Brief • M${m.index}</span>
                 <h3 style="font-size:16px;margin-top:2px;">🔒 ${esc(m.title)} — Client Handoff</h3>
-                <p style="font-size:12px;color:var(--mut);margin-top:3px;">Unlock Pro Studio Pass ($20 / PKR 5,600) to export full client briefs &amp; sign-off PDFs.</p>
+                <p style="font-size:12px;color:var(--mut);margin-top:3px;">${access.tier === 'architect_audit' ? 'The $249 project includes client handoff material for its first four milestones. Pro unlocks unlimited additional milestones.' : 'Pro Studio Pass unlocks unlimited client handoff briefs and exports.'}</p>
               </div>
-              <button type="button" class="btn btn-sm unlock-trigger">Unlock Pro</button>
+              <button type="button" class="btn btn-sm unlock-trigger">View plans</button>
             `;
-            lockEl.querySelector('.unlock-trigger').addEventListener('click', () => openModal('Pro Studio Pass ($20 / PKR 5,600 mo)', 'pk', 'pro'));
+            lockEl.querySelector('.unlock-trigger').addEventListener('click', () => { window.location.hash = '#pricing'; });
             out.appendChild(lockEl);
             return;
           }
@@ -1832,26 +1973,30 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
 
     async function downloadRepoZip() {
-      if (!(await ensureProSession())) return;
+      const access = await ensureWorkplanExportAccess();
+      if (!access) return;
+      const allowedMilestones = window.WorkplanEntitlements.selectMilestones(state.milestones, access);
       let JSZip;
       try { JSZip = await loadJsZip(); }
       catch (error) { showToast('ZIP export library could not load. Check your connection and retry.'); return; }
       const zip = new JSZip();
       const projSlug = (state.projectName || 'app-spec').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       zip.file(AGENTS[state.agent].file, compileRepoFile());
-      zip.file('docs/MILESTONES.md', state.milestones.map(compileMilestoneSpec).join('\n\n---\n\n'));
-      zip.file('docs/CLIENT_HANDOFF.md', state.milestones.map(compileClientHandoff).join('\n\n---\n\n'));
+      zip.file('docs/MILESTONES.md', allowedMilestones.map(compileMilestoneSpec).join('\n\n---\n\n'));
+      zip.file('docs/CLIENT_HANDOFF.md', allowedMilestones.map(compileClientHandoff).join('\n\n---\n\n'));
       zip.file('project/manifest.json', JSON.stringify({
         project: state.projectName,
         platform: state.platform,
         aiCodingEnvironment: AGENTS[state.agent].label,
         generatedBy: 'StitchLab AI Workplan Studio',
         note: 'Project metadata only; this is not an OpenAPI contract.',
-        milestones: state.milestones
+        entitlement: access.tier,
+        includedMilestoneCount: allowedMilestones.length,
+        milestones: allowedMilestones
       }, null, 2));
       if (window.WorkplanStudioReview) {
-        zip.file('docs/WORKPLAN-QUALITY-REVIEW.md', window.WorkplanStudioReview.markdown());
-        zip.file('docs/REQUIREMENTS-TRACEABILITY.csv', window.WorkplanStudioReview.csv());
+        zip.file('docs/WORKPLAN-QUALITY-REVIEW.md', window.WorkplanStudioReview.markdown(access.milestoneLimit));
+        zip.file('docs/REQUIREMENTS-TRACEABILITY.csv', window.WorkplanStudioReview.csv(access.milestoneLimit));
       }
       if (state.agent === 'cursor') {
         zip.file('.cursor/rules/stitchlab-workplan.mdc', `---\ndescription: Project-specific scope, verification and security rules generated by StitchLab AI Workplan Studio\nalwaysApply: true\n---\n\nFollow the project instructions in .cursorrules. Read the existing repository before editing. Implement only the approved milestone, preserve existing architecture, avoid secrets in client code, and report actual tests and unresolved risks.`);
@@ -1868,7 +2013,9 @@ Milestone 4: Accessibility & Fastlane CI/CD
     }
 
     async function downloadClientPDF() {
-      if (!(await ensureProSession())) return;
+      const access = await ensureWorkplanExportAccess();
+      if (!access) return;
+      const allowedMilestones = window.WorkplanEntitlements.selectMilestones(state.milestones, access);
       let jsPDF;
       try { jsPDF = await loadJsPdf(); }
       catch (error) { showToast('PDF export library could not load. Check your connection and retry.'); return; }
@@ -1893,14 +2040,14 @@ Milestone 4: Accessibility & Fastlane CI/CD
       write(`${state.projectName} — Agent Spec & Client Pack`, 16, true, [47, 111, 224]);
       write(`Generated by StitchLab AI | ${PLATFORMS[state.platform].label} | ${AGENTS[state.agent].label}`, 10, false, [102, 114, 138]);
       write(compileRepoFile(), 9);
-      state.milestones.forEach(m => {
+      allowedMilestones.forEach(m => {
         write(compileMilestoneSpec(m), 9);
       });
       write('CLIENT HANDOFF & SIGN-OFF PACK', 13, true, [47, 111, 224]);
-      state.milestones.forEach(m => write(compileClientHandoff(m), 9));
+      allowedMilestones.forEach(m => write(compileClientHandoff(m), 9));
       if (window.WorkplanStudioReview) {
         write('WORKPLAN QUALITY REVIEW', 13, true, [47, 111, 224]);
-        write(window.WorkplanStudioReview.markdown(), 8);
+        write(window.WorkplanStudioReview.markdown(access.milestoneLimit), 8);
       }
       write('FINAL PROJECT ACCEPTANCE', 13, true, [47, 111, 224]);
       write('Approved by: ______________________________________________', 10);
@@ -1972,13 +2119,42 @@ Milestone 4: Accessibility & Fastlane CI/CD
         if (!file) return;
         const status = document.getElementById('pdf-status');
         const isPdf = file.name.toLowerCase().endsWith('.pdf');
-        const maxBytes = isPdf ? 20 * 1024 * 1024 : 3 * 1024 * 1024;
+        const isZip = file.name.toLowerCase().endsWith('.zip');
+        const maxBytes = isPdf ? 20 * 1024 * 1024 : isZip ? 30 * 1024 * 1024 : 3 * 1024 * 1024;
         if (file.size > maxBytes) {
-          status.textContent = isPdf ? 'PDF exceeds the 20 MB browser-processing limit.' : 'Text file exceeds the 3 MB limit.';
+          status.textContent = isPdf
+            ? 'PDF exceeds the 20 MB browser-processing limit.'
+            : isZip
+              ? 'ZIP exceeds the 30 MB compressed-upload limit.'
+              : 'Text file exceeds the 3 MB limit.';
           e.target.value = '';
           return;
         }
-        if (isPdf) {
+        if (isZip) {
+          status.textContent = 'Inspecting ZIP contents safely in your browser…';
+          lastUploadedPdf = null;
+          lastPdfPageTexts = [];
+          scannedPdfPages = [];
+          document.getElementById('ocr-panel').style.display = 'none';
+          try {
+            const imported = await importWorkplanZip(file);
+            state.workplanText = imported.text;
+            if (imported.projectName) {
+              state.projectName = imported.projectName;
+              document.getElementById('project-name').value = imported.projectName;
+            }
+            document.getElementById('workplan-text').value = state.workplanText;
+            status.textContent = 'Loaded ' + imported.source + ' · ' + imported.milestoneCount + ' milestone(s) detected. ZIP contents stayed in your browser.';
+            showToast('Imported ZIP workplan');
+            render();
+            refreshWorkplanReview();
+          } catch (err) {
+            status.textContent = err && err.message ? err.message : 'Could not import this ZIP. Use a Workplan Studio bundle or a ZIP containing PDF, Markdown, TXT or CSV workplan files.';
+          } finally {
+            e.target.value = '';
+          }
+          return;
+        } else if (isPdf) {
           lastPdfPageTexts = [];
           scannedPdfPages = [];
           document.getElementById('ocr-panel').style.display = 'none';
@@ -2040,10 +2216,18 @@ Milestone 4: Accessibility & Fastlane CI/CD
       });
 
       document.getElementById('btn-copy-all').addEventListener('click', async () => {
-        if (state.isPro && !(await ensureProSession())) return;
-        const allowed = state.isPro ? state.milestones : state.milestones.slice(0, 1);
+        let access = getWorkplanAccess();
+        if (access.tier !== 'free') {
+          access = await ensureWorkplanExportAccess();
+          if (!access) return;
+        }
+        const allowed = window.WorkplanEntitlements.selectMilestones(state.milestones, access);
         const full = compileRepoFile() + '\n\n' + allowed.map(compileMilestoneSpec).join('\n\n');
-        copyText(full, state.isPro ? 'Full spec copied' : 'Milestone 1 + Repo Primer copied');
+        copyText(full, access.tier === 'pro'
+          ? 'Full spec copied'
+          : access.tier === 'architect_audit'
+            ? 'Four-milestone project spec copied'
+            : 'Milestone 1 + Repo Primer copied');
       });
 
       document.getElementById('btn-download-zip').addEventListener('click', downloadRepoZip);
@@ -2189,10 +2373,18 @@ Milestone 4: Accessibility & Fastlane CI/CD
       });
       return rows;
     }
-    function analyse() {
-      var source = (document.getElementById('workplan-text') || {}).value || '';
+    function analyse(milestoneLimit) {
       var milestones = currentMilestones();
+      if (Number.isFinite(milestoneLimit)) milestones = milestones.slice(0, Math.max(0, milestoneLimit));
       var requirements = flattenRequirements(milestones);
+      var source = Number.isFinite(milestoneLimit)
+        ? milestones.map(function(m){return [m.title].concat(m.tasks || []).join('\n');}).join('\n\n')
+        : ((document.getElementById('workplan-text') || {}).value || '');
+      var milestoneNames = new Set(milestones.map(function(m){return m.title;}));
+      var scopedSemanticDuplicates = semanticDuplicates.filter(function(item){
+        return item && item.first && item.duplicate &&
+          milestoneNames.has(item.first.milestone) && milestoneNames.has(item.duplicate.milestone);
+      });
       var checks = [
         {key:'milestones',title:'Milestone structure',ok:milestones.length>0&&requirements.length>0,fix:'Add clear Milestone, Phase or Sprint headings and break the work into deliverable tasks.'},
         {key:'acceptance',title:'Acceptance criteria',ok:/acceptance criteria|ears|given .{1,80}when|when .{1,100}shall|the system shall/i.test(source),fix:'Define observable Given / When / Then or EARS-style outcomes for important requirements.'},
@@ -2217,23 +2409,23 @@ Milestone 4: Accessibility & Fastlane CI/CD
         {re:/offline|background sync|push notification|realtime/i,label:'Offline or background processing'}
       ];
       var risks=riskTerms.filter(function(term){return term.re.test(source);}).map(function(term){return term.label;});
-      return {source:source,milestones:milestones,requirements:requirements,checks:checks,found:checks.filter(function(c){return c.ok;}).length,total:checks.length,vague:vague,duplicates:duplicates,semanticDuplicates:semanticDuplicates,duplicateAnalysisSkipped:duplicateAnalysisSkipped,risks:risks};
+      return {source:source,milestones:milestones,requirements:requirements,checks:checks,found:checks.filter(function(c){return c.ok;}).length,total:checks.length,vague:vague,duplicates:duplicates,semanticDuplicates:scopedSemanticDuplicates,duplicateAnalysisSkipped:duplicateAnalysisSkipped,risks:risks};
     }
     function csvCell(value){
       var text=String(value==null?'':value);
       if(/^\s*[=+@\-\t\r]/.test(text))text="'"+text;
       return '"'+text.replace(/"/g,'""')+'"';
     }
-    function csv(){
-      var data=analyse();
+    function csv(milestoneLimit){
+      var data=analyse(milestoneLimit);
       var rows=[['Requirement ID','Milestone','Requirement','EARS Pattern','Acceptance Criteria Draft','Verification','Owner Review Required','Risk Signals']];
       data.requirements.forEach(function(r){
         rows.push([r.id,r.milestone,r.requirement,r.type,r.acceptance,r.verification,r.needsOwnerReview?'Yes':'Confirm with owner',data.risks.join('; ')]);
       });
       return '\uFEFF'+rows.map(function(row){return row.map(csvCell).join(',');}).join('\r\n');
     }
-    function markdown(){
-      var data=analyse();
+    function markdown(milestoneLimit){
+      var data=analyse(milestoneLimit);
       var lines=['# Workplan Quality Review — '+((document.getElementById('project-name')||{}).value||'Untitled Project'),'','- Review type: Deterministic engineering checks plus optional local embedding similarity (not a generative AI review)','- Evidence signals found: '+data.found+' / '+data.total,'- Milestones detected: '+data.milestones.length,'- Requirement rows: '+data.requirements.length,'','## Coverage checks'];
       data.checks.forEach(function(c){lines.push('- ['+(c.ok?'x':' ')+'] '+c.title+(c.ok?'':' — '+c.fix));});
       lines.push('','## Clarity issues');

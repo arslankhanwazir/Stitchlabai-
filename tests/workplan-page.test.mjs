@@ -56,6 +56,20 @@ test("new OCR, semantic and review controls are wired in the page", async () => 
   await readFile(resolve(ROOT, "assets/site-consent.js"), "utf8");
 });
 
+test("Architect + Audit, Pro and Free retain separate milestone entitlements", async () => {
+  const entitlementSource = await readFile(resolve(ROOT, "assets/workplan-entitlements.js"), "utf8");
+  assert.ok(html.includes('<script src="/assets/workplan-entitlements.js"></script>'));
+  assert.match(html, /Architect \+ Audit Project Active — Four Milestones Unlocked/);
+  assert.match(html, /Unlimited milestones, PDF workplans/);
+  assert.match(html, /Four milestone specifications unlocked for one project/);
+  const input = html.match(/<input id="pdf-input"[^>]+>/)?.[0] || "";
+  assert.match(input, /accept="[^"]*\.zip/);
+  assert.match(html, /async function importWorkplanZip\(file\)/);
+  assert.match(html, /ensureWorkplanExportAccess/);
+  assert.match(entitlementSource, /milestoneLimit: 4/);
+  assert.match(entitlementSource, /milestoneLimit: Number\.POSITIVE_INFINITY/);
+});
+
 test("client no longer contains reusable Pro codes or a localStorage entitlement", () => {
   assert.doesNotMatch(html, /PRO_ACCESS_CODES/);
   assert.doesNotMatch(html, /stitchlab_workplan_pro/);

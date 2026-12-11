@@ -41,6 +41,14 @@ export async function onRequestPost({ request, env }) {
         expiresAt: null,
         customerName: order.customer_name,
         projectStatus: "Awaiting kickoff scheduling",
+        milestoneLimit: 4,
+        includedDeliverables: [
+          "Four milestone specifications for one project",
+          "Senior architect workplan and technical review",
+          "Custom n8n/backend setup and API contract",
+          "Application security and bug audit",
+          "One-to-one technical handoff"
+        ],
         orderReference: "SL-" + String(order.id).slice(0, 8).toUpperCase()
       }
     });

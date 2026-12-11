@@ -294,8 +294,10 @@ export async function sendAuditActivationEmail(env, order, accessToken) {
     '<p style="line-height:1.65">Hi ' + escapeHtml(order.customer_name) + ',</p>',
     '<p style="line-height:1.65">Your <strong>Architect + Audit ($249)</strong> project has been activated after payment verification. This is a project service, not a Pro Studio subscription, and it does not issue a Pro access code.</p>',
     datePanel("Project activated", formatPkrDate(order.reviewed_at)),
-    '<p style="line-height:1.65">Use the secure button below to open your project card in Workplan Studio. It will show your active service and project coordination status.</p>',
+    '<p style="line-height:1.65">Your $249 project includes four milestone specifications in Workplan Studio, a senior architect review, custom n8n/backend and API contract work, an application security and bug audit, and a one-to-one technical handoff. This is professional project delivery, not an automatic AI-generated security certification.</p>',
+    '<p style="line-height:1.65">Use the secure button below to open your project card. The first four milestone specifications and their project ZIP/PDF exports will be available there. We will agree the repository access or a controlled source-code handoff at kickoff.</p>',
     '<p style="margin-top:22px"><a href="' + link + '" style="display:inline-block;background:#315eea;color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700">View your active project</a></p>',
+    '<p style="font-size:12px;color:#64748b">Do not send passwords, API keys, private keys, production credentials or real customer data by email. Provide a sanitized copy or arrange read-only repository access with StitchLab AI.</p>',
     '<p style="font-size:12px;color:#64748b">This secure activation link can be used once and expires in 14 days. After opening it, the project card remains available in this browser.</p>',
     '<p style="font-size:12px;color:#64748b">Need help? Reply to this email or contact StitchLab AI support on WhatsApp: 03358074323.</p>'
   ].join("");
