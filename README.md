@@ -17,6 +17,10 @@ StitchLab AI builds private, document-grounded assistants for agencies and pract
 - [Mobile App Workplan Checklist for AI-Assisted Development](https://github.com/arslankhanwazir/Stitchlabai-/blob/main/resources/mobile-app-workplan-checklist.md) — A review checklist covering milestone boundaries, testable requirements, acceptance criteria, verification, platform/security constraints, release planning, ownership, and traceability.
 - [Applied AI Systems Engineering Release Checklist](https://github.com/arslankhanwazir/Stitchlabai-/blob/main/resources/applied-ai-systems-engineering-checklist.md) — A practical guide to specifying, building, evaluating, securing, deploying, and handing over AI-enabled products.
 
+## Public demonstration
+
+- [Workplan Studio synthetic handoff example](https://github.com/arslankhanwazir/Stitchlabai-/tree/main/examples/workplan-studio-demo) — a fictional source workplan PDF with a milestone breakdown, draft EARS acceptance criteria, traceability CSV, and sample Claude Code / Codex handoff files. The example is clearly labeled synthetic and is not a customer case study or a claimed product export.
+
 ## Repository
 
 This repository contains the public StitchLab AI website source. For current service details and product access, use the official website links above.
