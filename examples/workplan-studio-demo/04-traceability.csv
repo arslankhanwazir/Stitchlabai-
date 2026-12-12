@@ -1,0 +1,16 @@
+requirement_id,milestone,source_section,requirement_summary,acceptance_criteria_ids,verification,open_dependency
+REQ-001,M1,M1 - Account and profile,Register with email and password,AC-001; AC-002,Registration API and form validation tests,Authentication contract; password policy
+REQ-002,M1,M1 - Account and profile,Sign in and sign out using approved backend session mechanism,AC-003,Authentication integration test,Session lifecycle contract
+REQ-003,M1,M1 - Account and profile,View profile data returned by backend,AC-004,Mocked profile response test,Profile API schema
+REQ-004,M1,M1 - Account and profile,Edit display name; email change excluded,AC-005,Profile update API test,Validation and update API schema
+REQ-005,M1,M1 - Account and profile,Validate required fields and show field errors,AC-002,Form validation tests,Exact field constraints
+REQ-006,M2,M2 - Repair request and booking,Collect appliance issue and service address,AC-006,Form requirement test,Appliance categories and field rules
+REQ-007,M2,M2 - Repair request and booking,Retrieve available visit windows from backend,AC-007,Availability API test,Availability endpoint schema
+REQ-008,M2,M2 - Repair request and booking,Display only backend-returned available windows,AC-007,Availability response test,Availability semantics and timezone
+REQ-009,M2,M2 - Repair request and booking,Review all details before submission,AC-008,Review screen flow test,Required display formatting
+REQ-010,M2,M2 - Repair request and booking,Submit once and show backend request reference after success,AC-009,Submission API contract test,Idempotency and request reference contract
+REQ-011,M2,M2 - Repair request and booking,Handle unavailable windows and recoverable errors safely,AC-010; AC-011,Conflict and timeout tests,Conflict response and safe retry contract
+REQ-012,M3,M3 - Request status,List requests belonging to authenticated customer,AC-012,Authorization integration test,Server-side ownership enforcement
+REQ-013,M3,M3 - Request status,View details for selected customer-owned request,AC-013,Negative authorization test,Request detail API schema
+REQ-014,M3,M3 - Request status,Render backend status not local inference,AC-014,Status mapping test,Allowed status values and labels
+REQ-015,M3,M3 - Request status,Show loading empty and retryable error states,AC-015,UI state coverage test,Retry semantics
